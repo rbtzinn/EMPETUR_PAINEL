@@ -50,7 +50,7 @@ export const pt = {
     confirm: "Continuar",
   },
   hero: {
-    badge: "Transparência Ativa • Lei Estadual nº 16.790/2019",
+    badge: "Transparência Ativa • Resolução TC nº 319/2026",
     titlePrefix: "Painel de Pagamentos",
     titleHighlight: "de Eventos e Apresentações Artísticas",
     description:
@@ -113,8 +113,8 @@ export const pt = {
         desc: "Monitoramos os fluxos de fomento e inexigibilidade para identificar e mitigar riscos, visando à conformidade legal das contratações artísticas perante a Lei das Estatais e demais normativos aplicáveis.",
       },
       {
-        title: "Transparência Cultural",
-        desc: "Orientamos os gestores na padronização de documentos e controles, promovendo a ética e a clareza na aplicação dos recursos nos eventos do estado.",
+        title: "Transparência Cultural (TCE-PE)",
+        desc: "Atendemos integralmente à Resolução TC nº 319/2026, garantindo a rastreabilidade total de dados como local, data, horário e duração de cada show, vedando a promoção pessoal.",
       },
       {
         title: "Foco no Resultado Final",
@@ -122,7 +122,7 @@ export const pt = {
       },
     ],
     footer:
-      "Em estrita conformidade com o Decreto Estadual nº 47.087/2019 e Lei nº 13.303/2016",
+      "Em estrita conformidade com a Resolução TC nº 319/2026, Decreto Estadual nº 47.087/2019 e Lei nº 13.303/2016",
   },
   about: {
     aria: "Sobre o painel",
@@ -208,6 +208,11 @@ export const pt = {
         title: "Fomento (Valor Líquido)",
         description:
           "O investimento financeiro público efetivamente liquidado e pago para viabilizar a apresentação cultural.",
+      },
+      {
+        title: "Horário e Duração (TCE-PE)",
+        description:
+          "Parâmetros exigidos pela Resolução TC nº 319/2026 para assegurar o cumprimento real da apresentação. Evidencia o controle rigoroso da entrega do show ao público.",
       },
       {
         title: "Data Limite de Pagamento",
