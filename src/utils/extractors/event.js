@@ -57,6 +57,17 @@ export const extrairNomeEvento = (obsOriginal, artista) => {
   const artistaUpper = normalizarEspacos(artista.toUpperCase());
 
   let trecho = obs;
+
+  // Novo Modelo - Prioridade
+  const regexNovoModelo = /EVENTO[\s:=-]+([^.]+?)(?=\s*-?\s*ATRA[CÇ][AÃ]O|\s*-?\s*LOCAL|\s*-?\s*DATA|\s*-?\s*HOR[AÁ]RIO|\s*-?\s*DURA[CÇ][AÃ]O|\s*-?\s*CONTRATO|\s*-?\s*PROCESSO|\.|$)/i;
+  const matchNovo = obs.match(regexNovoModelo);
+  
+  if (matchNovo && matchNovo[1]) {
+    let evento = limparPontuacaoFinal(matchNovo[1].trim());
+    const finalEvent = normalizarNomeEvento(evento, obsOriginal);
+    if (finalEvent && finalEvent.length >= 3) return finalEvent;
+  }
+
   const indexArtista = obs.indexOf(artistaUpper);
 
   if (indexArtista !== -1) {

@@ -143,6 +143,19 @@ export const extrairMunicipio = (obsOriginal) => {
 
   const textoNormalizado = normalizarChaveMunicipio(obs);
 
+  // Novo Modelo - Prioridade
+  const regexNovoModelo = /LOCAL[\s:=-]+([^.]+?)(?=\s*-?\s*DATA|\s*-?\s*HOR[AÁ]RIO|\s*-?\s*DURA[CÇ][AÃ]O|\s*-?\s*CONTRATO|\s*-?\s*PROCESSO|\.|$)/i;
+  const matchNovo = obs.match(regexNovoModelo);
+  
+  if (matchNovo && matchNovo[1]) {
+    const trechoNovo = normalizarChaveMunicipio(matchNovo[1].trim());
+    const municipioNovo = procurarMunicipioNoTexto(trechoNovo);
+    if (municipioNovo) {
+      const canonico = canonizarMunicipio(municipioNovo);
+      if (canonico !== "NÃO IDENTIFICADO") return canonico;
+    }
+  }
+
   let municipioEncontrado = null;
   const trechosPrioritarios = coletarTrechosCandidatosMunicipio(textoNormalizado);
 

@@ -20,6 +20,18 @@ export const extrairDataEvento = (obsOriginal, dataEmpenho = "") => {
     .replace(/\s+/g, " ")
     .trim();
 
+  // Novo Modelo - Prioridade
+  const regexNovoModelo = /DATA[\s:=-]+(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})/i;
+  const matchNovo = obs.match(regexNovoModelo);
+  
+  if (matchNovo && matchNovo[1]) {
+    const parts = matchNovo[1].match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+    if (parts) {
+      const data = formatarDataPartes(parts[1], parts[2], parts[3]);
+      if (data !== "---") return data;
+    }
+  }
+
   obs = obs
     .replace(/\b(\d{1,2})\s+(\d{1,2})\s+(\d{4})\b/g, "$1/$2/$3")
     .replace(/\b(\d{1,2})\/(\d{2})(\d{4})\b/g, "$1/$2/$3")
