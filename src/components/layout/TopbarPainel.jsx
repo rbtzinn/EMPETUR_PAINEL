@@ -131,9 +131,10 @@ export default function TopbarPainel({
               filtros={filtros}
               setFiltros={setFiltros}
               getOpcoes={getOpcoes}
-              className="grid flex-1 grid-cols-6 gap-1.5 py-2"
+              className="flex flex-1 min-w-0 gap-1.5 items-center"
               compact
             />
+
 
             {/* Separador */}
             <div className="hc-topbar-separator mx-3 h-6 w-px shrink-0 bg-slate-200" />

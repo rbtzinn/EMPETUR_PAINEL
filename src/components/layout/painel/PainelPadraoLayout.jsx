@@ -9,6 +9,7 @@ import {
 
 import MapaPernambuco from "../../layout/MapaPernambuco";
 import GraficoBarrasNativo from "../../charts/GraficoBarrasNativo";
+import GraficoLinhaNativo from "../../charts/GraficoLinhaNativo";
 import TopArtistasCard from "../../charts/TopArtistasCard";
 import TabelaHistorico from "../../ui/TabelaHistorico";
 
@@ -81,6 +82,9 @@ export default function PainelPadraoLayout({
   registrosPorCiclo,
   registrosPorMunicipio,
   registrosPorAno,
+  registrosPorMes,
+  registrosPorFaixaPreco,
+  registrosPorCredor,
   dataUltimaAtualizacao,
 }) {
   const { t } = useLanguage();
@@ -121,6 +125,18 @@ export default function PainelPadraoLayout({
     setFiltros((current) => ({
       ...current,
       artista: value === current.artista ? "" : value,
+    }));
+
+  const toggleMes = (value) =>
+    setFiltros((current) => ({
+      ...current,
+      mes: value === current.mes ? "" : value,
+    }));
+
+  const toggleCredor = (value) =>
+    setFiltros((current) => ({
+      ...current,
+      nomeCredor: value === current.nomeCredor ? "" : value,
     }));
 
   const toggleMunicipio = (nome) =>
@@ -401,7 +417,81 @@ export default function PainelPadraoLayout({
         </div>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <Card data-tour="cycle-card" className="flex h-72 flex-col overflow-hidden p-0">
+          {/* Sazonalidade Mensal (Linha) */}
+          <Card data-tour="month-card" className="flex h-[320px] flex-col overflow-hidden p-0">
+            <div className="border-b border-slate-100 px-5 py-3">
+              <p className="hc-padrao-card-kicker text-[10px] font-black uppercase tracking-widest text-slate-400">
+                Distribuição Temporal
+              </p>
+              <h2 className="hc-padrao-card-title text-lg font-black text-[#0B2341]">
+                {t?.dashboard?.charts?.monthTitle || "Sazonalidade Mensal"}
+              </h2>
+              <p className="hc-padrao-card-text text-xs text-slate-400">
+                {t?.dashboard?.charts?.monthTooltip || "Análise de sazonalidade mensal"}
+              </p>
+            </div>
+            <div className="flex-1 min-h-0 p-3">
+              <GraficoLinhaNativo
+                data={registrosPorMes}
+                indice="mes"
+                formatador={(num) => `${num} ${t.common.shows}`}
+                onClick={toggleMes}
+                filtroAtivo={filtros.mes}
+              />
+            </div>
+          </Card>
+
+          {/* Histórico Anual (Linha) */}
+          <Card data-tour="year-card" className="flex h-[320px] flex-col overflow-hidden p-0">
+            <div className="border-b border-slate-100 px-5 py-3">
+              <p className="hc-padrao-card-kicker text-[10px] font-black uppercase tracking-widest text-slate-400">
+                Série Histórica
+              </p>
+              <h2 className="hc-padrao-card-title text-lg font-black text-[#0B2341]">
+                {t?.dashboard?.charts?.yearTitle || "Histórico Anual"}
+              </h2>
+              <p className="hc-padrao-card-text text-xs text-slate-400">
+                {t?.dashboard?.standardLayout?.historyDescription || "Evolução ano a ano"}
+              </p>
+            </div>
+            <div className="flex-1 min-h-0 p-3">
+              <GraficoLinhaNativo
+                data={registrosPorAno}
+                indice="ano"
+                cor="#7C3AED"
+                formatador={(num) => `${num} ${t.common.shows}`}
+                onClick={toggleAno}
+                filtroAtivo={filtros.ano}
+              />
+            </div>
+          </Card>
+
+          {/* Faixas de Valor (Barras) */}
+          <Card data-tour="price-card" className="flex h-[320px] flex-col overflow-hidden p-0">
+            <div className="border-b border-slate-100 px-5 py-3">
+              <p className="hc-padrao-card-kicker text-[10px] font-black uppercase tracking-widest text-slate-400">
+                Distribuição Financeira
+              </p>
+              <h2 className="hc-padrao-card-title text-lg font-black text-[#0B2341]">
+                {t?.dashboard?.charts?.priceTitle || "Faixas de Valor Contratado"}
+              </h2>
+              <p className="hc-padrao-card-text text-xs text-slate-400">
+                {t?.dashboard?.charts?.priceTooltip || "Quantidade de apresentações por faixa de valor pago"}
+              </p>
+            </div>
+            <div className="flex-1 min-h-0 p-3">
+              <GraficoBarrasNativo
+                data={registrosPorFaixaPreco}
+                indice="faixa"
+                formatador={(num) => `${num} ${t.common.shows}`}
+                onClick={() => {}}
+                filtroAtivo=""
+              />
+            </div>
+          </Card>
+
+          {/* Ciclos (Barras) */}
+          <Card data-tour="cycle-card" className="flex h-[320px] flex-col overflow-hidden p-0">
             <div className="border-b border-slate-100 px-5 py-3">
               <p className="hc-padrao-card-kicker text-[10px] font-black uppercase tracking-widest text-slate-400">
                 {t.dashboard.standardLayout.cycleKicker}
@@ -413,7 +503,6 @@ export default function PainelPadraoLayout({
                 {t.dashboard.standardLayout.cycleDescription}
               </p>
             </div>
-
             <div className="flex-1 min-h-0 p-3">
               <GraficoBarrasNativo
                 data={registrosPorCiclo}
@@ -425,38 +514,39 @@ export default function PainelPadraoLayout({
             </div>
           </Card>
 
-          <Card data-tour="artists-card" className="flex h-72 flex-col overflow-hidden p-0">
+          {/* Top Credores (Barras) */}
+          <Card data-tour="creditor-card" className="flex h-[320px] flex-col overflow-hidden p-0">
             <div className="border-b border-slate-100 px-5 py-3">
               <p className="hc-padrao-card-kicker text-[10px] font-black uppercase tracking-widest text-slate-400">
-                {t.dashboard.standardLayout.historyKicker}
+                Rede de Contratação
               </p>
               <h2 className="hc-padrao-card-title text-lg font-black text-[#0B2341]">
-                {t.dashboard.charts.yearTitle}
+                {t?.dashboard?.charts?.creditorTitle || "Top 5 Credores (Volume)"}
               </h2>
               <p className="hc-padrao-card-text text-xs text-slate-400">
-                {t.dashboard.standardLayout.historyDescription}
+                {t?.dashboard?.charts?.creditorTooltip || "Empresas com maior número de shows contratados"}
               </p>
             </div>
-
             <div className="flex-1 min-h-0 p-3">
               <GraficoBarrasNativo
-                data={registrosPorAno}
-                indice="ano"
+                data={registrosPorCredor}
+                indice="credor"
                 formatador={(num) => `${num} ${t.common.shows}`}
-                onClick={toggleAno}
-                filtroAtivo={filtros.ano}
+                onClick={toggleCredor}
+                filtroAtivo={filtros.nomeCredor || ""}
               />
             </div>
           </Card>
 
-          <Card className="flex h-72 flex-col overflow-hidden p-0">
+          {/* Top Artistas (Card Nativo) */}
+          <div data-tour="artists-card" className="hc-padrao-card h-[320px] overflow-hidden rounded-2xl bg-white flex flex-col" style={{ boxShadow: shadow }}>
             <TopArtistasCard
               filtrados={filtrados}
               comfortable
               onFilter={toggleArtista}
               filtroAtivo={filtros.artista || ""}
             />
-          </Card>
+          </div>
         </div>
 
         <Card

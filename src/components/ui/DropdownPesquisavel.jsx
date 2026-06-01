@@ -193,7 +193,7 @@ function DropdownPesquisavel({ label, value, onChange, options, compact = false 
 
         <input
           type="text"
-          className={`w-full cursor-text truncate bg-transparent font-bold text-[#0B2341] outline-none placeholder-slate-400 hc-text-destaque ${
+          className={`w-full cursor-text truncate bg-transparent font-bold capitalize text-[#0B2341] outline-none placeholder-slate-400 hc-text-destaque ${
             compact
               ? "h-[48px] pt-4 pl-9 pr-16 pb-1 text-[11px]"
               : "py-3.5 pl-12 pr-14 text-sm"
@@ -210,7 +210,7 @@ function DropdownPesquisavel({ label, value, onChange, options, compact = false 
         {compact && !isOpen && (
           <div className="pointer-events-none absolute inset-y-0 left-9 right-14 flex items-end pb-1.5">
             <span
-              className={`truncate text-[11px] font-black ${
+              className={`truncate text-[11px] font-black capitalize ${
                 isActive ? "text-[#0B2341]" : "text-slate-400"
               }`}
             >

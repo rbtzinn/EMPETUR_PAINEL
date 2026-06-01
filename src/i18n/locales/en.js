@@ -1,4 +1,4 @@
-﻿export const en = {
+export const en = {
   locale: "en-US",
   languageSwitcher: {
     label: "Select language",
@@ -443,6 +443,31 @@
             description:
               "This block quickly summarizes how many performances, artists, and municipalities are in the current view, plus the top destination.",
           },
+          overview: {
+            title: "Overview — the full summary in 1 screen",
+            description:
+              "This tab brings together KPIs, the artist ranking, the map, charts, and the table. It is the main entry point to the BI dashboard.",
+          },
+          temporal: {
+            title: "Temporal tab — evolution over time",
+            description:
+              "Here you analyze monthly and annual trends. Click any point on the chart to filter the entire dashboard by that period.",
+          },
+          spatial: {
+            title: "Territorial tab — where events happen",
+            description:
+              "Combine the interactive map with the municipality chart and donut to understand the geographic concentration of performances.",
+          },
+          artistsTab: {
+            title: "Artists tab — who performs the most",
+            description:
+              "Ranking of artists and creditors by show volume. Click any name to filter the dashboard by that artist.",
+          },
+          tableTab: {
+            title: "Table tab — the detail behind each contract",
+            description:
+              "Browse the full extract, search by artist or municipality, and export data as CSV or Excel directly from here.",
+          },
           map: {
             title: "The map anchors the territorial analysis",
             description:
@@ -470,10 +495,20 @@
         nomeCredor: "Business Name",
         artista: "Artist",
         dataEvento: "Event Date",
+        modelo: "Transparency Law",
+        mes: "Month",
       },
       clear: "Clear",
       apply: "Apply Filters",
     },
+    biTabs: {
+      overview: "Overview",
+      temporal: "Temporal",
+      spatial: "Territorial",
+      artists: "Artists",
+      table: "Table",
+    },
+
     viewMode: {
       groupAria: "Change dashboard view mode",
       activePrefix: "Active mode:",
@@ -499,6 +534,20 @@
       active: "Active filters:",
       badge: "Active",
       none: "none (full view)",
+      modeloOptions: {
+        novo: "TC Resolution 319-2026",
+        antigo: "Previous Format"
+      }
+    },
+    questions: {
+      who: "Who is it?",
+      where: "Where was it?",
+      when: "When was it?",
+      whatTime: "What time?",
+      duration: "Duration",
+      howMuch: "How much?",
+      creditor: "Creditor",
+      year: "Year"
     },
     charts: {
       cycleTitle: "Performances by Cycle",
@@ -513,6 +562,12 @@
       topArtistsTooltip:
         "Ranking of the 10 artists with the highest number of contracted performances.",
       topArtistsSubtitle: "By Number of Shows",
+      monthTitle: "Performances by Month",
+      monthTooltip: "Seasonality analysis based on artistic performance dates.",
+      priceTitle: "Contract Value Ranges",
+      priceTooltip: "Number of shows classified by contract price ranges.",
+      creditorTitle: "Top 5 Creditors (Volume)",
+      creditorTooltip: "Agencies or representatives with the highest number of contracted shows. Click to filter.",
     },
     biExport: {
       button: "Export BI PDF",

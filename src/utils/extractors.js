@@ -8,3 +8,9 @@ export {
   municipioEhDePernambuco,
 } from "./extractors/municipio";
 export { extrairNomeEvento } from "./extractors/event";
+export {
+  isNovoModelo,
+  extrairHorarioNovoModelo,
+  extrairDuracaoNovoModelo,
+} from "./extractors/time";
+

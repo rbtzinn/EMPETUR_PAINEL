@@ -70,6 +70,9 @@ export const createProcessedRecord = ({
   valor,
   tipoDespesa,
   numeroEmpenho,
+  isNovoModelo,
+  horario,
+  duracao,
 }) => ({
   id: `${numeroEmpenho || "emp"}-${index}`,
   numeroEmpenho: numeroEmpenho || "N/A",
@@ -88,4 +91,8 @@ export const createProcessedRecord = ({
   tipoDespesa,
   documentoCredor: linha["CPF, CNPJ, IG ou UG/Gestão do Credor"] || "N/A",
   nomeCredor: linha["Nome ou Razão Social do Credor"] || "NÃO IDENTIFICADO",
+  isNovoModelo,
+  horario,
+  duracao,
 });
+

@@ -10,12 +10,15 @@ import { useViewMode } from "../contexts/ViewModeContext";
 import { exportarBIPDF } from "../utils/exportarBIPDF";
 import { exportarBIRelatorioPDF } from "../utils/exportarBIRelatorioPDF";
 
+import { motion, AnimatePresence } from "framer-motion";
 import TopbarPainel from "../components/layout/TopbarPainel";
 import BIDashboardHeader from "../components/layout/BIDashboardHeader";
 import MapaPernambuco from "../components/layout/MapaPernambuco";
 import TabelaHistorico from "../components/ui/TabelaHistorico";
 import GraficoBarrasNativo from "../components/charts/GraficoBarrasNativo";
+import GraficoLinhaNativo from "../components/charts/GraficoLinhaNativo";
 import TopArtistasCard from "../components/charts/TopArtistasCard";
+import PerguntasCidadaoCard from "../components/charts/PerguntasCidadaoCard";
 import MobileDashboardFilterBar from "../components/layout/painel/MobileDashboardFilterBar";
 import DashboardLoadingScreen from "../components/layout/painel/DashboardLoadingScreen";
 import PainelPadraoLayout from "../components/layout/painel/PainelPadraoLayout";
@@ -25,7 +28,9 @@ const IndicadoresKPI = lazy(() => import("../components/charts/IndicadoresKPI"))
 const TopMunicipiosChart = lazy(() => import("../components/charts/TopMunicipiosChart"));
 const DashboardChartCard = lazy(() => import("../components/layout/painel/DashboardChartCard"));
 const ModalExportarBIPDF = lazy(() => import("../components/ui/ModalExportarBIPDF"));
-const DASHBOARD_TUTORIAL_STORAGE_KEY = "empetur-dashboard-tour-v1";
+
+const DASHBOARD_TUTORIAL_STORAGE_KEY_STD = "empetur-dashboard-tour-std-v3";
+const DASHBOARD_TUTORIAL_STORAGE_KEY_BI = "empetur-dashboard-tour-bi-v3";
 const DASHBOARD_TUTORIAL_FORCE_PARAM = "tour";
 const FALLBACK_TUTORIAL_TEXTS = {
   dialogAriaLabel: "Dashboard tutorial",
@@ -50,17 +55,30 @@ const FALLBACK_TUTORIAL_TEXTS = {
     bi: {
       filters: { title: "", description: "" },
       kpis: { title: "", description: "" },
-      map: { title: "", description: "" },
-      table: { title: "", description: "" },
-      artists: { title: "", description: "" },
+      overview: { title: "", description: "" },
+      temporal: { title: "", description: "" },
+      spatial: { title: "", description: "" },
+      artistsTab: { title: "", description: "" },
+      tableTab: { title: "", description: "" },
     },
   },
+};
+
+/* ── Tab IDs ── */
+const TABS = ["overview", "temporal", "spatial", "artists", "table"];
+
+/* ── Shared fade-in animation for tab panels ── */
+const tabPanelVariants = {
+  hidden: { opacity: 0, y: 6 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.22, ease: "easeOut" } },
+  exit: { opacity: 0, y: -4, transition: { duration: 0.15 } },
 };
 
 export default function PainelCompleto({ csvUrls, updateDateUrl }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isTutorialOpen, setIsTutorialOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("overview");
   const { t } = useLanguage();
   const { isBIMode, isMobile } = useViewMode();
 
@@ -77,30 +95,52 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
     getOpcoes,
   } = useDashboardData(csvUrls, updateDateUrl);
 
+  /* ─── Computed datasets ─────────────────────────── */
+  const registrosPorMes = useMemo(() => {
+    const mapa = {};
+    const mesesNomes = {
+      "01": "Jan", "02": "Fev", "03": "Mar", "04": "Abr",
+      "05": "Mai", "06": "Jun", "07": "Jul", "08": "Ago",
+      "09": "Set", "10": "Out", "11": "Nov", "12": "Dez",
+    };
+    filtrados.forEach((dado) => {
+      if (!dado.dataEvento || dado.dataEvento === "---") return;
+      const partes = dado.dataEvento.split("/");
+      if (partes.length >= 2) {
+        const nomeMes = mesesNomes[partes[1]];
+        if (nomeMes) mapa[nomeMes] = (mapa[nomeMes] || 0) + 1;
+      }
+    });
+    const mesesOrdem = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+    return mesesOrdem.map((mes) => ({ mes, total: mapa[mes] || 0 }));
+  }, [filtrados]);
+
+  const registrosPorFaixaPreco = useMemo(() => {
+    const mapa = { "Até R$ 15k": 0, "R$ 15k-50k": 0, "R$ 50k-100k": 0, "+R$ 100k": 0 };
+    filtrados.forEach((dado) => {
+      const valor = dado.valorPago || dado.valor || 0;
+      if (valor <= 15000) mapa["Até R$ 15k"]++;
+      else if (valor <= 50000) mapa["R$ 15k-50k"]++;
+      else if (valor <= 100000) mapa["R$ 50k-100k"]++;
+      else mapa["+R$ 100k"]++;
+    });
+    return Object.entries(mapa).map(([faixa, total]) => ({ faixa, total }));
+  }, [filtrados]);
+
+  const registrosPorCredor = useMemo(() => {
+    const mapa = {};
+    filtrados.forEach((dado) => {
+      const credor = dado.nomeCredor || "NÃO IDENTIFICADO";
+      if (credor !== "NÃO IDENTIFICADO") mapa[credor] = (mapa[credor] || 0) + 1;
+    });
+    return Object.entries(mapa)
+      .map(([credor, total]) => ({ credor, total }))
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 5);
+  }, [filtrados]);
+
+  /* ─── Filter helpers ──────────────────────────── */
   const limparFiltros = () => setFiltros(createDefaultFilters());
-
-  useEffect(() => {
-    if (loading || typeof window === "undefined") return undefined;
-
-    const searchParams = new URLSearchParams(window.location.search);
-    const shouldForceTutorial = searchParams.get(DASHBOARD_TUTORIAL_FORCE_PARAM) === "1";
-
-    let shouldSkipTutorial = false;
-    try {
-      shouldSkipTutorial =
-        window.localStorage.getItem(DASHBOARD_TUTORIAL_STORAGE_KEY) === "done";
-    } catch {
-      shouldSkipTutorial = false;
-    }
-
-    if (shouldSkipTutorial && !shouldForceTutorial) return undefined;
-
-    const timeoutId = window.setTimeout(() => {
-      setIsTutorialOpen(true);
-    }, 350);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [loading]);
 
   const normalizarMunicipioParaFiltro = (nome = "") => {
     if (!nome) return "";
@@ -110,32 +150,104 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
   };
 
   const toggleCycleFilter = (value) =>
-    setFiltros((current) => ({
-      ...current,
-      ciclo: value === current.ciclo ? "" : value,
-    }));
+    setFiltros((cur) => ({ ...cur, ciclo: value === cur.ciclo ? "" : value }));
 
   const toggleYearFilter = (value) =>
-    setFiltros((current) => ({
-      ...current,
-      ano: value === current.ano ? "" : value,
-    }));
+    setFiltros((cur) => ({ ...cur, ano: value === cur.ano ? "" : value }));
+
+  const toggleMonthFilter = (value) =>
+    setFiltros((cur) => ({ ...cur, mes: value === cur.mes ? "" : value }));
 
   const toggleArtistFilter = (value) =>
-    setFiltros((current) => ({
-      ...current,
-      artista: value === current.artista ? "" : value,
-    }));
+    setFiltros((cur) => ({ ...cur, artista: value === cur.artista ? "" : value }));
 
+  const toggleCredorFilter = (credor) =>
+    setFiltros((cur) => ({ ...cur, nomeCredor: cur.nomeCredor === credor ? "" : credor }));
+
+  /* ─── Tutorial ──────────────────────────────── */
+  const handleTourStepChange = (stepIndex) => {
+    if (!isBIMode) return;
+    // Step 2 → temporal tab, step 3 → spatial, step 4 → artists, step 5 → table
+    if (stepIndex === 0) setActiveTab("overview");
+    if (stepIndex === 1) setActiveTab("overview");
+    if (stepIndex === 2) setActiveTab("temporal");
+    if (stepIndex === 3) setActiveTab("spatial");
+    if (stepIndex === 4) setActiveTab("artists");
+    if (stepIndex === 5) setActiveTab("table");
+  };
+
+  useEffect(() => {
+    if (loading || typeof window === "undefined") return undefined;
+    const searchParams = new URLSearchParams(window.location.search);
+    const shouldForceTutorial = searchParams.get(DASHBOARD_TUTORIAL_FORCE_PARAM) === "1";
+    
+    const currentStorageKey = isBIMode 
+      ? DASHBOARD_TUTORIAL_STORAGE_KEY_BI 
+      : DASHBOARD_TUTORIAL_STORAGE_KEY_STD;
+
+    let shouldSkipTutorial = false;
+    try {
+      shouldSkipTutorial = window.localStorage.getItem(currentStorageKey) === "done";
+    } catch { shouldSkipTutorial = false; }
+
+    if (shouldSkipTutorial && !shouldForceTutorial) {
+      setIsTutorialOpen(false);
+      return undefined;
+    }
+
+    const timeoutId = window.setTimeout(() => setIsTutorialOpen(true), 350);
+    return () => window.clearTimeout(timeoutId);
+  }, [loading, isBIMode]);
+
+  const closeTutorial = () => {
+    if (typeof window !== "undefined") {
+      const currentStorageKey = isBIMode 
+        ? DASHBOARD_TUTORIAL_STORAGE_KEY_BI 
+        : DASHBOARD_TUTORIAL_STORAGE_KEY_STD;
+      try { window.localStorage.setItem(currentStorageKey, "done"); } catch { /* no-op */ }
+    }
+    setIsTutorialOpen(false);
+  };
+
+  const tutorialTexts = t?.dashboard?.tour || FALLBACK_TUTORIAL_TEXTS;
+
+  const tutorialSteps = useMemo(() => {
+    if (isMobile) {
+      return [
+        { target: '[data-tour="filters-mobile"]', title: tutorialTexts.steps.mobile.filters.title, description: tutorialTexts.steps.mobile.filters.description },
+        { target: '[data-tour="hero-summary"]', title: tutorialTexts.steps.mobile.summary.title, description: tutorialTexts.steps.mobile.summary.description },
+        { target: '[data-tour="ranking-card"]', title: tutorialTexts.steps.mobile.ranking.title, description: tutorialTexts.steps.mobile.ranking.description },
+        { target: '[data-tour="artists-card"]', title: tutorialTexts.steps.mobile.artists.title, description: tutorialTexts.steps.mobile.artists.description },
+        { target: '[data-tour="history-table"]', title: tutorialTexts.steps.mobile.table.title, description: tutorialTexts.steps.mobile.table.description },
+      ];
+    }
+
+    if (isBIMode) {
+      return [
+        { target: '[data-tour="filters-desktop"]', title: tutorialTexts.steps.bi.filters.title, description: tutorialTexts.steps.bi.filters.description },
+        { target: '[data-tour="bi-tab-overview"]', title: tutorialTexts.steps.bi.overview?.title || "Visão Geral", description: tutorialTexts.steps.bi.overview?.description || "" },
+        { target: '[data-tour="bi-tab-temporal"]', title: tutorialTexts.steps.bi.temporal?.title || "Temporal", description: tutorialTexts.steps.bi.temporal?.description || "" },
+        { target: '[data-tour="bi-tab-spatial"]', title: tutorialTexts.steps.bi.spatial?.title || "Territorial", description: tutorialTexts.steps.bi.spatial?.description || "" },
+        { target: '[data-tour="bi-tab-artists"]', title: tutorialTexts.steps.bi.artistsTab?.title || "Artistas", description: tutorialTexts.steps.bi.artistsTab?.description || "" },
+        { target: '[data-tour="bi-tab-table"]', title: tutorialTexts.steps.bi.tableTab?.title || "Tabela", description: tutorialTexts.steps.bi.tableTab?.description || "" },
+      ];
+    }
+
+    return [
+      { target: '[data-tour="filters-desktop"]', title: tutorialTexts.steps.default.filters.title, description: tutorialTexts.steps.default.filters.description },
+      { target: '[data-tour="view-mode-toggle"]', title: tutorialTexts.steps.default.viewMode.title, description: tutorialTexts.steps.default.viewMode.description },
+      { target: '[data-tour="hero-summary"]', title: tutorialTexts.steps.default.summary.title, description: tutorialTexts.steps.default.summary.description },
+      { target: '[data-tour="map-card"]', title: tutorialTexts.steps.default.map.title, description: tutorialTexts.steps.default.map.description },
+      { target: '[data-tour="history-table"]', title: tutorialTexts.steps.default.table.title, description: tutorialTexts.steps.default.table.description },
+    ];
+  }, [isBIMode, isMobile, tutorialTexts]);
+
+  /* ─── Export ──────────────────────────────────── */
   const handleExportBI = async (mode) => {
     const dateStamp = new Date().toISOString().slice(0, 10);
-
     if (mode === "report") {
       return exportarBIRelatorioPDF({
-        filename:
-          t.locale === "en-US"
-            ? `EMPETUR_BI_Report_${dateStamp}.pdf`
-            : `EMPETUR_BI_Relatorio_${dateStamp}.pdf`,
+        filename: t.locale === "en-US" ? `EMPETUR_BI_Report_${dateStamp}.pdf` : `EMPETUR_BI_Relatorio_${dateStamp}.pdf`,
         rows: filtrados,
         filters: filtros,
         fieldLabels: t.dashboard.topbar.fields,
@@ -177,133 +289,26 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
         },
       });
     }
-
     return exportarBIPDF({
       elementId: "bi-dashboard-root",
-      filename:
-        t.locale === "en-US"
-          ? `EMPETUR_BI_Snapshot_${dateStamp}.pdf`
-          : `EMPETUR_BI_Snapshot_${dateStamp}.pdf`,
+      filename: `EMPETUR_BI_Snapshot_${dateStamp}.pdf`,
       messages: t.dashboard.biExport.errors,
     });
+  };
+
+  /* ─── Tab label helper ──────────────────────── */
+  const tabLabels = t?.dashboard?.biTabs || {
+    overview: "Visão Geral", temporal: "Temporal",
+    spatial: "Territorial", artists: "Artistas", table: "Tabela",
   };
 
   const cardFallback = (
     <div className="h-full min-h-[220px] rounded-xl border border-slate-200 bg-white/70" />
   );
 
-  const closeTutorial = () => {
-    if (typeof window !== "undefined") {
-      try {
-        window.localStorage.setItem(DASHBOARD_TUTORIAL_STORAGE_KEY, "done");
-      } catch {
-        // no-op
-      }
-    }
+  if (loading) return <DashboardLoadingScreen label={t.dashboard.loading} />;
 
-    setIsTutorialOpen(false);
-  };
-
-  const tutorialTexts = t?.dashboard?.tour || FALLBACK_TUTORIAL_TEXTS;
-
-  const tutorialSteps = useMemo(() => {
-    if (isMobile) {
-      return [
-        {
-          target: '[data-tour="filters-mobile"]',
-          title: tutorialTexts.steps.mobile.filters.title,
-          description: tutorialTexts.steps.mobile.filters.description,
-        },
-        {
-          target: '[data-tour="hero-summary"]',
-          title: tutorialTexts.steps.mobile.summary.title,
-          description: tutorialTexts.steps.mobile.summary.description,
-        },
-        {
-          target: '[data-tour="ranking-card"]',
-          title: tutorialTexts.steps.mobile.ranking.title,
-          description: tutorialTexts.steps.mobile.ranking.description,
-        },
-        {
-          target: '[data-tour="artists-card"]',
-          title: tutorialTexts.steps.mobile.artists.title,
-          description: tutorialTexts.steps.mobile.artists.description,
-        },
-        {
-          target: '[data-tour="history-table"]',
-          title: tutorialTexts.steps.mobile.table.title,
-          description: tutorialTexts.steps.mobile.table.description,
-        },
-      ];
-    }
-
-    if (isBIMode) {
-      return [
-        {
-          target: '[data-tour="filters-desktop"]',
-          title: tutorialTexts.steps.bi.filters.title,
-          description: tutorialTexts.steps.bi.filters.description,
-        },
-        {
-          target: '[data-tour="bi-kpis"]',
-          title: tutorialTexts.steps.bi.kpis.title,
-          description: tutorialTexts.steps.bi.kpis.description,
-        },
-        {
-          target: '[data-tour="bi-map"]',
-          title: tutorialTexts.steps.bi.map.title,
-          description: tutorialTexts.steps.bi.map.description,
-        },
-        {
-          target: '[data-tour="bi-table"]',
-          title: tutorialTexts.steps.bi.table.title,
-          description: tutorialTexts.steps.bi.table.description,
-        },
-        {
-          target: '[data-tour="bi-artists"]',
-          title: tutorialTexts.steps.bi.artists.title,
-          description: tutorialTexts.steps.bi.artists.description,
-        },
-      ];
-    }
-
-    return [
-      {
-        target: '[data-tour="filters-desktop"]',
-        title: tutorialTexts.steps.default.filters.title,
-        description: tutorialTexts.steps.default.filters.description,
-      },
-      {
-        target: '[data-tour="view-mode-toggle"]',
-        title: tutorialTexts.steps.default.viewMode.title,
-        description: tutorialTexts.steps.default.viewMode.description,
-      },
-      {
-        target: '[data-tour="hero-summary"]',
-        title: tutorialTexts.steps.default.summary.title,
-        description: tutorialTexts.steps.default.summary.description,
-      },
-      {
-        target: '[data-tour="map-card"]',
-        title: tutorialTexts.steps.default.map.title,
-        description: tutorialTexts.steps.default.map.description,
-      },
-      {
-        target: '[data-tour="history-table"]',
-        title: tutorialTexts.steps.default.table.title,
-        description: tutorialTexts.steps.default.table.description,
-      },
-    ];
-  }, [isBIMode, isMobile, tutorialTexts]);
-
-  if (loading) {
-    return <DashboardLoadingScreen label={t.dashboard.loading} />;
-  }
-
-  /* ─────────────────────────────────────────────────
-     SHARED HEADER (topbar + BI header bar)
-     Renderizado sempre, independente do modo
-  ───────────────────────────────────────────────── */
+  /* ─── Shared header ──────────────────────────── */
   const sharedHeader = (
     <>
       <TopbarPainel
@@ -325,15 +330,13 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
     </>
   );
 
-  /* ═══════════════════════════════════════════════════
-     MODO PADRÃO — layout com seções e scroll elegante
-  ═══════════════════════════════════════════════════ */
+  /* ══════════════════════════════════════════════
+     MODO PADRÃO / MOBILE
+  ══════════════════════════════════════════════ */
   if (isMobile || !isBIMode) {
     return (
       <div className="hc-bg-painel flex min-h-screen flex-col bg-[#F3F7FA]">
-        <style>{`
-          body.contraste-negativo .hc-bg-painel { background-color: #000 !important; }
-        `}</style>
+        <style>{`body.contraste-negativo .hc-bg-painel { background-color: #000 !important; }`}</style>
         {sharedHeader}
         <PainelPadraoLayout
           filtrados={filtrados}
@@ -343,6 +346,9 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
           registrosPorCiclo={registrosPorCiclo}
           registrosPorMunicipio={registrosPorMunicipio}
           registrosPorAno={registrosPorAno}
+          registrosPorMes={registrosPorMes}
+          registrosPorFaixaPreco={registrosPorFaixaPreco}
+          registrosPorCredor={registrosPorCredor}
           dataUltimaAtualizacao={dataUltimaAtualizacao}
         />
         <DashboardTutorialOverlay
@@ -355,24 +361,23 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
     );
   }
 
-  /* ═══════════════════════════════════════════════════
-     MODO BI — grid 3-colunas tela única
-  ═══════════════════════════════════════════════════ */
+  /* ══════════════════════════════════════════════
+     MODO BI — Layout com abas
+  ══════════════════════════════════════════════ */
   return (
     <div className="hc-bg-painel flex h-screen flex-col overflow-hidden bg-[#F3F7FA]">
       <style>{`
-        /* ── Scrollbar BI telas internas ── */
+        /* ── Scrollbar fino nos painéis BI ── */
         .bi-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
         .bi-scroll::-webkit-scrollbar-track { background: transparent; }
         .bi-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
         .bi-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        /* ── CORREÇÃO: Remove ring/border escuro do Tremor Card ── */
+        /* ── Tremor Card fix ── */
         .tremor-Card-root {
           --tw-ring-color: transparent !important;
           --tw-ring-shadow: 0 0 #0000 !important;
           --tw-shadow: 0 1px 3px 0 rgba(11,35,65,0.06), 0 1px 2px -1px rgba(11,35,65,0.06) !important;
-          --tw-shadow-colored: 0 0 #0000 !important;
           box-shadow: var(--tw-shadow) !important;
           border: 1px solid rgba(226,232,240,0.6) !important;
         }
@@ -380,177 +385,514 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
         /* ── Alto contraste ── */
         body.contraste-negativo .hc-bg-painel { background-color: #000 !important; }
         body.contraste-negativo .hc-bi-grid-card { background-color: #000 !important; border: 1px solid #ffea00 !important; }
-        body.contraste-negativo .bi-grid { background: #000 !important; }
-        body.contraste-negativo .hc-mobile-filterbar {
-          background-color: transparent !important;
-          border-color: transparent !important;
-          box-shadow: none !important;
-        }
+        body.contraste-negativo .bi-tab-bar { background: #000 !important; border-color: #ffea00 !important; }
+        body.contraste-negativo .bi-tab-btn { color: #ffea00 !important; }
+        body.contraste-negativo .bi-tab-btn.active { background: #ffea00 !important; color: #000 !important; }
 
-        /* ── Grid BI responsivo ── */
-        .bi-grid {
-          display: grid;
-          grid-template-columns: 260px 1fr 280px;
-          grid-template-rows: 1fr;
+        /* ── Tab bar layout ── */
+        .bi-tab-bar {
+          display: flex;
+          align-items: center;
           gap: 8px;
+          padding: 8px 16px;
+          background: rgba(255,255,255,0.75);
+          backdrop-filter: blur(8px);
+          border-bottom: 1px solid rgba(226,232,240,0.8);
+          flex-shrink: 0;
+          overflow-x: auto;
+          width: 100%;
+        }
+        .bi-tab-bar::-webkit-scrollbar { height: 0; }
+
+        .bi-tab-btn {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex: 1;
+          gap: 6px;
+          padding: 8px 14px;
+          border-radius: 8px;
+          font-size: 13px;
+          font-weight: 600;
+          color: #475569;
+          border: none;
+          background: transparent;
+          cursor: pointer;
+          white-space: nowrap;
+          transition: all 0.18s ease;
+          letter-spacing: 0.01em;
+          position: relative;
+        }
+        .bi-tab-btn:hover { background: rgba(0,174,239,0.08); color: #0099d6; }
+        .bi-tab-btn.active {
+          background: #0B2341;
+          color: #fff;
+          box-shadow: 0 2px 8px rgba(11,35,65,0.18);
+        }
+        .bi-tab-btn .tab-dot {
+          width: 6px; height: 6px;
+          border-radius: 50%;
+          background: currentColor;
+          opacity: 0.6;
+          flex-shrink: 0;
+        }
+        .bi-tab-btn.active .tab-dot { opacity: 1; background: #00AEEF; }
+
+        /* ── Content area ── */
+        .bi-content {
+          flex: 1;
+          min-height: 0;
+          overflow: hidden;
           padding: 8px;
           background: #EEF4F8;
-          min-height: 0;
         }
 
-        /* ── Coluna esquerda ── */
-        .bi-col-left {
+        /* ── Grid layouts por aba ── */
+        /* Overview: 3 colunas */
+        .bi-grid-overview {
+          display: grid;
+          grid-template-columns: 260px 1fr 280px;
+          grid-template-rows: 100%;
+          gap: 8px;
+          height: 100%;
+        }
+        /* Temporal: 2 colunas (gráficos, detalhes) */
+        .bi-grid-temporal {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          grid-template-rows: 1fr 1fr;
+          gap: 8px;
+          height: 100%;
+        }
+        /* Spatial: mapa + gráficos */
+        .bi-grid-spatial {
+          display: grid;
+          grid-template-columns: 1fr 320px;
+          grid-template-rows: 100%;
+          gap: 8px;
+          height: 100%;
+        }
+        /* Artists: artistas + credores */
+        .bi-grid-artists {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          grid-template-rows: 100%;
+          gap: 8px;
+          height: 100%;
+        }
+        /* Table: tela cheia */
+        .bi-grid-table {
+          display: grid;
+          grid-template-columns: 1fr;
+          grid-template-rows: 100%;
+          gap: 8px;
+          height: 100%;
+        }
+
+        .bi-col {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          min-height: 0;
+          overflow-y: auto;
+          overflow-x: hidden;
+          padding-right: 2px;
+        }
+        .bi-col-noscroll {
           display: flex;
           flex-direction: column;
           gap: 8px;
           min-height: 0;
           overflow: hidden;
         }
-
-        .bi-kpis { flex: 0 0 auto; }
-        .bi-municipios { flex: 1 1 0; min-height: 0; overflow: hidden; }
-
-        /* ── Coluna central ── */
-        .bi-col-center {
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
+        .bi-card {
+          background: #fff;
+          border-radius: 12px;
+          border: 1px solid rgba(226,232,240,0.6);
+          box-shadow: 0 1px 3px 0 rgba(11,35,65,0.06);
+          padding: 12px;
           min-height: 0;
-          overflow: hidden;
         }
-
-        /* Mapa: 42% — tabela: 58% */
-        .bi-mapa { flex: 0 0 42%; min-height: 0; overflow: hidden; }
-        .bi-tabela { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-
-        /* ── Coluna direita ── */
-        .bi-col-right {
+        .bi-card-title {
+          font-size: 11px;
+          font-weight: 700;
+          color: #475569;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+          margin-bottom: 6px;
           display: flex;
-          flex-direction: column;
-          gap: 8px;
-          min-height: 0;
-          overflow: hidden;
+          align-items: center;
+          gap: 6px;
         }
-
-        /* Barras ciclo: 32% | Barras ano: 28% | Artistas: resto */
-        .bi-ciclos   { flex: 0 0 32%; min-height: 0; overflow: hidden; }
-        .bi-anos     { flex: 0 0 28%; min-height: 0; overflow: hidden; }
-        .bi-artistas { flex: 1 1 0; min-height: 0; overflow: hidden; }
+        .bi-card-accent { width: 3px; height: 14px; border-radius: 2px; background: #00AEEF; flex-shrink: 0; }
       `}</style>
 
       {sharedHeader}
 
-      {/* ══════════════════════════════════════════
-          LAYOUT DESKTOP: Grid BI 3-colunas
-         ══════════════════════════════════════════ */}
-      <main
+      {/* ── Tab Bar ── */}
+      <div className="bi-tab-bar" role="tablist" aria-label="Abas do painel BI">
+        {TABS.map((tab) => {
+          const icons = {
+            overview: "◈",
+            temporal: "◷",
+            spatial: "◉",
+            artists: "♪",
+            table: "☰",
+          };
+          return (
+            <button
+              key={tab}
+              id={`bi-tab-${tab}`}
+              data-tour={`bi-tab-${tab}`}
+              role="tab"
+              aria-selected={activeTab === tab}
+              aria-controls={`bi-panel-${tab}`}
+              className={`bi-tab-btn ${activeTab === tab ? "active" : ""}`}
+              onClick={() => setActiveTab(tab)}
+              type="button"
+            >
+              <span className="tab-dot" aria-hidden="true" />
+              {icons[tab]}&nbsp;{tabLabels[tab]}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ── Tab Panels ── */}
+      <div
         id="bi-dashboard-root"
-        className="bi-grid hidden min-h-0 flex-1 lg:grid"
-        aria-label="Painel de dados — modo BI"
+        className="bi-content"
+        aria-label="Conteúdo do painel BI"
       >
-        {/* ── COLUNA ESQUERDA: KPIs + Top Municípios ── */}
-        <div className="bi-col-left">
-          <div className="bi-kpis" data-tour="bi-kpis">
-            <Suspense fallback={cardFallback}>
-              <IndicadoresKPI
+        <AnimatePresence mode="wait">
+
+          {/* ══ OVERVIEW ══════════════════════════════ */}
+          {activeTab === "overview" && (
+            <motion.div
+              key="overview"
+              id="bi-panel-overview"
+              role="tabpanel"
+              aria-labelledby="bi-tab-overview"
+              variants={tabPanelVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="bi-grid-overview h-full"
+            >
+              {/* Col Esq: KPIs + Q&A + Top Artistas (preview) */}
+              <div className="bi-col bi-scroll" data-tour="bi-kpis">
+                <Suspense fallback={cardFallback}>
+                  <IndicadoresKPI filtrados={filtrados} filtros={filtros} setFiltros={setFiltros} />
+                </Suspense>
+                <PerguntasCidadaoCard filtrados={filtrados} t={t} />
+                <div className="shrink-0" data-tour="bi-artists">
+                  <TopArtistasCard
+                    filtrados={filtrados}
+                    onFilter={toggleArtistFilter}
+                    filtroAtivo={filtros.artista || ""}
+                  />
+                </div>
+              </div>
+
+              {/* Col Centro: Mapa + Tabela */}
+              <div className="bi-col-noscroll" data-tour="bi-map">
+                <div style={{ flex: "0 0 42%", minHeight: 0, overflow: "hidden" }}>
+                  <Suspense fallback={cardFallback}>
+                    <MapaPernambuco
+                      dados={filtrados}
+                      municipioSelecionado={filtros.municipio || ""}
+                      onSelectMunicipio={(nome) =>
+                        setFiltros((cur) => ({ ...cur, municipio: nome || "" }))
+                      }
+                    />
+                  </Suspense>
+                </div>
+                <div style={{ flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }} data-tour="bi-table">
+                  <TabelaHistorico
+                    filtrados={filtrados}
+                    filtros={filtros}
+                    setFiltros={setFiltros}
+                    temFiltroAtivo={temFiltroAtivo}
+                    comfortable
+                  />
+                </div>
+              </div>
+
+              {/* Col Dir: Gráficos de Visão Geral */}
+              <div className="bi-col bi-scroll" data-tour="bi-right-charts">
+                {/* Donut municípios */}
+                <div className="flex-1 flex flex-col min-h-[250px]">
+                  <Suspense fallback={cardFallback}>
+                    <TopMunicipiosChart
+                      data={registrosPorMunicipio}
+                      onFilter={(nome) =>
+                        setFiltros((cur) => ({ ...cur, municipio: normalizarMunicipioParaFiltro(nome) }))
+                      }
+                      filtroAtivo={filtros.municipio || ""}
+                      onExportPDF={() => setIsExportModalOpen(true)}
+                    />
+                  </Suspense>
+                </div>
+
+                {/* Ciclos */}
+                <div className="flex-1 flex flex-col min-h-[200px]">
+                  <Suspense fallback={cardFallback}>
+                    <DashboardChartCard
+                      title={t?.dashboard?.charts?.cycleTitle || "Por Ciclo"}
+                      tooltip={t?.dashboard?.charts?.cycleTooltip || ""}
+                      compact
+                    >
+                      <GraficoBarrasNativo
+                        data={registrosPorCiclo}
+                        indice="ciclo"
+                        formatador={(n) => `${n} ${t?.common?.shows || "shows"}`}
+                        onClick={toggleCycleFilter}
+                        filtroAtivo={filtros.ciclo}
+                      />
+                    </DashboardChartCard>
+                  </Suspense>
+                </div>
+
+                {/* Sazonalidade (linha) */}
+                <div className="flex-1 flex flex-col min-h-[200px]">
+                  <Suspense fallback={cardFallback}>
+                    <DashboardChartCard
+                      title={t?.dashboard?.charts?.monthTitle || "Sazonalidade Mensal"}
+                      tooltip={t?.dashboard?.charts?.monthTooltip || ""}
+                      compact
+                    >
+                      <GraficoLinhaNativo
+                        data={registrosPorMes}
+                        indice="mes"
+                        formatador={(n) => `${n} ${t?.common?.shows || "shows"}`}
+                        onClick={toggleMonthFilter}
+                        filtroAtivo={filtros.mes}
+                      />
+                    </DashboardChartCard>
+                  </Suspense>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ══ TEMPORAL ══════════════════════════════ */}
+          {activeTab === "temporal" && (
+            <motion.div
+              key="temporal"
+              id="bi-panel-temporal"
+              role="tabpanel"
+              aria-labelledby="bi-tab-temporal"
+              variants={tabPanelVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="bi-grid-temporal h-full"
+            >
+              {/* Sazonalidade Mensal — linha */}
+              <div className="bi-card flex flex-col">
+                <div className="bi-card-title">
+                  <div className="bi-card-accent" />
+                  {t?.dashboard?.charts?.monthTitle || "Sazonalidade Mensal"}
+                </div>
+                <div className="flex-1 min-h-0">
+                  <GraficoLinhaNativo
+                    data={registrosPorMes}
+                    indice="mes"
+                    formatador={(n) => `${n} ${t?.common?.shows || "shows"}`}
+                    onClick={toggleMonthFilter}
+                    filtroAtivo={filtros.mes}
+                  />
+                </div>
+                {filtros.mes && (
+                  <p className="mt-1 text-[10px] text-[#00AEEF] font-semibold">
+                    ↳ Filtrando por: {filtros.mes} — <button className="underline" onClick={() => toggleMonthFilter(filtros.mes)}>limpar</button>
+                  </p>
+                )}
+              </div>
+
+              {/* Histórico Anual — linha */}
+              <div className="bi-card flex flex-col">
+                <div className="bi-card-title">
+                  <div className="bi-card-accent" />
+                  {t?.dashboard?.charts?.yearTitle || "Histórico Anual"}
+                </div>
+                <div className="flex-1 min-h-0">
+                  <GraficoLinhaNativo
+                    data={registrosPorAno}
+                    indice="ano"
+                    formatador={(n) => `${n} ${t?.common?.shows || "shows"}`}
+                    onClick={toggleYearFilter}
+                    filtroAtivo={filtros.ano}
+                    cor="#7C3AED"
+                  />
+                </div>
+                {filtros.ano && (
+                  <p className="mt-1 text-[10px] text-[#7C3AED] font-semibold">
+                    ↳ Filtrando por: {filtros.ano} — <button className="underline" onClick={() => toggleYearFilter(filtros.ano)}>limpar</button>
+                  </p>
+                )}
+              </div>
+
+              {/* Faixas de Valor — barras */}
+              <div className="bi-card flex flex-col">
+                <div className="bi-card-title">
+                  <div className="bi-card-accent" style={{ background: "#f59e0b" }} />
+                  {t?.dashboard?.charts?.priceTitle || "Faixas de Valor Contratado"}
+                </div>
+                <div className="flex-1 min-h-0">
+                  <GraficoBarrasNativo
+                    data={registrosPorFaixaPreco}
+                    indice="faixa"
+                    formatador={(n) => `${n} ${t?.common?.shows || "shows"}`}
+                    onClick={() => {}}
+                    filtroAtivo=""
+                  />
+                </div>
+              </div>
+
+              {/* Ciclos — barras */}
+              <div className="bi-card flex flex-col">
+                <div className="bi-card-title">
+                  <div className="bi-card-accent" style={{ background: "#10b981" }} />
+                  {t?.dashboard?.charts?.cycleTitle || "Por Ciclo Cultural"}
+                </div>
+                <div className="flex-1 min-h-0">
+                  <GraficoBarrasNativo
+                    data={registrosPorCiclo}
+                    indice="ciclo"
+                    formatador={(n) => `${n} ${t?.common?.shows || "shows"}`}
+                    onClick={toggleCycleFilter}
+                    filtroAtivo={filtros.ciclo}
+                  />
+                </div>
+                {filtros.ciclo && (
+                  <p className="mt-1 text-[10px] text-[#10b981] font-semibold">
+                    ↳ Filtrando por: {filtros.ciclo} — <button className="underline" onClick={() => toggleCycleFilter(filtros.ciclo)}>limpar</button>
+                  </p>
+                )}
+              </div>
+            </motion.div>
+          )}
+
+          {/* ══ SPATIAL / TERRITORIAL ══════════════════ */}
+          {activeTab === "spatial" && (
+            <motion.div
+              key="spatial"
+              id="bi-panel-spatial"
+              role="tabpanel"
+              aria-labelledby="bi-tab-spatial"
+              variants={tabPanelVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="bi-grid-spatial h-full"
+            >
+              {/* Mapa */}
+              <div className="bi-col-noscroll">
+                <Suspense fallback={cardFallback}>
+                  <MapaPernambuco
+                    dados={filtrados}
+                    municipioSelecionado={filtros.municipio || ""}
+                    onSelectMunicipio={(nome) =>
+                      setFiltros((cur) => ({ ...cur, municipio: nome || "" }))
+                    }
+                  />
+                </Suspense>
+              </div>
+
+              {/* Sidebar dir: Donut + barras municípios */}
+              <div className="bi-col bi-scroll">
+                <div className="flex-1 flex flex-col h-full min-h-0">
+                  <Suspense fallback={cardFallback}>
+                    <TopMunicipiosChart
+                      data={registrosPorMunicipio}
+                      onFilter={(nome) =>
+                        setFiltros((cur) => ({ ...cur, municipio: normalizarMunicipioParaFiltro(nome) }))
+                      }
+                      filtroAtivo={filtros.municipio || ""}
+                      onExportPDF={() => setIsExportModalOpen(true)}
+                    />
+                  </Suspense>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ══ ARTISTS ═══════════════════════════════ */}
+          {activeTab === "artists" && (
+            <motion.div
+              key="artists"
+              id="bi-panel-artists"
+              role="tabpanel"
+              aria-labelledby="bi-tab-artists"
+              variants={tabPanelVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="bi-grid-artists h-full"
+            >
+              {/* Top Artistas */}
+              <div className="bi-col bi-scroll">
+                <div className="flex-1 h-full min-h-0">
+                  <TopArtistasCard
+                    filtrados={filtrados}
+                    onFilter={toggleArtistFilter}
+                    filtroAtivo={filtros.artista || ""}
+                    comfortable
+                  />
+                </div>
+              </div>
+
+              {/* Top Credores + Q&A */}
+              <div className="bi-col bi-scroll">
+                <div className="bi-card flex flex-col" style={{ flexShrink: 0, height: 260 }}>
+                  <div className="bi-card-title">
+                    <div className="bi-card-accent" style={{ background: "#f59e0b" }} />
+                    {t?.dashboard?.charts?.creditorTitle || "Top 5 Credores (Volume)"}
+                  </div>
+                  <div className="flex-1 min-h-0">
+                    <GraficoBarrasNativo
+                      data={registrosPorCredor}
+                      indice="credor"
+                      formatador={(n) => `${n} ${t?.common?.shows || "shows"}`}
+                      onClick={toggleCredorFilter}
+                      filtroAtivo={filtros.nomeCredor || ""}
+                    />
+                  </div>
+                </div>
+
+                <PerguntasCidadaoCard filtrados={filtrados} t={t} />
+              </div>
+            </motion.div>
+          )}
+
+          {/* ══ TABLE ═════════════════════════════════ */}
+          {activeTab === "table" && (
+            <motion.div
+              key="table"
+              id="bi-panel-table"
+              role="tabpanel"
+              aria-labelledby="bi-tab-table"
+              variants={tabPanelVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="bi-grid-table h-full"
+            >
+              <TabelaHistorico
                 filtrados={filtrados}
                 filtros={filtros}
                 setFiltros={setFiltros}
+                temFiltroAtivo={temFiltroAtivo}
+                comfortable
               />
-            </Suspense>
-          </div>
-          <div className="bi-municipios" data-tour="bi-municipios">
-            <Suspense fallback={cardFallback}>
-              <TopMunicipiosChart
-                data={registrosPorMunicipio}
-                onFilter={(nome) =>
-                  setFiltros((current) => ({
-                    ...current,
-                    municipio: normalizarMunicipioParaFiltro(nome),
-                  }))
-                }
-                filtroAtivo={filtros.municipio || ""}
-                onExportPDF={() => setIsExportModalOpen(true)}
-              />
-            </Suspense>
-          </div>
-        </div>
+            </motion.div>
+          )}
 
-        {/* ── COLUNA CENTRAL: Mapa + Tabela ── */}
-        <div className="bi-col-center">
-          <div className="bi-mapa" data-tour="bi-map">
-            <Suspense fallback={cardFallback}>
-              <MapaPernambuco
-                dados={filtrados}
-                municipioSelecionado={filtros.municipio || ""}
-                onSelectMunicipio={(nomeNormalizado) =>
-                  setFiltros((current) => ({
-                    ...current,
-                    municipio: nomeNormalizado || "",
-                  }))
-                }
-              />
-            </Suspense>
-          </div>
-          <div className="bi-tabela bi-scroll overflow-y-auto" data-tour="bi-table">
-            <TabelaHistorico
-              filtrados={filtrados}
-              filtros={filtros}
-              setFiltros={setFiltros}
-              temFiltroAtivo={temFiltroAtivo}
-            />
-          </div>
-        </div>
+        </AnimatePresence>
+      </div>
 
-        {/* ── COLUNA DIREITA: Ciclos + Anos + Artistas ── */}
-        <div className="bi-col-right">
-          <div className="bi-ciclos">
-            <Suspense fallback={cardFallback}>
-              <DashboardChartCard
-                title={t.dashboard.charts.cycleTitle}
-                tooltip={t.dashboard.charts.cycleTooltip}
-                compact
-              >
-                <GraficoBarrasNativo
-                  data={registrosPorCiclo}
-                  indice="ciclo"
-                  formatador={(num) => `${num} ${t.common.shows}`}
-                  onClick={toggleCycleFilter}
-                  filtroAtivo={filtros.ciclo}
-                />
-              </DashboardChartCard>
-            </Suspense>
-          </div>
-
-          <div className="bi-anos">
-            <Suspense fallback={cardFallback}>
-              <DashboardChartCard
-                title={t.dashboard.charts.yearTitle}
-                tooltip={t.dashboard.charts.yearTooltip}
-                compact
-              >
-                <GraficoBarrasNativo
-                  data={registrosPorAno}
-                  indice="ano"
-                  formatador={(num) => `${num} ${t.common.shows}`}
-                  onClick={toggleYearFilter}
-                  filtroAtivo={filtros.ano}
-                />
-              </DashboardChartCard>
-            </Suspense>
-          </div>
-
-          <div className="bi-artistas" data-tour="bi-artists">
-            <TopArtistasCard
-              filtrados={filtrados}
-              onFilter={toggleArtistFilter}
-              filtroAtivo={filtros.artista || ""}
-            />
-          </div>
-        </div>
-      </main>
-
-      {/* Modal de exportacao PDF */}
+      {/* Modal exportação PDF */}
       <Suspense fallback={null}>
         <ModalExportarBIPDF
           isOpen={isExportModalOpen}
@@ -564,8 +906,9 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
         steps={tutorialSteps}
         texts={tutorialTexts}
         onClose={closeTutorial}
+        onStepChange={handleTourStepChange}
+        storageKey={isBIMode ? "tutorial_bi_view" : "tutorial_standard_view"}
       />
-
     </div>
   );
 }

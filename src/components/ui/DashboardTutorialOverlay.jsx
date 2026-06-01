@@ -42,6 +42,7 @@ export default function DashboardTutorialOverlay({
   steps = [],
   texts,
   onClose,
+  onStepChange,
 }) {
   const [currentStep, setCurrentStep] = useState(0);
   const [highlightRect, setHighlightRect] = useState(null);
@@ -247,8 +248,11 @@ export default function DashboardTutorialOverlay({
       return;
     }
 
-    setCurrentStep((prev) => prev + 1);
+    const nextStep = currentStep + 1;
+    setCurrentStep(nextStep);
+    onStepChange?.(nextStep);
   };
+
 
   if (!isOpen || !step) return null;
 

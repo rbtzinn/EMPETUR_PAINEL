@@ -5,7 +5,10 @@ export const DEFAULT_FILTERS = Object.freeze({
   artista: "",
   dataEvento: "",
   nomeCredor: "",
+  modelo: "",
+  mes: "",
 });
+
 
 export const FILTER_FIELDS = Object.freeze(Object.keys(DEFAULT_FILTERS));
 export const INITIAL_QUICK_TABLE_ROWS = 80;

@@ -83,14 +83,14 @@ export default function TopMunicipiosChart({
           : t.common.noDataFound}
       </div>
 
-      {/* Donut compacto */}
-      <div className="flex shrink-0 items-center justify-center py-1" aria-hidden="true">
+      {/* Donut expandido */}
+      <div className="flex min-h-0 flex-1 items-center justify-center py-2" aria-hidden="true">
         {data.length > 0 ? (
           <DonutChart
             data={data}
             category="total"
             index="nome"
-            className="h-28 w-full cursor-pointer outline-none"
+            className="h-full w-full cursor-pointer outline-none"
             customTooltip={customTooltipDonut}
             onValueChange={(value) => onFilter(value ? value.nome : "")}
           />
@@ -99,44 +99,6 @@ export default function TopMunicipiosChart({
             {t.common.noDataFound}
           </div>
         )}
-      </div>
-
-      {/* Lista com scroll — todos os itens, sem espaço em branco embaixo */}
-      <div className="bi-scroll min-h-0 flex-1 overflow-y-auto">
-        <div className="flex flex-col gap-0.5 pb-1">
-          {data.map((item, index) => {
-            const selecionado = filtroAtivo === normalize(item.nome);
-            return (
-              <button
-                key={item.nome}
-                type="button"
-                onClick={() => onFilter(item.nome)}
-                className={`group hc-card flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00AEEF] focus-visible:ring-offset-1 ${
-                  selecionado ? "bg-blue-50 ring-1 ring-blue-200" : "hover:bg-slate-50"
-                }`}
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className={`legenda-${index % 8} h-2 w-2 shrink-0 rounded-full`} />
-                  <span
-                    className={`text-[10px] font-bold hc-text-destaque ${
-                      selecionado ? "text-[#00AEEF]" : "text-[#0B2341] group-hover:text-[#00AEEF]"
-                    }`}
-                    title={item.nome}
-                  >
-                    {item.nome}
-                  </span>
-                </div>
-                <span
-                  className={`ml-2 shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-black hc-text-destaque ${
-                    selecionado ? "bg-blue-100 text-[#00AEEF]" : "text-slate-500"
-                  }`}
-                >
-                  {item.total}
-                </span>
-              </button>
-            );
-          })}
-        </div>
       </div>
 
       {/* Botao Exportar PDF - so aparece em modo BI quando prop onExportPDF for passada */}

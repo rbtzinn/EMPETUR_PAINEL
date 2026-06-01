@@ -81,7 +81,7 @@ export default function TopArtistasCard({
       {/* Lista compacta com scroll interno */}
       <div
         className={`scrollbar-moderna flex min-h-0 flex-1 flex-col overflow-y-auto ${
-          comfortable ? "gap-3 px-4 py-3 pr-4" : "gap-2 pr-1"
+          comfortable ? "justify-between px-4 py-3 pr-4" : "gap-2 pr-1"
         }`}
       >
         {topArtistas.length > 0 ? (

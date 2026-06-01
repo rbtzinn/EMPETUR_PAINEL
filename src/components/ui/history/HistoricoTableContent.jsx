@@ -23,7 +23,17 @@ export default function HistoricoTableContent({
   footer = null,
   comfortable = false,
 }) {
+  const [activeTooltipId, setActiveTooltipId] = React.useState(null);
+
+  React.useEffect(() => {
+    if (activeTooltipId === null) return undefined;
+    const close = () => setActiveTooltipId(null);
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, [activeTooltipId]);
+
   const headerTextClass = comfortable ? "text-[11px]" : "text-[9px]";
+
   const mainTextClass = comfortable ? "text-base" : "text-sm";
   const secondaryTextClass = comfortable ? "text-xs" : "text-[10px]";
   const creditorTextClass = comfortable ? "text-sm" : "text-xs";
@@ -50,7 +60,33 @@ export default function HistoricoTableContent({
         body.contraste-negativo .hc-filtered-column-header span {
           color: #000 !important;
         }
+        body.contraste-negativo .hc-tce-pill {
+          background-color: #000 !important;
+          border: 1.5px solid #ffea00 !important;
+          color: #ffea00 !important;
+        }
+        body.contraste-negativo .hc-tce-pill:hover {
+          background-color: #ffea00 !important;
+          color: #000 !important;
+        }
+        body.contraste-negativo .hc-tce-tooltip {
+          background-color: #000 !important;
+          border: 2px solid #ffea00 !important;
+          color: #fff !important;
+          box-shadow: none !important;
+        }
+        body.contraste-negativo .hc-tce-title {
+          color: #ffea00 !important;
+          border-bottom-color: #ffea00 !important;
+        }
+        body.contraste-negativo .hc-tce-text span {
+          color: #fff !important;
+        }
+        body.contraste-negativo .hc-tce-text .font-black {
+          color: #ffea00 !important;
+        }
       `}</style>
+
 
       <table className="w-full min-w-[1200px] border-collapse text-left">
         <thead className="hc-tabela-header sticky top-0 z-30 bg-slate-50 shadow-[inset_0_-1px_0_0_#e2e8f0]">
@@ -178,9 +214,47 @@ export default function HistoricoTableContent({
 
                 <td className="align-top px-4 py-3">
                   <div className="mt-1 flex flex-col gap-2">
-                    <span className={`font-bold text-slate-700 hc-text-destaque ${mainTextClass}`}>
-                      {item.dataEvento}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className={`font-bold text-slate-700 hc-text-destaque ${mainTextClass}`}>
+                        {item.dataEvento}
+                      </span>
+                      {item.isNovoModelo && (
+                        <div
+                          className="relative group/time inline-block"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveTooltipId(activeTooltipId === item.id ? null : item.id);
+                          }}
+                        >
+                          <button
+                            type="button"
+                            className="cursor-help flex items-center justify-center w-4 h-4 rounded-full bg-cyan-500/10 hover:bg-[#00AEEF] hover:text-white text-[#00AEEF] text-[10px] font-black transition-all border border-[#00AEEF]/20 focus:outline-none hc-tce-pill"
+                            title={t.dashboard.questions ? t.dashboard.questions.whatTime : "Horário"}
+                          >
+                            !
+                          </button>
+                          <div
+                            className={`pointer-events-none group-hover/time:pointer-events-auto group-hover/time:opacity-100 absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 p-3 w-52 rounded-xl bg-[#0B2341]/95 backdrop-blur-md border border-white/10 text-white shadow-xl transition-all duration-200 hc-tce-tooltip ${
+                              activeTooltipId === item.id ? "opacity-100 pointer-events-auto" : "opacity-0"
+                            }`}
+                          >
+                            <div className="text-[9px] font-black uppercase tracking-widest text-[#00AEEF] mb-1.5 border-b border-white/10 pb-1 hc-tce-title">
+                              TCE-PE Res. 319/2026
+                            </div>
+                            <div className="flex flex-col gap-1 text-[11px] hc-tce-text">
+                              <div className="flex justify-between gap-4">
+                                <span className="text-white/60 font-medium">{t.dashboard.questions ? t.dashboard.questions.whatTime : "Horário"}</span>
+                                <span className="font-black text-[#00AEEF]">{item.horario}</span>
+                              </div>
+                              <div className="flex justify-between gap-4">
+                                <span className="text-white/60 font-medium">{t.dashboard.questions ? t.dashboard.questions.duration : "Duração"}</span>
+                                <span className="font-black text-[#00AEEF]">{item.duracao}</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                     <span className={`font-black uppercase tracking-wider text-slate-400 hc-text-destaque ${secondaryTextClass}`}>
                       {t.dashboard.table.deadline}{" "}
                       <span className="text-amber-500 hc-text-destaque">
@@ -192,6 +266,7 @@ export default function HistoricoTableContent({
                     </span>
                   </div>
                 </td>
+
 
                 <td className="px-4 py-3 text-right align-top">
                   <div className="mt-1">

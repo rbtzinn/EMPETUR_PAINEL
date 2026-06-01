@@ -41,6 +41,10 @@ export const processDashboardRows = (rows = []) => {
     if (chavesUnicas.has(chaveUnica)) return acc;
     chavesUnicas.add(chaveUnica);
 
+    const novoModelo = Extractors.isNovoModelo(obs);
+    const horario = novoModelo ? Extractors.extrairHorarioNovoModelo(obs) : "---";
+    const duracao = novoModelo ? Extractors.extrairDuracaoNovoModelo(obs) : "---";
+
     acc.push(
       createProcessedRecord({
         linha,
@@ -54,8 +58,12 @@ export const processDashboardRows = (rows = []) => {
         valor,
         tipoDespesa,
         numeroEmpenho,
+        isNovoModelo: novoModelo,
+        horario,
+        duracao,
       })
     );
+
 
     return acc;
   }, []);

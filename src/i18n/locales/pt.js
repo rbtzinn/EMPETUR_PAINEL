@@ -1,4 +1,4 @@
-﻿export const pt = {
+export const pt = {
   locale: "pt-BR",
   languageSwitcher: {
     label: "Selecionar idioma",
@@ -444,6 +444,31 @@
             description:
               "Este bloco resume rapidamente quantas apresentações, artistas e municípios aparecem na visão atual, além do principal destino.",
           },
+          overview: {
+            title: "Visão Geral — o resumo completo em 1 tela",
+            description:
+              "Esta aba reúne os KPIs, o ranking de artistas, o mapa, os gráficos e a tabela. É o ponto de entrada do painel BI.",
+          },
+          temporal: {
+            title: "Aba Temporal — evolução ao longo do tempo",
+            description:
+              "Aqui você analisa tendências por mês e por ano. Clique em qualquer ponto do gráfico para filtrar o painel inteiro pelo período selecionado.",
+          },
+          spatial: {
+            title: "Aba Territorial — onde acontecem os eventos",
+            description:
+              "Combine o mapa interativo com o gráfico de municípios e o donut para entender a concentração geográfica das apresentações.",
+          },
+          artistsTab: {
+            title: "Aba Artistas — quem se apresenta mais",
+            description:
+              "Ranking dos artistas e credores com maior volume de shows. Clique em qualquer nome para filtrar o painel pelo artista selecionado.",
+          },
+          tableTab: {
+            title: "Aba Tabela — o detalhe de cada contratação",
+            description:
+              "Consulte o extrato completo, pesquise por artista ou município e exporte os dados em CSV ou Excel diretamente daqui.",
+          },
           map: {
             title: "Mapa e distribuição territorial ficam no centro da análise",
             description:
@@ -471,10 +496,20 @@
         nomeCredor: "Razão Social",
         artista: "Artista",
         dataEvento: "Data do Evento",
+        modelo: "Lei de Transparência",
+        mes: "Mês",
       },
       clear: "Limpar",
       apply: "Aplicar Filtros",
     },
+    biTabs: {
+      overview: "Visão Geral",
+      temporal: "Temporal",
+      spatial: "Territorial",
+      artists: "Artistas",
+      table: "Tabela",
+    },
+
     viewMode: {
       groupAria: "Alterar modo de visualização do painel",
       activePrefix: "Modo ativo:",
@@ -500,6 +535,20 @@
       active: "Filtros ativos:",
       badge: "Ativo",
       none: "nenhum (visão completa)",
+      modeloOptions: {
+        novo: "Resolução TC 319-2026",
+        antigo: "Modelo Anterior"
+      }
+    },
+    questions: {
+      who: "Quem é?",
+      where: "Onde foi?",
+      when: "Quando foi?",
+      whatTime: "Que horas foi?",
+      duration: "Duração",
+      howMuch: "Quanto foi?",
+      creditor: "Credor",
+      year: "Ano"
     },
     charts: {
       cycleTitle: "Apresentações por Ciclo",
@@ -515,6 +564,12 @@
       topArtistsTooltip:
         "Ranking dos 10 artistas com o maior volume de apresentações contratadas.",
       topArtistsSubtitle: "Por Quantidade de Shows",
+      monthTitle: "Apresentações por Mês",
+      monthTooltip: "Análise de sazonalidade baseada nas datas das apresentações artísticas.",
+      priceTitle: "Faixas de Valor Contratado",
+      priceTooltip: "Quantidade de apresentações divididas por faixas de valores pagos.",
+      creditorTitle: "Top 5 Credores (Volume)",
+      creditorTooltip: "Empresas ou agenciadores com maior número de shows contratados. Clique para filtrar.",
     },
     biExport: {
       button: "Exportar BI PDF",
