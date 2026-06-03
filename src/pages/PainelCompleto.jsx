@@ -115,18 +115,6 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
     return mesesOrdem.map((mes) => ({ mes, total: mapa[mes] || 0 }));
   }, [filtrados]);
 
-  const registrosPorFaixaPreco = useMemo(() => {
-    const mapa = { "Até R$ 15k": 0, "R$ 15k-50k": 0, "R$ 50k-100k": 0, "+R$ 100k": 0 };
-    filtrados.forEach((dado) => {
-      const valor = dado.valorPago || dado.valor || 0;
-      if (valor <= 15000) mapa["Até R$ 15k"]++;
-      else if (valor <= 50000) mapa["R$ 15k-50k"]++;
-      else if (valor <= 100000) mapa["R$ 50k-100k"]++;
-      else mapa["+R$ 100k"]++;
-    });
-    return Object.entries(mapa).map(([faixa, total]) => ({ faixa, total }));
-  }, [filtrados]);
-
   const registrosPorCredor = useMemo(() => {
     const mapa = {};
     filtrados.forEach((dado) => {
@@ -347,7 +335,6 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
           registrosPorMunicipio={registrosPorMunicipio}
           registrosPorAno={registrosPorAno}
           registrosPorMes={registrosPorMes}
-          registrosPorFaixaPreco={registrosPorFaixaPreco}
           registrosPorCredor={registrosPorCredor}
           dataUltimaAtualizacao={dataUltimaAtualizacao}
         />
@@ -384,10 +371,32 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
 
         /* ── Alto contraste ── */
         body.contraste-negativo .hc-bg-painel { background-color: #000 !important; }
-        body.contraste-negativo .hc-bi-grid-card { background-color: #000 !important; border: 1px solid #ffea00 !important; }
+        body.contraste-negativo .bi-content,
+        body.contraste-negativo .hc-bi-grid-card,
+        body.contraste-negativo .bi-card,
+        body.contraste-negativo .tremor-Card-root {
+          background: #000 !important;
+          border: 1px solid #ffea00 !important;
+          color: #ffea00 !important;
+          box-shadow: none !important;
+        }
         body.contraste-negativo .bi-tab-bar { background: #000 !important; border-color: #ffea00 !important; }
         body.contraste-negativo .bi-tab-btn { color: #ffea00 !important; }
         body.contraste-negativo .bi-tab-btn.active { background: #ffea00 !important; color: #000 !important; }
+        body.contraste-negativo .bi-content *,
+        body.contraste-negativo .bi-card *,
+        body.contraste-negativo .hc-bi-chartcard * {
+          color: #ffea00 !important;
+          border-color: #ffea00 !important;
+        }
+        body.contraste-negativo .bi-content :is(button, input, textarea, select) {
+          background: #000 !important;
+          color: #ffea00 !important;
+          border-color: #ffea00 !important;
+        }
+        body.contraste-negativo .bi-card-accent {
+          background: #ffea00 !important;
+        }
 
         /* ── Tab bar layout ── */
         .bi-tab-bar {
@@ -409,7 +418,7 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
           align-items: center;
           justify-content: center;
           flex: 1;
-          gap: 6px;
+          gap: 4px;
           padding: 8px 14px;
           border-radius: 8px;
           font-size: 13px;
@@ -429,15 +438,6 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
           color: #fff;
           box-shadow: 0 2px 8px rgba(11,35,65,0.18);
         }
-        .bi-tab-btn .tab-dot {
-          width: 6px; height: 6px;
-          border-radius: 50%;
-          background: currentColor;
-          opacity: 0.6;
-          flex-shrink: 0;
-        }
-        .bi-tab-btn.active .tab-dot { opacity: 1; background: #00AEEF; }
-
         /* ── Content area ── */
         .bi-content {
           flex: 1;
@@ -464,6 +464,9 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
           gap: 8px;
           height: 100%;
         }
+        .bi-temporal-cycle-card {
+          grid-column: 1 / -1;
+        }
         /* Spatial: mapa + gráficos */
         .bi-grid-spatial {
           display: grid;
@@ -479,6 +482,13 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
           grid-template-rows: 100%;
           gap: 8px;
           height: 100%;
+        }
+        .bi-artists-right {
+          display: grid;
+          grid-template-rows: minmax(300px, 1fr) minmax(300px, 1fr);
+          gap: 8px;
+          min-height: 0;
+          overflow: hidden;
         }
         /* Table: tela cheia */
         .bi-grid-table {
@@ -551,7 +561,6 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
               onClick={() => setActiveTab(tab)}
               type="button"
             >
-              <span className="tab-dot" aria-hidden="true" />
               {icons[tab]}&nbsp;{tabLabels[tab]}
             </button>
           );
@@ -733,25 +742,8 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
                 )}
               </div>
 
-              {/* Faixas de Valor — barras */}
-              <div className="bi-card flex flex-col">
-                <div className="bi-card-title">
-                  <div className="bi-card-accent" style={{ background: "#f59e0b" }} />
-                  {t?.dashboard?.charts?.priceTitle || "Faixas de Valor Contratado"}
-                </div>
-                <div className="flex-1 min-h-0">
-                  <GraficoBarrasNativo
-                    data={registrosPorFaixaPreco}
-                    indice="faixa"
-                    formatador={(n) => `${n} ${t?.common?.shows || "shows"}`}
-                    onClick={() => {}}
-                    filtroAtivo=""
-                  />
-                </div>
-              </div>
-
               {/* Ciclos — barras */}
-              <div className="bi-card flex flex-col">
+              <div className="bi-card bi-temporal-cycle-card flex flex-col">
                 <div className="bi-card-title">
                   <div className="bi-card-accent" style={{ background: "#10b981" }} />
                   {t?.dashboard?.charts?.cycleTitle || "Por Ciclo Cultural"}
@@ -844,8 +836,8 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
               </div>
 
               {/* Top Credores + Q&A */}
-              <div className="bi-col bi-scroll">
-                <div className="bi-card flex flex-col" style={{ flexShrink: 0, height: 260 }}>
+              <div className="bi-artists-right">
+                <div className="bi-card flex min-h-0 flex-col">
                   <div className="bi-card-title">
                     <div className="bi-card-accent" style={{ background: "#f59e0b" }} />
                     {t?.dashboard?.charts?.creditorTitle || "Top 5 Credores (Volume)"}
@@ -861,7 +853,9 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
                   </div>
                 </div>
 
-                <PerguntasCidadaoCard filtrados={filtrados} t={t} />
+                <div className="min-h-0 overflow-hidden">
+                  <PerguntasCidadaoCard filtrados={filtrados} t={t} fill />
+                </div>
               </div>
             </motion.div>
           )}

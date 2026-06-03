@@ -571,8 +571,6 @@ export const pt = {
       topArtistsSubtitle: "Por Quantidade de Shows",
       monthTitle: "Apresentações por Mês",
       monthTooltip: "Análise de sazonalidade baseada nas datas das apresentações artísticas.",
-      priceTitle: "Faixas de Valor Contratado",
-      priceTooltip: "Quantidade de apresentações divididas por faixas de valores pagos.",
       creditorTitle: "Top 5 Credores (Volume)",
       creditorTooltip: "Empresas ou agenciadores com maior número de shows contratados. Clique para filtrar.",
     },

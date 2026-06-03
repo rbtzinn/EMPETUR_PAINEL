@@ -564,8 +564,6 @@ export const en = {
       topArtistsSubtitle: "By Number of Shows",
       monthTitle: "Performances by Month",
       monthTooltip: "Seasonality analysis based on artistic performance dates.",
-      priceTitle: "Contract Value Ranges",
-      priceTooltip: "Number of shows classified by contract price ranges.",
       creditorTitle: "Top 5 Creditors (Volume)",
       creditorTooltip: "Agencies or representatives with the highest number of contracted shows. Click to filter.",
     },

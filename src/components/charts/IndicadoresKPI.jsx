@@ -55,7 +55,8 @@ export default function IndicadoresKPI({ filtrados, filtros, setFiltros }) {
           color: #ffff00 !important;
         }
         body.contraste-negativo .hc-kpi-active {
-          background: #333300 !important;
+          background: #000 !important;
+          outline: 2px solid #ffea00 !important;
         }
       `}</style>
 

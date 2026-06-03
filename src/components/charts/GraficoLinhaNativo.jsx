@@ -77,6 +77,31 @@ export default function GraficoLinhaNativo({
       role="region"
       aria-label={`Gráfico de linha com volume por ${indice}`}
     >
+      <style>{`
+        body.contraste-negativo .native-line-chart .native-line-guide {
+          stroke: #a99b00 !important;
+        }
+        body.contraste-negativo .native-line-chart .native-line-axis-label,
+        body.contraste-negativo .native-line-chart .native-line-point-label,
+        body.contraste-negativo .native-line-chart .native-line-x-label {
+          fill: #fff36b !important;
+        }
+        body.contraste-negativo .native-line-chart .native-line-area {
+          fill: #2c2600 !important;
+        }
+        body.contraste-negativo .native-line-chart .native-line-stroke {
+          stroke: #ffea00 !important;
+        }
+        body.contraste-negativo .native-line-chart .native-line-dot {
+          fill: #fff36b !important;
+          stroke: #000 !important;
+        }
+        body.contraste-negativo .native-line-chart .native-line-hitbox {
+          fill: transparent !important;
+          stroke: none !important;
+        }
+      `}</style>
+
       {/* Accessible text */}
       <div className="sr-only">
         {data
@@ -86,6 +111,7 @@ export default function GraficoLinhaNativo({
 
       <svg
         ref={svgRef}
+        className="native-line-chart"
         viewBox={`0 0 ${W} ${H}`}
         width="100%"
         height="100%"
@@ -103,6 +129,7 @@ export default function GraficoLinhaNativo({
         {yGuides.map(({ y, label }) => (
           <g key={label}>
             <line
+              className="native-line-guide"
               x1={PADDING_LEFT}
               y1={y}
               x2={W - PADDING_RIGHT}
@@ -112,6 +139,7 @@ export default function GraficoLinhaNativo({
               strokeDasharray="3 3"
             />
             <text
+              className="native-line-axis-label"
               x={PADDING_LEFT - 3}
               y={y + 3.5}
               textAnchor="end"
@@ -124,10 +152,11 @@ export default function GraficoLinhaNativo({
         ))}
 
         {/* Area fill */}
-        <path d={areaPath} fill={`url(#${gradId})`} />
+        <path className="native-line-area" d={areaPath} fill={`url(#${gradId})`} />
 
         {/* Line */}
         <path
+          className="native-line-stroke"
           d={linePath}
           fill="none"
           stroke={cor}
@@ -166,6 +195,7 @@ export default function GraficoLinhaNativo({
             >
               {/* Invisible wider click target */}
               <rect
+                className="native-line-hitbox"
                 x={x - 16}
                 y={PADDING_TOP}
                 width={32}
@@ -176,6 +206,7 @@ export default function GraficoLinhaNativo({
               {/* Value label above dot */}
               {(isHov || selecionado) && (
                 <text
+                  className="native-line-point-label"
                   x={x}
                   y={y - 8}
                   textAnchor="middle"
@@ -189,6 +220,7 @@ export default function GraficoLinhaNativo({
 
               {/* Dot */}
               <circle
+                className="native-line-dot"
                 cx={x}
                 cy={y}
                 r={dotR}
@@ -200,6 +232,7 @@ export default function GraficoLinhaNativo({
 
               {/* X-axis label */}
               <text
+                className="native-line-x-label"
                 x={x}
                 y={PADDING_TOP + plotH + 13}
                 textAnchor="middle"

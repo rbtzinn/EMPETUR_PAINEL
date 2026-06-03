@@ -125,21 +125,21 @@ export default function MapaPernambuco({
         }
         body.contraste-negativo .mapa-pe {
           --mapa-0: #000000;
-          --mapa-1: #333300;
-          --mapa-2: #666600;
-          --mapa-3: #999900;
-          --mapa-4: #CCCC00;
-          --mapa-alvo: #FFFF00;
-          --mapa-inativo: #111111;
-          --mapa-stroke: #FFFF00;
-          --mapa-stroke-alvo: #FFFFFF;
+          --mapa-1: #3d3500;
+          --mapa-2: #756800;
+          --mapa-3: #b8a800;
+          --mapa-4: #ffea00;
+          --mapa-alvo: #fff36b;
+          --mapa-inativo: #000000;
+          --mapa-stroke: #ffea00;
+          --mapa-stroke-alvo: #000000;
           background-color: #000000 !important;
-          border: 2px solid #FFFF00 !important;
+          border: 2px solid #ffea00 !important;
         }
-        body.contraste-negativo .hc-legenda { background-color: #000000 !important; border: 1px solid #FFFF00 !important; }
-        body.contraste-negativo .hc-text { color: #FFFF00 !important; }
-        body.contraste-negativo .hc-tooltip { background-color: #000000 !important; border: 2px solid #FFFF00 !important; }
-        body.contraste-negativo .hc-tooltip * { color: #FFFF00 !important; }
+        body.contraste-negativo .hc-legenda { background-color: #000000 !important; border: 1px solid #ffea00 !important; }
+        body.contraste-negativo .hc-text { color: #ffea00 !important; }
+        body.contraste-negativo .hc-tooltip { background-color: #000000 !important; border: 2px solid #ffea00 !important; }
+        body.contraste-negativo .hc-tooltip * { color: #ffea00 !important; }
       `}</style>
 
       <div

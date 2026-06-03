@@ -15,10 +15,15 @@ export default function DashboardChartCard({ title, tooltip, children, compact =
         body.contraste-negativo .hc-bi-chartcard {
           background-color: #000 !important;
           border: 1px solid #ffea00 !important;
+          color: #ffea00 !important;
           box-shadow: none !important;
         }
         body.contraste-negativo .hc-bi-chartcard-title {
           color: #ffea00 !important;
+        }
+        body.contraste-negativo .hc-bi-chartcard * {
+          color: #ffea00 !important;
+          border-color: #ffea00 !important;
         }
       `}</style>
 

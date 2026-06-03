@@ -83,7 +83,6 @@ export default function PainelPadraoLayout({
   registrosPorMunicipio,
   registrosPorAno,
   registrosPorMes,
-  registrosPorFaixaPreco,
   registrosPorCredor,
   dataUltimaAtualizacao,
 }) {
@@ -171,15 +170,18 @@ export default function PainelPadraoLayout({
           background: #000 !important;
           border: 1px solid #ffea00 !important;
           box-shadow: none !important;
+          color: #ffea00 !important;
         }
         body.contraste-negativo .hc-padrao-card-title,
         body.contraste-negativo .hc-padrao-card-kicker,
         body.contraste-negativo .hc-padrao-hero-title {
           color: #ffea00 !important;
         }
-        body.contraste-negativo .hc-padrao-card p,
-        body.contraste-negativo .hc-padrao-card span {
-          color: #fff !important;
+        body.contraste-negativo .hc-padrao-card *,
+        body.contraste-negativo .hc-padrao-hero *,
+        body.contraste-negativo .hc-padrao-surface * {
+          color: #ffea00 !important;
+          border-color: #ffea00 !important;
         }
         body.contraste-negativo .hc-padrao-hero {
           background: #000 !important;
@@ -191,7 +193,7 @@ export default function PainelPadraoLayout({
         }
         body.contraste-negativo .hc-padrao-hero-badge,
         body.contraste-negativo .hc-padrao-map-chip {
-          background: #111 !important;
+          background: #000 !important;
           border: 1px solid #ffea00 !important;
           color: #ffea00 !important;
         }
@@ -201,7 +203,7 @@ export default function PainelPadraoLayout({
         body.contraste-negativo .hc-padrao-hero-text,
         body.contraste-negativo .hc-padrao-hero-meta,
         body.contraste-negativo .hc-padrao-hero-filters {
-          color: #fff !important;
+          color: #ffea00 !important;
         }
         body.contraste-negativo .hc-padrao-kpi {
           background: #000 !important;
@@ -211,10 +213,10 @@ export default function PainelPadraoLayout({
           color: #ffea00 !important;
         }
         body.contraste-negativo .hc-padrao-kpi-value {
-          color: #fff !important;
+          color: #ffea00 !important;
         }
         body.contraste-negativo .hc-padrao-clear-btn {
-          background: #111 !important;
+          background: #000 !important;
           border: 1px solid #ffea00 !important;
           color: #ffea00 !important;
         }
@@ -226,13 +228,28 @@ export default function PainelPadraoLayout({
         }
         body.contraste-negativo .hc-padrao-ranking-row:hover,
         body.contraste-negativo .hc-padrao-ranking-row-active {
-          background: #111 !important;
+          background: #000 !important;
         }
         body.contraste-negativo .hc-padrao-ranking-track {
-          background: #333 !important;
+          background: #000 !important;
+          border: 1px solid #ffea00 !important;
         }
         body.contraste-negativo .hc-padrao-ranking-fill {
           background: #ffea00 !important;
+        }
+        body.contraste-negativo .hc-padrao-card :is(button, input, textarea, select),
+        body.contraste-negativo .hc-padrao-surface :is(button, input, textarea, select) {
+          background: #000 !important;
+          color: #ffea00 !important;
+          border-color: #ffea00 !important;
+        }
+        body.contraste-negativo .hc-top-artist-row-active,
+        body.contraste-negativo .hc-padrao-ranking-row-active {
+          background: #ffea00 !important;
+        }
+        body.contraste-negativo .hc-top-artist-row-active *,
+        body.contraste-negativo .hc-padrao-ranking-row-active * {
+          color: #000 !important;
         }
       `}</style>
 
@@ -416,7 +433,7 @@ export default function PainelPadraoLayout({
           </Card>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Sazonalidade Mensal (Linha) */}
           <Card data-tour="month-card" className="flex h-[320px] flex-col overflow-hidden p-0">
             <div className="border-b border-slate-100 px-5 py-3">
@@ -462,30 +479,6 @@ export default function PainelPadraoLayout({
                 formatador={(num) => `${num} ${t.common.shows}`}
                 onClick={toggleAno}
                 filtroAtivo={filtros.ano}
-              />
-            </div>
-          </Card>
-
-          {/* Faixas de Valor (Barras) */}
-          <Card data-tour="price-card" className="flex h-[320px] flex-col overflow-hidden p-0">
-            <div className="border-b border-slate-100 px-5 py-3">
-              <p className="hc-padrao-card-kicker text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Distribuição Financeira
-              </p>
-              <h2 className="hc-padrao-card-title text-lg font-black text-[#0B2341]">
-                {t?.dashboard?.charts?.priceTitle || "Faixas de Valor Contratado"}
-              </h2>
-              <p className="hc-padrao-card-text text-xs text-slate-400">
-                {t?.dashboard?.charts?.priceTooltip || "Quantidade de apresentações por faixa de valor pago"}
-              </p>
-            </div>
-            <div className="flex-1 min-h-0 p-3">
-              <GraficoBarrasNativo
-                data={registrosPorFaixaPreco}
-                indice="faixa"
-                formatador={(num) => `${num} ${t.common.shows}`}
-                onClick={() => {}}
-                filtroAtivo=""
               />
             </div>
           </Card>
@@ -539,7 +532,7 @@ export default function PainelPadraoLayout({
           </Card>
 
           {/* Top Artistas (Card Nativo) */}
-          <div data-tour="artists-card" className="hc-padrao-card h-[320px] overflow-hidden rounded-2xl bg-white flex flex-col" style={{ boxShadow: shadow }}>
+          <div data-tour="artists-card" className="hc-padrao-card h-[320px] overflow-hidden rounded-2xl bg-white flex flex-col lg:col-span-2" style={{ boxShadow: shadow }}>
             <TopArtistasCard
               filtrados={filtrados}
               comfortable

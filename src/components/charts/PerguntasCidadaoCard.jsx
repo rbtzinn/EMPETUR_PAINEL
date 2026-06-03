@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { formatCurrency } from "../../utils/dashboardFormatters";
 import { ChevronLeft, ChevronRight, HelpCircle, CheckCircle } from "lucide-react";
 
-export default function PerguntasCidadaoCard({ filtrados, t }) {
+export default function PerguntasCidadaoCard({ filtrados, t, fill = false }) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   if (!filtrados || filtrados.length === 0) {
@@ -40,7 +40,9 @@ export default function PerguntasCidadaoCard({ filtrados, t }) {
 
   return (
     <div
-      className="hc-qna-card rounded-xl bg-white p-4 flex flex-col justify-between transition-all duration-200 border border-slate-200/60"
+      className={`hc-qna-card flex flex-col justify-between rounded-xl border border-slate-200/60 bg-white p-4 transition-all duration-200 ${
+        fill ? "h-full min-h-0" : "min-h-[300px] shrink-0"
+      }`}
       style={{ boxShadow: "0 1px 4px rgba(11,35,65,0.08), 0 0 0 1px rgba(226,232,240,0.5)" }}
     >
       <style>{`

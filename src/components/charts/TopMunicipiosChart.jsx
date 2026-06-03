@@ -53,15 +53,17 @@ export default function TopMunicipiosChart({
         .legenda-5 { background-color: #94A3B8; }
         .legenda-6 { background-color: #CBD5E1; }
         .legenda-7 { background-color: #F1F5F9; }
-        body.contraste-negativo .recharts-pie-sector path { stroke: #000000 !important; }
-        body.contraste-negativo .recharts-pie-sector:nth-child(1) path, body.contraste-negativo .legenda-0 { fill: #FFFF00 !important; background-color: #FFFF00 !important; }
-        body.contraste-negativo .recharts-pie-sector:nth-child(2) path, body.contraste-negativo .legenda-1 { fill: #00FF00 !important; background-color: #00FF00 !important; }
-        body.contraste-negativo .recharts-pie-sector:nth-child(3) path, body.contraste-negativo .legenda-2 { fill: #00FFFF !important; background-color: #00FFFF !important; }
-        body.contraste-negativo .recharts-pie-sector:nth-child(4) path, body.contraste-negativo .legenda-3 { fill: #FF00FF !important; background-color: #FF00FF !important; }
-        body.contraste-negativo .recharts-pie-sector:nth-child(5) path, body.contraste-negativo .legenda-4 { fill: #FFA500 !important; background-color: #FFA500 !important; }
-        body.contraste-negativo .recharts-pie-sector:nth-child(6) path, body.contraste-negativo .legenda-5 { fill: #FFFFFF !important; background-color: #FFFFFF !important; }
-        body.contraste-negativo .recharts-pie-sector:nth-child(7) path, body.contraste-negativo .legenda-6 { fill: #FF4500 !important; background-color: #FF4500 !important; }
-        body.contraste-negativo .recharts-pie-sector:nth-child(8) path, body.contraste-negativo .legenda-7 { fill: #ADFF2F !important; background-color: #ADFF2F !important; }
+        body.contraste-negativo .recharts-pie-sector path {
+          stroke: #000000 !important;
+        }
+        body.contraste-negativo .recharts-pie-sector:nth-child(1) path, body.contraste-negativo .legenda-0 { fill: #ffea00 !important; background-color: #ffea00 !important; }
+        body.contraste-negativo .recharts-pie-sector:nth-child(2) path, body.contraste-negativo .legenda-1 { fill: #fff36b !important; background-color: #fff36b !important; }
+        body.contraste-negativo .recharts-pie-sector:nth-child(3) path, body.contraste-negativo .legenda-2 { fill: #d6c600 !important; background-color: #d6c600 !important; }
+        body.contraste-negativo .recharts-pie-sector:nth-child(4) path, body.contraste-negativo .legenda-3 { fill: #b8a800 !important; background-color: #b8a800 !important; }
+        body.contraste-negativo .recharts-pie-sector:nth-child(5) path, body.contraste-negativo .legenda-4 { fill: #928300 !important; background-color: #928300 !important; }
+        body.contraste-negativo .recharts-pie-sector:nth-child(6) path, body.contraste-negativo .legenda-5 { fill: #756800 !important; background-color: #756800 !important; }
+        body.contraste-negativo .recharts-pie-sector:nth-child(7) path, body.contraste-negativo .legenda-6 { fill: #5f5700 !important; background-color: #5f5700 !important; }
+        body.contraste-negativo .recharts-pie-sector:nth-child(8) path, body.contraste-negativo .legenda-7 { fill: #3d3500 !important; background-color: #3d3500 !important; }
       `}</style>
 
       {/* Header */}

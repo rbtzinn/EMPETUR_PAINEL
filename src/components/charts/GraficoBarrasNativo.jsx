@@ -22,10 +22,29 @@ export default function GraficoBarrasNativo({
 
   return (
     <div
-      className="bi-scroll h-full w-full overflow-x-auto overflow-y-hidden"
+      className="native-bar-chart bi-scroll h-full w-full overflow-x-auto overflow-y-hidden"
       role="region"
       aria-label={`Gráfico de barras com volume por ${indice}`}
     >
+      <style>{`
+        body.contraste-negativo .native-bar-chart .native-bar-value,
+        body.contraste-negativo .native-bar-chart .native-bar-label {
+          color: #fff36b !important;
+        }
+        body.contraste-negativo .native-bar-chart .native-bar-fill {
+          background: #ffea00 !important;
+          border: 1px solid #ffea00 !important;
+        }
+        body.contraste-negativo .native-bar-chart .native-bar-fill-muted {
+          background: #5f5700 !important;
+          border-color: #5f5700 !important;
+        }
+        body.contraste-negativo .native-bar-chart .native-bar-fill-active {
+          background: #fff36b !important;
+          border-color: #fff36b !important;
+        }
+      `}</style>
+
       {/* Texto acessível oculto */}
       <div className="sr-only">
         {data
@@ -53,11 +72,12 @@ export default function GraficoBarrasNativo({
               key={`${String(chave)}-${index}`}
               type="button"
               onClick={() => onClick(chave)}
+              aria-pressed={selecionado}
               className="group relative flex h-full flex-1 shrink-0 flex-col items-center justify-end rounded-t-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00AEEF] focus-visible:ring-offset-1"
               style={{ minWidth: 36, maxWidth: 64 }}
             >
               {/* Valor em cima da barra */}
-              <span className={`mb-0.5 text-[8px] font-black transition-all ${
+              <span className={`native-bar-value mb-0.5 text-[8px] font-black transition-all ${
                 apagado ? "text-slate-300" : selecionado ? "text-[#0B2341]" : "text-[#00AEEF]"
               }`}>
                 {total}
@@ -69,11 +89,11 @@ export default function GraficoBarrasNativo({
                 style={{ height: `calc(${alturaPercent}% - ${labelArea}px)`, minHeight: total > 0 ? "4px" : "0" }}
               >
                 <div
-                  className={`h-full w-full rounded-t-sm transition-all duration-300 ${
+                  className={`native-bar-fill h-full w-full rounded-t-sm transition-all duration-300 ${
                     apagado
-                      ? "bg-slate-200"
+                      ? "native-bar-fill-muted bg-slate-200"
                       : selecionado
-                      ? "bg-[#0B2341]"
+                      ? "native-bar-fill-active bg-[#0B2341]"
                       : "bg-[#00AEEF] group-hover:bg-[#0099d6]"
                   }`}
                 />
@@ -81,7 +101,7 @@ export default function GraficoBarrasNativo({
 
               {/* Label abaixo */}
               <div className="mt-1 flex w-full items-start justify-center" style={{ height: labelArea }}>
-                <span className={`line-clamp-2 text-center text-[8px] font-bold leading-tight transition-colors ${
+                <span className={`native-bar-label line-clamp-2 text-center text-[8px] font-bold leading-tight transition-colors ${
                   apagado ? "text-slate-300" : selecionado ? "text-[#0B2341] font-black" : "text-slate-500"
                 }`}>
                   {String(chave)}
