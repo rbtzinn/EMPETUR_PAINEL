@@ -234,7 +234,7 @@ export default function HistoricoTableContent({
                             !
                           </button>
                           <div
-                            className={`pointer-events-none group-hover/time:pointer-events-auto group-hover/time:opacity-100 absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 p-3 w-52 rounded-xl bg-[#0B2341]/95 backdrop-blur-md border border-white/10 text-white shadow-xl transition-all duration-200 hc-tce-tooltip ${
+                            className={`pointer-events-none group-hover/time:pointer-events-auto group-hover/time:opacity-100 absolute z-50 top-full left-1/2 -translate-x-1/2 mt-2 p-3 w-52 rounded-xl bg-[#0B2341]/95 backdrop-blur-md border border-white/10 text-white shadow-xl transition-all duration-200 hc-tce-tooltip ${
                               activeTooltipId === item.id ? "opacity-100 pointer-events-auto" : "opacity-0"
                             }`}
                           >

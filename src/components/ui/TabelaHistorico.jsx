@@ -118,7 +118,7 @@ export default function TabelaHistorico({
       />
 
       <div
-        className="hc-tabela-card flex h-full min-h-0 flex-col overflow-hidden rounded-xl bg-white"
+        className="hc-tabela-card flex h-full min-h-0 flex-col overflow-visible rounded-xl bg-white"
         style={{ boxShadow: "0 1px 4px rgba(11,35,65,0.08), 0 0 0 1px rgba(226,232,240,0.5)" }}
       >
         <HistoricoTableToolbar

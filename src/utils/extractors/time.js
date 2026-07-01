@@ -21,11 +21,17 @@ export const extrairHorarioNovoModelo = (obs = "") => {
 
 export const extrairDuracaoNovoModelo = (obs = "") => {
   if (!obs) return "---";
-  const regex = /DURA[CÇ][AÃ]O[\s:=-]+([^.\]\n]+?)(?=\s*-?\s*HOR[AÁ]RIO|\s*$|\.|\]|\n)/i;
-  const match = obs.match(regex);
-  if (match && match[1]) {
-    const result = match[1].replace(/[\[\]]/g, "").trim();
-    return result || "---";
+  // First, try to extract just a time-like value (e.g. 1:30, 02:00, 1h30, 1h30min, 1h, 30min)
+  const regexTime = /DURA[CÇ][AÃ]O[\s:=-]+(\d{1,2}[.:h]\d{0,2}(?:\s*(?:min|h|hrs?|horas?)?)?)/i;
+  const matchTime = obs.match(regexTime);
+  if (matchTime && matchTime[1]) {
+    return matchTime[1].replace(/[\[\]]/g, "").trim() || "---";
+  }
+  // Fallback: grab just the first token (word) after DURAÇÃO
+  const regexFallback = /DURA[CÇ][AÃ]O[\s:=-]+(\S+)/i;
+  const matchFallback = obs.match(regexFallback);
+  if (matchFallback && matchFallback[1]) {
+    return matchFallback[1].replace(/[\[\]]/g, "").trim() || "---";
   }
   return "---";
 };
