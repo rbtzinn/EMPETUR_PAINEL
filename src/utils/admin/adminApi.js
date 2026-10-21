@@ -1,6 +1,6 @@
 import { ADMIN_ENDPOINT_URL } from "../../config/dataSources";
 
-// Cliente do App da Web do Apps Script (docs/apps-script/painel.gs).
+// Cliente do App da Web do Apps Script (apps-script/painel.gs).
 // "text/plain" evita a checagem prévia de CORS, que o Apps Script não atende;
 // o corpo continua sendo JSON e a resposta pode ser lida normalmente.
 

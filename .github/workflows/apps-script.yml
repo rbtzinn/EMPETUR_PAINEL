@@ -1,0 +1,45 @@
+# Publica o Apps Script da planilha (pasta apps-script/) sempre que ele muda
+# na main, mantendo a mesma URL do App da Web. Configuração em docs/ADMIN.md.
+name: Publicar Apps Script
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps-script/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: apps-script
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+      SCRIPT_ID: ${{ vars.APPS_SCRIPT_ID }}
+      DEPLOYMENT_ID: ${{ vars.APPS_SCRIPT_DEPLOYMENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir configuração
+        run: |
+          if [ -z "$CLASPRC_JSON" ] || [ -z "$SCRIPT_ID" ] || [ -z "$DEPLOYMENT_ID" ]; then
+            echo "::error::Faltam CLASPRC_JSON (secret), APPS_SCRIPT_ID ou APPS_SCRIPT_DEPLOYMENT_ID (variables). Veja docs/ADMIN.md."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Credenciais da conta da AECI
+        run: |
+          printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
+          printf '{"scriptId":"%s","rootDir":"apps-script"}' "$SCRIPT_ID" > .clasp.json
+
+      - name: Enviar código
+        run: npx --yes @google/clasp@2.4.2 push --force
+
+      - name: Publicar nova versão (mesma URL)
+        run: npx --yes @google/clasp@2.4.2 deploy --deploymentId "$DEPLOYMENT_ID" --description "commit ${GITHUB_SHA::7}"
