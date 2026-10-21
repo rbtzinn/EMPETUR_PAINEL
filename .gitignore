@@ -9,3 +9,7 @@ build
 # Amostras locais da exportação do e-Fisco (contêm CPF) — nunca versionar.
 /amostras/
 *.local
+
+# Gerados pela publicação automática do Apps Script
+.clasp.json
+.clasprc.json

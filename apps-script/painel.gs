@@ -10,7 +10,8 @@
  * Por isso histórico e cópias de segurança ficam numa planilha PRIVADA criada
  * automaticamente na conta da AECI ("Painel EMPETUR - Admin (privado)").
  *
- * Instalação e publicação: docs/ADMIN.md.
+ * Fonte de verdade: este arquivo no repositório (apps-script/painel.gs).
+ * Cada merge na main publica o script sozinho; ver docs/ADMIN.md.
  */
 
 const ABA_ATUALIZACAO = "ATUALIZACAO";
@@ -262,7 +263,7 @@ function substituirCategorias_(sessao, dados) {
   });
   const nomesCategorias = Object.keys(categorias);
 
-  const trava = LockService.getDocumentLock();
+  const trava = LockService.getScriptLock();
   if (!trava.tryLock(30000)) throw erro_("ocupado", "Outra atualização está em andamento. Tente em instantes.");
   try {
     const existentes = aba.getLastRow() > 1
@@ -320,7 +321,7 @@ function criarAno_(sessao, dados) {
   if (SpreadsheetApp.getActive().getSheetByName(ano)) throw erro_("ano", "A aba " + ano + " já existe.");
   if (maior && Number(ano) !== maior + 1) throw erro_("ano", "O próximo ano a criar é " + (maior + 1) + ".");
 
-  const trava = LockService.getDocumentLock();
+  const trava = LockService.getScriptLock();
   if (!trava.tryLock(30000)) throw erro_("ocupado", "Outra atualização está em andamento. Tente em instantes.");
   try {
     const planilha = SpreadsheetApp.getActive();
@@ -359,7 +360,7 @@ function desfazer_(sessao, dados) {
   const backups = backupsDo_(aba.getName());
   if (!backups.length) throw erro_("sem_backup", "Não há versão anterior guardada para " + aba.getName() + ".");
 
-  const trava = LockService.getDocumentLock();
+  const trava = LockService.getScriptLock();
   if (!trava.tryLock(30000)) throw erro_("ocupado", "Outra atualização está em andamento. Tente em instantes.");
   try {
     const backup = backups[backups.length - 1];
@@ -516,12 +517,16 @@ function reescreverAba_(aba, cabecalho, linhas) {
     aba.getRange(2, 1, aba.getLastRow() - 1, aba.getMaxColumns()).clearContent();
   }
   if (!linhas.length) return;
-  cabecalho.forEach(function (coluna, i) {
-    const faixa = aba.getRange(2, i + 1, linhas.length, 1);
-    if (COLUNAS_TEXTO.indexOf(coluna) !== -1) faixa.setNumberFormat("@");
-    else if (/^(Valor|Total)\b/.test(coluna)) faixa.setNumberFormat("#,##0.00");
+  // Formatos e valores em uma chamada cada: formatar coluna por coluna
+  // custava uma ida ao servidor do Google por coluna (44 no total).
+  const formatoDaLinha = cabecalho.map(function (coluna) {
+    if (COLUNAS_TEXTO.indexOf(coluna) !== -1) return "@";
+    if (/^(Valor|Total)\b/.test(coluna)) return "#,##0.00";
+    return "General";
   });
-  aba.getRange(2, 1, linhas.length, cabecalho.length).setValues(linhas);
+  const faixa = aba.getRange(2, 1, linhas.length, cabecalho.length);
+  faixa.setNumberFormats(linhas.map(function () { return formatoDaLinha; }));
+  faixa.setValues(linhas);
   SpreadsheetApp.flush();
 }
 

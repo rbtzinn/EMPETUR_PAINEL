@@ -51,25 +51,44 @@ Para tirar um ano do painel sem apagar a aba, mude a coluna "Publicado" desse an
 
 > Quem é **editor** da planilha principal pode alterar dados e o script direto pelo Google Sheets. Com o /admin, ninguém precisa ser editor: deixe só a conta da AECI como dona.
 
-## Instalação ou atualização do script (conta da AECI)
+## Publicação automática do script
 
-Faça tudo **logado como `aeciempetur@gmail.com`**.
+O código do Apps Script fica no repositório, em [`apps-script/painel.gs`](../apps-script/painel.gs). **Cada merge na `main` que mexe nessa pasta publica o script sozinho** (workflow `.github/workflows/apps-script.yml`), como uma nova versão da mesma implantação. A URL não muda, e ninguém precisa colar código.
 
-1. **Colar o script**
-   - Na planilha principal, use *Extensões > Apps Script*.
-   - Apague o conteúdo do editor, cole [`docs/apps-script/painel.gs`](apps-script/painel.gs) e clique em **Salvar**.
-2. **Senha**
-   - Recarregue a planilha e use **Painel EMPETUR > Definir senha do /admin**. Isso só é necessário na primeira instalação ou para trocar a senha.
-3. **Publicar**
-   - **Primeira vez:** use *Implantar > Nova implantação > App da Web*.
-     - *Executar como*: **Eu (aeciempetur@gmail.com)**.
-     - *Quem pode acessar*: **Qualquer pessoa**.
-     - Copie a URL, que termina em `/exec`.
-   - **Atualizando o script:** use *Implantar > Gerenciar implantações*, clique no lápis, em *Versão* escolha **Nova versão** e depois **Implantar**. A URL continua a mesma. Não crie uma implantação nova, senão a URL muda.
-   - Se o Google pedir autorização de novo (o script agora também cria a planilha privada), autorize com a conta da AECI.
-4. **Ligar no site** (só na primeira vez)
-   - Na Vercel, crie a variável `VITE_ADMIN_ENDPOINT_URL` do tipo **Config**, com a URL do passo 3, para **Production**.
-   - Faça *Redeploy*.
+### Configuração única (feita uma vez, com a conta da AECI)
+
+1. **Ligar a API do Apps Script**
+   - Logado como `aeciempetur@gmail.com`, abra <https://script.google.com/home/usersettings> e ative **API do Google Apps Script**.
+2. **Copiar os dois IDs**
+   - No editor do Apps Script da planilha, abra *Configurações do projeto* (engrenagem) e copie o **ID do script**.
+   - Em *Implantar > Gerenciar implantações*, selecione o App da Web que já existe e copie o **ID da implantação**.
+3. **Gerar a credencial**
+   - Num computador com Node, rode `npx @google/clasp@2.4.2 login`.
+   - O navegador abre: entre com a conta **da AECI** e permita o acesso.
+   - O comando cria o arquivo `.clasprc.json` na pasta do usuário (no Windows, `%USERPROFILE%\.clasprc.json`). Copie o conteúdo inteiro.
+4. **Guardar no GitHub**
+   - No repositório, abra *Settings > Secrets and variables > Actions*.
+   - Em **Secrets**, crie `CLASPRC_JSON` com o conteúdo do arquivo.
+   - Em **Variables**, crie `APPS_SCRIPT_ID` (ID do script) e `APPS_SCRIPT_DEPLOYMENT_ID` (ID da implantação).
+   - Depois, **apague** o `.clasprc.json` do computador. Ele dá acesso aos scripts da conta da AECI.
+5. **Testar**
+   - Em *Actions > Publicar Apps Script > Run workflow*, rode o workflow.
+   - Ele tem que terminar verde. A partir daí, cada merge publica sozinho.
+
+Se a senha da conta da AECI for trocada, ou o acesso for revogado em <https://myaccount.google.com/permissions>, a credencial para de valer: repita os passos 3 e 4.
+
+### Primeira instalação (só se a planilha for recriada)
+
+1. Na planilha, use *Extensões > Apps Script*, cole `apps-script/painel.gs` e salve.
+2. Recarregue a planilha e use **Painel EMPETUR > Definir senha do /admin**.
+3. Use *Implantar > Nova implantação > App da Web*:
+   - *Executar como*: **Eu (aeciempetur@gmail.com)**;
+   - *Quem pode acessar*: **Qualquer pessoa**.
+   - Copie a URL, que termina em `/exec`.
+4. Na Vercel, crie `VITE_ADMIN_ENDPOINT_URL` (tipo **Config**, **Production**) com essa URL e faça *Redeploy*.
+5. Refaça a configuração única acima com os IDs novos.
+
+A senha continua sendo definida só pelo menu da planilha, pela conta proprietária. A publicação automática não mexe nela.
 
 ## Rotina mensal (equipe da AECI)
 

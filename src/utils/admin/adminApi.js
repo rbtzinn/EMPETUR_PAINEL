@@ -1,6 +1,6 @@
 import { ADMIN_ENDPOINT_URL } from "../../config/dataSources";
 
-// Cliente do App da Web do Apps Script (docs/apps-script/painel.gs).
+// Cliente do App da Web do Apps Script (apps-script/painel.gs).
 // "text/plain" evita a checagem prévia de CORS, que o Apps Script não atende;
 // o corpo continua sendo JSON e a resposta pode ser lida normalmente.
 
@@ -29,7 +29,10 @@ export const chamarAdmin = async (acao, dados = {}) => {
       body: JSON.stringify({ acao, ...dados }),
     });
   } catch {
-    throw new AdminApiError("Sem conexão com o servidor da planilha. Tente novamente.", "rede");
+    throw new AdminApiError(
+      "Sem resposta do servidor da planilha. Se você estava gravando, confira em Histórico se a gravação entrou antes de repetir.",
+      "rede"
+    );
   }
 
   let corpo;
