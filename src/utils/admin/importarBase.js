@@ -178,3 +178,68 @@ export const resumirParaPainel = (registrosCsv) => {
     totalLiquidado: exibidos.reduce((soma, r) => soma + r.valorLiquidado, 0),
   };
 };
+
+// ── Atualização por categoria ────────────────────────────────────────────
+// Cada exportação do e-Fisco traz uma categoria (Detalhamento da Despesa
+// Gerencial: Carnaval, São João...). Na aba do ano, só as linhas dessas
+// categorias são trocadas; as outras ficam como estão.
+
+export const COLUNA_CATEGORIA = "Detalhamento da Despesa Gerencial";
+
+const textoDe = (registro, coluna) => {
+  const chave = Object.keys(registro).find((k) => normalizarNomeColuna(k) === coluna);
+  return String((chave ? registro[chave] : "") ?? "").trim();
+};
+
+// Linha colada por engano: sem número de empenho e sem categoria.
+const ehLinhaLixo = (registro) =>
+  !textoDe(registro, COLUNA_EMPENHO) && !textoDe(registro, COLUNA_CATEGORIA);
+
+export const analisarArquivo = (registrosCsv, anoAba) => {
+  const categorias = new Map();
+  let semCategoria = 0;
+  const anos = new Map();
+
+  registrosCsv.forEach((registro) => {
+    const categoria = textoDe(registro, COLUNA_CATEGORIA);
+    if (categoria) categorias.set(categoria, (categorias.get(categoria) || 0) + 1);
+    else semCategoria += 1;
+
+    const ano = textoDe(registro, "Data do Empenho").match(/(19|20)\d{2}/)?.[0];
+    if (ano) anos.set(ano, (anos.get(ano) || 0) + 1);
+  });
+
+  const deOutroAno = [...anos.entries()]
+    .filter(([ano]) => ano !== String(anoAba))
+    .reduce((soma, [, n]) => soma + n, 0);
+
+  return { categorias, semCategoria, anos, deOutroAno };
+};
+
+// Prévia da troca: compara a aba como está publicada com o resultado depois
+// de trocar as categorias do arquivo.
+export const montarPrevia = (registrosAtuais, registrosNovos, nomesCategorias) => {
+  const categorias = new Set(nomesCategorias);
+  const lixo = registrosAtuais.filter(ehLinhaLixo);
+  const mantidos = registrosAtuais.filter(
+    (r) => !ehLinhaLixo(r) && !categorias.has(textoDe(r, COLUNA_CATEGORIA))
+  );
+  const removidos = registrosAtuais.filter(
+    (r) => !ehLinhaLixo(r) && categorias.has(textoDe(r, COLUNA_CATEGORIA))
+  );
+
+  const porCategoria = [...categorias].map((nome) => {
+    const antes = resumirParaPainel(removidos.filter((r) => textoDe(r, COLUNA_CATEGORIA) === nome));
+    const depois = resumirParaPainel(registrosNovos.filter((r) => textoDe(r, COLUNA_CATEGORIA) === nome));
+    return { nome, antes, depois };
+  });
+
+  return {
+    porCategoria,
+    removidas: removidos.length,
+    inseridas: registrosNovos.length,
+    lixo: lixo.length,
+    anoAntes: resumirParaPainel(registrosAtuais),
+    anoDepois: resumirParaPainel([...mantidos, ...registrosNovos]),
+  };
+};

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  analisarArquivo,
   mascararDocumento,
+  montarPrevia,
   normalizarLinhas,
   paraRegistrosCsv,
   resumirParaPainel,
@@ -57,5 +59,45 @@ describe("prévia com o filtro do painel", () => {
     const resumo = resumirParaPainel(paraRegistrosCsv(cabecalho, linhas));
     expect(resumo.apresentacoes).toBe(1);
     expect(resumo.totalLiquidado).toBe(50000);
+  });
+});
+
+describe("atualização por categoria", () => {
+  const registro = (empenho, categoria, liquidado = "10.000,00") => ({
+    ...linhaBase({ "Número do Empenho": empenho, "Total Liquidado": liquidado }),
+    "Detalhamento da Despesa Gerencial": categoria,
+  });
+
+  it("identifica categorias, linhas sem categoria e de outro ano", () => {
+    const a = analisarArquivo(
+      [
+        registro("2026NE1", "São João"),
+        { ...registro("2026NE2", ""), "Data do Empenho": "05/02/2025" },
+      ],
+      "2026"
+    );
+    expect([...a.categorias.keys()]).toEqual(["São João"]);
+    expect(a.semCategoria).toBe(1);
+    expect(a.deOutroAno).toBe(1);
+  });
+
+  it("troca só a categoria do arquivo e descarta linhas lixo", () => {
+    const atuais = [
+      registro("2026NE1", "Carnaval"),
+      registro("2026NE2", "São João"),
+      registro("2026NE3", "São João"),
+      registro("", ""),
+    ];
+    const novos = [registro("2026NE2", "São João", "12.000,00")];
+    const p = montarPrevia(atuais, novos, ["São João"]);
+    expect(p.removidas).toBe(2);
+    expect(p.inseridas).toBe(1);
+    expect(p.lixo).toBe(1);
+    expect(p.anoDepois.linhas).toBe(2);
+    expect(p.porCategoria[0]).toMatchObject({
+      nome: "São João",
+      antes: { linhas: 2 },
+      depois: { linhas: 1, totalLiquidado: 12000 },
+    });
   });
 });

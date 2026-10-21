@@ -1,64 +1,86 @@
 # Área administrativa (/admin)
 
-A área `/admin` do site permite que a equipe da AECI atualize o painel sem abrir a planilha: anexar a exportação do e-Fisco, conferir a prévia, gravar e, se precisar, desfazer.
+A área `/admin` do site é por onde a equipe da AECI alimenta o painel, sem abrir a planilha. Por ela a equipe:
+- atualiza uma categoria anexando a planilha do e-Fisco;
+- confere a prévia antes de gravar;
+- cria o exercício novo;
+- corrige a data exibida no painel;
+- desfaz a última atualização, se precisar.
 
-**A alimentação do painel não muda.** O site continua lendo as abas publicadas da "Planilha Alimentadora do Painel". O /admin apenas **escreve** nessa planilha, por meio de um Apps Script que roda na conta proprietária (`aeciempetur@gmail.com`).
+**A alimentação do painel não muda.** O site continua lendo as abas publicadas da "Planilha Alimentadora do Painel". O /admin só **escreve** nessa planilha, por um Apps Script que roda na conta proprietária (`aeciempetur@gmail.com`).
 
-## Como funciona a segurança
+## Como a atualização funciona
 
-- **A senha não fica no site nem no GitHub.** A conta proprietária define a senha dentro da planilha. O script guarda só um código derivado dela (hash com sal); nem quem tem acesso ao código vê a senha.
-- **Login com nome e senha.** O nome de quem operou entra no histórico de cada ação.
-- **Tentativas limitadas.** Depois de 5 senhas erradas, o login fica bloqueado por 15 minutos.
-- **Sessão com prazo.** O login vale por 2 horas e só naquela aba do navegador. Trocar a senha derruba todas as sessões abertas.
-- **CPF mascarado antes de sair do computador.** O navegador mascara os CPFs antes de enviar o arquivo, e o script mascara de novo ao gravar.
-- **Nada é gravado sem prévia.** O /admin roda o mesmo filtro do painel e mostra "no ar hoje x com este arquivo" (apresentações e total liquidado). Se a queda for maior que 10%, exige confirmação extra.
-- **Versão anterior guardada.** Cada gravação guarda uma cópia oculta da aba (`BKP_<ano>_<data>`, até 3 por ano), restaurável pelo botão "Desfazer".
-- **Histórico.** A aba `HISTORICO_ADMIN` registra data, operador, ação e números de cada alteração. Ela não é publicada.
+É o mesmo procedimento do manual de alimentação, feito automaticamente:
 
-> Quem é **editor** da planilha consegue mexer nos dados direto pelo Google Sheets, com ou sem /admin. Mantenha como editores só pessoas do setor.
+1. No e-Fisco, gere a planilha de **uma categoria** (Despesa Gerencial *Executiva*: Carnaval, São João, Pernambuco Meu País, Apoio a Eventos Culturais...) do exercício.
+2. No /admin, escolha o exercício e anexe o arquivo.
+3. O /admin apaga da aba do ano **só as linhas das categorias que vieram no arquivo** (coluna "Detalhamento da Despesa Gerencial") e coloca as novas no lugar. As outras categorias ficam intactas, e nada fica duplicado.
+4. Na mesma gravação:
+   - os CPFs são mascarados;
+   - as linhas sem número de empenho e sem categoria (restos de colagem) são removidas;
+   - a data de atualização é registrada.
 
-## Instalação (uma vez, conta da AECI, ~10 minutos)
+Antes de gravar, a prévia mostra, por categoria e para o ano inteiro, as linhas, as apresentações e o total liquidado de antes e de depois. A gravação fica bloqueada se:
+- faltar coluna no arquivo;
+- houver linha sem categoria.
+
+E exige uma confirmação extra se:
+- o arquivo tiver empenhos de outro ano;
+- as apresentações de uma categoria caírem mais de 10%.
+
+## Exercício novo (ex.: 2027)
+
+No cartão **Novo exercício**, clique em **Criar exercício 2027**. O /admin:
+- cria a aba `2027` com o mesmo cabeçalho das outras;
+- inclui o ano na aba `ANOS_PUBLICADOS`.
+
+O site lê `ANOS_PUBLICADOS` para saber quais anos mostrar. Como a planilha é publicada inteira, a aba nova já fica disponível. **Não é preciso mexer no código nem republicar nada.** Depois disso, é só atualizar as categorias de 2027 normalmente.
+
+Para tirar um ano do painel sem apagar a aba, mude a coluna "Publicado" desse ano para `NÃO` em `ANOS_PUBLICADOS`.
+
+## Segurança
+
+- **Senha:** não fica no site nem no GitHub. A conta proprietária define a senha dentro da planilha, e o script guarda só um código derivado dela (hash com sal).
+- **Login com nome e senha.** O nome de quem operou fica registrado em cada ação.
+- **Tentativas limitadas:** depois de 5 senhas erradas, o login bloqueia por 15 minutos.
+- **Sessão:** vale 2 horas. Trocar a senha derruba todas as sessões abertas.
+- **CPF:** é mascarado no navegador e de novo no servidor.
+- **Histórico e cópias de segurança** ficam numa planilha **privada**, criada automaticamente na conta da AECI: "Painel EMPETUR - Admin (privado)". A planilha principal é publicada inteira, então nada interno pode ficar nela. Se a aba antiga `HISTORICO_ADMIN` existir na planilha principal, ela é movida para a privada e apagada na primeira ação.
+- **Desfazer:** cada gravação guarda a versão anterior da aba (até 5 por ano), e o botão "Desfazer" restaura a mais recente.
+
+> Quem é **editor** da planilha principal pode alterar dados e o script direto pelo Google Sheets. Com o /admin, ninguém precisa ser editor: deixe só a conta da AECI como dona.
+
+## Instalação ou atualização do script (conta da AECI)
 
 Faça tudo **logado como `aeciempetur@gmail.com`**.
 
 1. **Colar o script**
-   - Abra a "Planilha Alimentadora do Painel" e use *Extensões > Apps Script*.
-   - Apague o que estiver no editor e cole o conteúdo de [`docs/apps-script/painel.gs`](apps-script/painel.gs).
-   - Clique em **Salvar**.
-2. **Definir a senha**
-   - Volte para a planilha e recarregue a página. Aparece o menu **Painel EMPETUR**.
-   - Use **Painel EMPETUR > Definir senha do /admin**. Na primeira vez, o Google pede autorização: autorize com a conta da AECI.
-   - A senha precisa de no mínimo 12 caracteres, com letras e números. Guarde-a num cofre de senhas do setor; não mande por chat ou e-mail.
-3. **Mascarar os CPFs que já estão na planilha**
-   - Use **Painel EMPETUR > Mascarar CPFs das bases**.
-4. **Publicar o App da Web**
-   - No editor do Apps Script, use *Implantar > Nova implantação*.
-   - Em tipo, escolha **App da Web**.
-   - Em *Executar como*, escolha **Eu (aeciempetur@gmail.com)**.
-   - Em *Quem pode acessar*, escolha **Qualquer pessoa**. O acesso é protegido pela senha.
-   - Clique em **Implantar** e copie a URL, que termina em `/exec`.
-5. **Ligar no site**
-   - Na Vercel, abra *Project > Settings > Environment Variables*.
-   - Crie `VITE_ADMIN_ENDPOINT_URL` com a URL do passo 4.
+   - Na planilha principal, use *Extensões > Apps Script*.
+   - Apague o conteúdo do editor, cole [`docs/apps-script/painel.gs`](apps-script/painel.gs) e clique em **Salvar**.
+2. **Senha**
+   - Recarregue a planilha e use **Painel EMPETUR > Definir senha do /admin**. Isso só é necessário na primeira instalação ou para trocar a senha.
+3. **Publicar**
+   - **Primeira vez:** use *Implantar > Nova implantação > App da Web*.
+     - *Executar como*: **Eu (aeciempetur@gmail.com)**.
+     - *Quem pode acessar*: **Qualquer pessoa**.
+     - Copie a URL, que termina em `/exec`.
+   - **Atualizando o script:** use *Implantar > Gerenciar implantações*, clique no lápis, em *Versão* escolha **Nova versão** e depois **Implantar**. A URL continua a mesma. Não crie uma implantação nova, senão a URL muda.
+   - Se o Google pedir autorização de novo (o script agora também cria a planilha privada), autorize com a conta da AECI.
+4. **Ligar no site** (só na primeira vez)
+   - Na Vercel, crie a variável `VITE_ADMIN_ENDPOINT_URL` do tipo **Config**, com a URL do passo 3, para **Production**.
    - Faça *Redeploy*.
-6. **Testar**
-   - Entre em `https://<endereço do painel>/admin` com o nome e a senha.
-   - Confirme que aparecem as abas 2023 a 2026, as linhas de cada uma e a data de atualização.
-
-Ao **alterar o script** no futuro, use *Implantar > Gerenciar implantações > Editar > Nova versão*. Isso mantém a mesma URL; criar uma implantação nova gera outra URL, e aí é preciso trocar a variável na Vercel.
 
 ## Rotina mensal (equipe da AECI)
 
-1. Exporte do e-Fisco o exercício em `.xlsx` ou `.csv`, sem editar.
+1. No e-Fisco, gere a planilha da categoria e do ano, como no manual (UG 560801, "Todos" os registros, Despesa Gerencial Executiva, *Gerar planilha*).
 2. Entre no `/admin`, escolha o exercício e anexe o arquivo.
-3. Confira a prévia. Os números devem ser parecidos com os do mês anterior; se houver queda forte, confira se a exportação veio completa.
-4. Clique em **Gravar na planilha**. A data de atualização é registrada sozinha.
-5. Em até 5 minutos, o painel público mostra os dados novos (esse é o tempo de cache do Google).
+3. Confira a prévia e clique em **Gravar na planilha**.
+4. Repita para cada categoria que mudou.
+5. Em até 5 minutos, o painel público mostra os dados novos (é o tempo de cache do Google).
 
-Se algo sair errado, use **Desfazer última atualização** na lista de bases.
+## Limites
 
-## Limites atuais
-
-- **Ano novo (ex.: 2027):** criar a aba, publicá-la e incluí-la no site ainda é feito pelo desenvolvedor (`src/config/dataSources.js`).
-- **Formulário de sugestões:** o mesmo script pode recebê-lo (preencha `ID_PLANILHA_SUGESTOES` com uma planilha separada e não publicada e troque `SUGGESTION_ENDPOINT_URL` no site). Até lá, ele segue no script antigo.
-- **Senha compartilhada:** a senha é uma só para a equipe. O nome informado no login identifica quem fez cada ação, mas não substitui um login individual. Quando a pessoa sair do setor, troque a senha.
+- **O "antes" da prévia** é o que está publicado. Logo depois de uma gravação, ele pode levar até 5 minutos para refletir a mudança.
+- **Senha compartilhada:** a senha é uma só para a equipe. Troque quando alguém sair do setor.
+- **Formulário de sugestões:** o mesmo script pode recebê-lo. Preencha `ID_PLANILHA_SUGESTOES` com uma planilha separada e não publicada, e troque `SUGGESTION_ENDPOINT_URL` no site. Até lá, ele segue no script antigo.
