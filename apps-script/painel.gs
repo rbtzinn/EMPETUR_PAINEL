@@ -129,6 +129,8 @@ function doPost(e) {
         return resposta_(status_(exigirSessao_(dados.token)));
       case "substituirCategorias":
         return resposta_(substituirCategorias_(exigirSessao_(dados.token), dados));
+      case "ativarAno":
+        return resposta_(ativarAno_(exigirSessao_(dados.token), dados));
       case "criarAno":
         return resposta_(criarAno_(exigirSessao_(dados.token), dados));
       case "definirData":
@@ -186,7 +188,7 @@ function exigirSessao_(token) {
 }
 
 function status_(sessao) {
-  const publicados = anosPublicados_();
+  const indice = indiceDeAnos_();
   const anos = abasDeBase_().map(function (aba) {
     const cabecalho = cabecalhoDa_(aba);
     const iCategoria = cabecalho.indexOf(COLUNA_CATEGORIA);
@@ -202,7 +204,8 @@ function status_(sessao) {
       linhas: Math.max(0, aba.getLastRow() - 1),
       cabecalho: cabecalho,
       categorias: categorias,
-      publicado: publicados.indexOf(aba.getName()) !== -1,
+      publicado: Boolean(indice[aba.getName()] && indice[aba.getName()].publicado),
+      link: indice[aba.getName()] ? indice[aba.getName()].link : "",
       backups: backupsDo_(aba.getName()).length,
     };
   });
@@ -336,7 +339,10 @@ function criarAno_(sessao, dados) {
       .filter(function (l) { return /gid=\d+/.test(l[2]); })[0];
     if (!linhaModelo) throw erro_("anos", "Nenhum link de referência em " + ABA_ANOS + ".");
     const link = linhaModelo[2].replace(/gid=\d+/, "gid=" + aba.getSheetId());
-    proximaLinhaLivre_(abaAnos).setValues([[ano, "SIM", link]]);
+    // Entra como NÃO: o Google não publica abas novas sozinho. O ano só vai
+    // para o painel depois que a aba for publicada e o /admin conferir o
+    // link (ação "ativarAno"); antes disso derrubaria o painel inteiro.
+    proximaLinhaLivre_(abaAnos).setValues([[ano, "NÃO", link]]);
 
     registrarHistorico_(sessao.operador, "Ano criado", { aba: ano, detalhe: link });
     return { ok: true, ano: ano, link: link };
@@ -478,12 +484,38 @@ function abaDeBase_(ano) {
   return aba;
 }
 
-function anosPublicados_() {
+// Linhas de ANOS_PUBLICADOS: { "2026": { linha, publicado, link }, ... }
+function indiceDeAnos_() {
   const aba = SpreadsheetApp.getActive().getSheetByName(ABA_ANOS);
-  if (!aba || aba.getLastRow() < 2) return [];
-  return aba.getRange(2, 1, aba.getLastRow() - 1, 2).getDisplayValues()
-    .filter(function (l) { return String(l[1]).trim().toUpperCase() === "SIM"; })
-    .map(function (l) { return String(l[0]).trim(); });
+  const indice = {};
+  if (!aba || aba.getLastRow() < 2) return indice;
+  aba.getRange(2, 1, aba.getLastRow() - 1, 3).getDisplayValues().forEach(function (l, i) {
+    const ano = String(l[0]).trim();
+    if (!ano) return;
+    indice[ano] = {
+      linha: i + 2,
+      publicado: String(l[1]).trim().toUpperCase() === "SIM",
+      link: String(l[2]).trim(),
+    };
+  });
+  return indice;
+}
+
+function anosPublicados_() {
+  const indice = indiceDeAnos_();
+  return Object.keys(indice).filter(function (ano) { return indice[ano].publicado; });
+}
+
+// Coloca o ano no painel. O /admin só chama depois de conferir que o link
+// CSV da aba responde; aqui confirmamos que o ano existe no índice.
+function ativarAno_(sessao, dados) {
+  const ano = String(dados.ano || "").trim();
+  abaDeBase_(ano);
+  const item = indiceDeAnos_()[ano];
+  if (!item) throw erro_("ano", "O ano " + ano + " não está em " + ABA_ANOS + ".");
+  SpreadsheetApp.getActive().getSheetByName(ABA_ANOS).getRange(item.linha, 2).setValue("SIM");
+  registrarHistorico_(sessao.operador, "Ano incluído no painel", { aba: ano, detalhe: item.link });
+  return { ok: true, ano: ano };
 }
 
 function proximaLinhaLivre_(aba) {

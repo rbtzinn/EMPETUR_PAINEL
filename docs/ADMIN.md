@@ -31,13 +31,13 @@ E exige uma confirmação extra se:
 
 ## Exercício novo (ex.: 2027)
 
-No cartão **Novo exercício**, clique em **Criar exercício 2027**. O /admin:
-- cria a aba `2027` com o mesmo cabeçalho das outras;
-- inclui o ano na aba `ANOS_PUBLICADOS`.
+1. Em **Exercícios**, clique em **Novo exercício 2027**. O /admin cria a aba `2027` com o mesmo cabeçalho e a registra em `ANOS_PUBLICADOS` como **fora do painel**.
+2. Publique a aba nova. O Google **não publica abas novas sozinho**:
+   - na planilha, use *Arquivo > Compartilhar > Publicar na Web*;
+   - em *Conteúdo publicado e configurações*, marque a aba `2027`.
+3. Volte ao /admin e clique em **Incluir no painel** na linha do 2027. O /admin confere se o link CSV da aba responde e só então coloca o ano no painel.
 
-O site lê `ANOS_PUBLICADOS` para saber quais anos mostrar. Como a planilha é publicada inteira, a aba nova já fica disponível. **Não é preciso mexer no código nem republicar nada.** Depois disso, é só atualizar as categorias de 2027 normalmente.
-
-Para tirar um ano do painel sem apagar a aba, mude a coluna "Publicado" desse ano para `NÃO` em `ANOS_PUBLICADOS`.
+Não marque `SIM` à mão em `ANOS_PUBLICADOS` para uma aba que ainda não foi publicada: um ano listado e sem link funcionando faz o painel inteiro mostrar "Dados temporariamente indisponíveis". Para tirar um ano do painel sem apagar a aba, mude "Publicado" para `NÃO`.
 
 ## Segurança
 
