@@ -91,6 +91,34 @@ const lerXlsx = async (arquivo) => {
   throw new Error(`Nenhuma aba do arquivo tem a coluna "${COLUNA_EMPENHO}".`);
 };
 
+// .xls (Excel 97-2003) é o formato que o e-Fisco gera em "Gerar planilha".
+const lerXls = async (arquivo) => {
+  const XLSX = await import("xlsx");
+  const workbook = XLSX.read(await arquivo.arrayBuffer(), { type: "array", cellDates: true, UTC: true });
+
+  for (const nome of workbook.SheetNames) {
+    const linhas = XLSX.utils.sheet_to_json(workbook.Sheets[nome], {
+      header: 1,
+      raw: true,
+      defval: "",
+      blankrows: false,
+      UTC: true,
+    });
+    const indiceCabecalho = linhas.findIndex((linha) =>
+      linha.some((v) => normalizarNomeColuna(v) === COLUNA_EMPENHO)
+    );
+    if (indiceCabecalho !== -1) {
+      return {
+        cabecalho: linhas[indiceCabecalho].map(normalizarNomeColuna),
+        linhas: linhas.slice(indiceCabecalho + 1),
+        aba: nome,
+      };
+    }
+  }
+
+  throw new Error(`Nenhuma aba do arquivo tem a coluna "${COLUNA_EMPENHO}".`);
+};
+
 const lerCsv = async (arquivo) => {
   const texto = await arquivo.text();
   const { data } = Papa.parse(texto, { skipEmptyLines: true });
@@ -110,8 +138,9 @@ const lerCsv = async (arquivo) => {
 export const lerArquivoExportacao = (arquivo) => {
   const nome = String(arquivo?.name || "").toLowerCase();
   if (nome.endsWith(".xlsx")) return lerXlsx(arquivo);
+  if (nome.endsWith(".xls")) return lerXls(arquivo);
   if (nome.endsWith(".csv")) return lerCsv(arquivo);
-  throw new Error("Envie a exportação do e-Fisco em .xlsx ou .csv.");
+  throw new Error("Envie a planilha do e-Fisco em .xls, .xlsx ou .csv.");
 };
 
 // Converte cada célula para o tipo que será gravado na planilha:

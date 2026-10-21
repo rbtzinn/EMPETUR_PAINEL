@@ -196,12 +196,12 @@ export default function AdminAtualizarBase({ sessao, anos, onConcluido, onSessao
                   {etapa === "lendo" ? "Lendo e conferindo o arquivo..." : `Planilha do e-Fisco para ${ano}`}
                 </span>
                 <span className="block text-[13px] text-[var(--adm-ink-3)]">
-                  Arraste aqui ou clique para escolher. Arquivo .xlsx ou .csv, como sai do e-Fisco.
+                  Arraste aqui ou clique para escolher. Arquivo .xls (como sai do e-Fisco), .xlsx ou .csv.
                 </span>
               </span>
               <input
                 type="file"
-                accept=".xlsx,.csv"
+                accept=".xls,.xlsx,.csv"
                 className="sr-only"
                 disabled={etapa === "lendo"}
                 onChange={(e) => {
