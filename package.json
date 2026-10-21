@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "verificar:base": "vite-node scripts/verificar-base.js"
   },
   "dependencies": {
     "@tremor/react": "^3.18.7",
@@ -31,6 +33,11 @@
     "autoprefixer": "^10.4.24",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.2.1",
-    "vite": "^5.4.10"
+    "vite": "^5.4.10",
+    "vitest": "^2.1.9"
+  },
+  "overrides": {
+    "d3-color": "^3.1.0",
+    "uuid": "^11.1.1"
   }
 }

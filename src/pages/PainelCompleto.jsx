@@ -7,8 +7,6 @@ import {
 import { createDefaultFilters } from "../constants/dashboard";
 import { useLanguage } from "../contexts/LanguageContext";
 import { useViewMode } from "../contexts/ViewModeContext";
-import { exportarBIPDF } from "../utils/exportarBIPDF";
-import { exportarBIRelatorioPDF } from "../utils/exportarBIRelatorioPDF";
 
 import { motion, AnimatePresence } from "framer-motion";
 import TopbarPainel from "../components/layout/TopbarPainel";
@@ -21,6 +19,7 @@ import TopArtistasCard from "../components/charts/TopArtistasCard";
 import PerguntasCidadaoCard from "../components/charts/PerguntasCidadaoCard";
 import MobileDashboardFilterBar from "../components/layout/painel/MobileDashboardFilterBar";
 import DashboardLoadingScreen from "../components/layout/painel/DashboardLoadingScreen";
+import DataLoadErrorScreen from "../components/layout/painel/DataLoadErrorScreen";
 import PainelPadraoLayout from "../components/layout/painel/PainelPadraoLayout";
 import DashboardTutorialOverlay from "../components/ui/DashboardTutorialOverlay";
 
@@ -84,6 +83,8 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
 
   const {
     loading,
+    error,
+    retry,
     filtros,
     setFiltros,
     temFiltroAtivo,
@@ -91,9 +92,13 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
     registrosPorCiclo,
     registrosPorMunicipio,
     registrosPorAno,
-    dataUltimaAtualizacao,
+    dataUltimaAtualizacao: dataAtualizacaoFonte,
     getOpcoes,
   } = useDashboardData(csvUrls, updateDateUrl);
+  const dataUltimaAtualizacao =
+    dataAtualizacaoFonte && dataAtualizacaoFonte !== "---"
+      ? dataAtualizacaoFonte
+      : t.dashboard.header.lastUpdateUnavailable;
 
   /* ─── Computed datasets ─────────────────────────── */
   const registrosPorMes = useMemo(() => {
@@ -233,7 +238,9 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
   /* ─── Export ──────────────────────────────────── */
   const handleExportBI = async (mode) => {
     const dateStamp = new Date().toISOString().slice(0, 10);
+    // Bibliotecas de PDF são carregadas só no clique, para não pesar a abertura do painel.
     if (mode === "report") {
+      const { exportarBIRelatorioPDF } = await import("../utils/exportarBIRelatorioPDF");
       return exportarBIRelatorioPDF({
         filename: t.locale === "en-US" ? `EMPETUR_BI_Report_${dateStamp}.pdf` : `EMPETUR_BI_Relatorio_${dateStamp}.pdf`,
         rows: filtrados,
@@ -277,6 +284,7 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
         },
       });
     }
+    const { exportarBIPDF } = await import("../utils/exportarBIPDF");
     return exportarBIPDF({
       elementId: "bi-dashboard-root",
       filename: `EMPETUR_BI_Snapshot_${dateStamp}.pdf`,
@@ -295,6 +303,7 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
   );
 
   if (loading) return <DashboardLoadingScreen label={t.dashboard.loading} />;
+  if (error) return <DataLoadErrorScreen onRetry={retry} />;
 
   /* ─── Shared header ──────────────────────────── */
   const sharedHeader = (

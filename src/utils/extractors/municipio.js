@@ -38,6 +38,17 @@ const ALIASES_MUNICIPIOS_BRUTOS = {
   "JABOATAO DOS GUARARAPES": "JABOATÃO DOS GUARARAPES",
   "JABOATAO DOS GUARAPES PE": "JABOATÃO DOS GUARARAPES",
   "JABAOTAO DOS GUARARAPES PE": "JABOATÃO DOS GUARARAPES",
+  "JABOATAO GUARARAPES": "JABOATÃO DOS GUARARAPES",
+  "SERRA TALHADAA": "SERRA TALHADA",
+  "BEZERRO S": "BEZERROS",
+  "DO RMENTES": "DORMENTES",
+  "FERNADO DE NORONHA": "FERNANDO DE NORONHA",
+  "CABO SE SANTO AGOSTINHO": "CABO DE SANTO AGOSTINHO",
+  "CABO DE STO AGOSTINHO": "CABO DE SANTO AGOSTINHO",
+  "S CRUZ DO CAPIBARIBE": "SANTA CRUZ DO CAPIBARIBE",
+  "CHA DA ALEGRIA": "CHÃ DE ALEGRIA",
+  "CAMOCIM DO SAO FELIX": "CAMOCIM DE SÃO FÉLIX",
+  "GLORIA DE GOITA": "GLÓRIA DO GOITÁ",
 };
 
 const MAPA_BUSCA_MUNICIPIOS = new Map();
@@ -116,6 +127,10 @@ export const extrairMunicipio = (obsOriginal) => {
     .replace(/\bCIDA\s+DE\s+DE\b/g, "CIDADE DE")
     .replace(/\bCIDADED\s+E\b/g, "CIDADE DE")
     .replace(/\bCIDADEDE\b/g, "CIDADE DE")
+    // "NA CIDADE DERECIFE", "DECAMARAGIBE": preposição colada no nome.
+    .replace(/\bCIDADE\s+DE(?=[A-ZÀ-Ú]{3,})/g, "CIDADE DE ")
+    // "GOIANIA-PE" é Goiana (Goiânia fica em GO).
+    .replace(/\bGOI[AÂ]NIA\s*[-/]\s*PE\b/g, "GOIANA/PE")
     .replace(/\bCIDAD\b/g, "CIDADE")
     .replace(/\bCDADE\b/g, "CIDADE")
     .replace(/\bDECATENDE\b/g, "CATENDE")

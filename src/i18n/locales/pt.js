@@ -73,7 +73,7 @@ export const pt = {
       "Ciclo Festivo",
       "Município",
       "Artista/Banda",
-      "Valor Pago",
+      "Valor Liquidado",
     ],
   },
   panelSection: {
@@ -100,7 +100,7 @@ export const pt = {
       municipalityHeader: "Município",
       cycleHeader: "Ciclo",
       dateHeader: "Data / Prazo",
-      valueHeader: "Valor Pago",
+      valueHeader: "Valor Liquidado",
       empty: "Nenhum resultado",
       ne: "NE:",
       deadline: "Limite:",
@@ -140,7 +140,7 @@ export const pt = {
       },
       {
         title: "Sanidade de Dados",
-        desc: "Nosso motor de governança bloqueia automaticamente empenhos cancelados, valores zerados e duplicidades antes da exibição.",
+        desc: "Nosso motor de governança descarta automaticamente empenhos anulados e duplicidades antes da exibição e exibe apenas empenhos já liquidados.",
       },
     ],
     cta: "Entenda o Processo",
@@ -155,7 +155,7 @@ export const pt = {
         num: "1",
         color: "red",
         title: "Filtro de Valores",
-        desc: "Notas de empenho estornadas, anuladas ou com R$ 0,00 liquidado são bloqueadas automaticamente.",
+        desc: "Só entram empenhos liquidados, e o valor exibido é o liquidado (serviço atestado). Não entram no painel: empenhos anulados ou ainda não liquidados, apoio a projetos por termo de fomento, depósitos e custas judiciais, apresentações fora de Pernambuco e linhas sem número de empenho (todos seguem na Base Bruta).",
       },
       {
         num: "2",
@@ -173,7 +173,7 @@ export const pt = {
         num: "4",
         color: "blue",
         title: "Trava Anti-Duplicidade",
-        desc: "Gera uma Chave Única (Artista + Cidade + Data + Valor). Duas notas para o mesmo evento contabilizam apenas um show.",
+        desc: "Cada número de nota de empenho é contado uma única vez, mesmo quando aparece em mais de uma base do e-Fisco.",
       },
     ],
     acknowledge: "Entendi",
@@ -205,9 +205,9 @@ export const pt = {
           "A pessoa física ou jurídica (banda, cantor, grupo cultural) contratada via inexigibilidade ou edital para realizar a apresentação artística.",
       },
       {
-        title: "Fomento (Valor Líquido)",
+        title: "Fomento (Valor Liquidado)",
         description:
-          "O investimento financeiro público efetivamente liquidado e pago para viabilizar a apresentação cultural.",
+          "O valor público liquidado, isto é, cujo serviço já foi atestado, para viabilizar a apresentação cultural. Empenhos ainda não liquidados não aparecem no painel.",
       },
       {
         title: "Horário e Duração (TCE-PE)",
@@ -217,7 +217,7 @@ export const pt = {
       {
         title: "Data Limite de Pagamento",
         description:
-          "Conforme regras de contratação pública (Leis 8.666/93 e 14.133/21), o prazo legal limite estipulado em até 30 dias corridos após a efetiva liquidação do serviço prestado.",
+          "Prazo de referência de até 30 dias corridos contados da data da apresentação, quando a obrigação do artista é cumprida (adimplemento), conforme o art. 40, XIV, \"a\", da Lei nº 8.666/1993 e as condições de pagamento do contrato. O pagamento depende da liquidação, que exige a entrega da nota fiscal e das certidões de regularidade pelo credor.",
       },
     ],
     dictionaryTitle: "Dicionário de Dados",
@@ -345,6 +345,19 @@ export const pt = {
     refuse: "Recusar",
     accept: "Aceitar Analytics",
   },
+  maintenance: {
+    title: "Painel em manutenção",
+    description:
+      "Estamos atualizando e conferindo as bases oficiais para garantir a precisão dos dados. O painel volta em breve.",
+  },
+  dataError: {
+    title: "Dados temporariamente indisponíveis",
+    description:
+      "Não foi possível carregar todas as bases oficiais do e-Fisco. Para não exibir números incompletos, o painel fica suspenso até a carga ser concluída.",
+    contact:
+      "Se o problema persistir, entre em contato com o Controle Interno da EMPETUR.",
+    retry: "Tentar novamente",
+  },
   suggestion: {
     floatingButton: "Sugerir Melhoria",
     title: "Sugerir Melhoria",
@@ -366,6 +379,9 @@ export const pt = {
     errorDescription:
       "Não conseguimos conectar ao servidor. Tente novamente em instantes.",
     retry: "Tentar Novamente",
+    privacyNotice:
+      "Nome e e-mail são opcionais e usados apenas para responder à sua sugestão (LGPD, Lei nº 13.709/2018). Não informe dados pessoais no campo da ideia.",
+    tooFast: "Aguarde alguns segundos antes de enviar outra sugestão.",
   },
   breadcrumb: {
     aria: "Breadcrumb",
@@ -535,6 +551,7 @@ export const pt = {
       frequency: "Frequência",
       monthly: "Mensal",
       lastUpdate: "Última Atualização",
+      lastUpdateUnavailable: "indisponível no momento",
     },
     filters: {
       active: "Filtros ativos:",
@@ -698,7 +715,7 @@ export const pt = {
         municipality: "Município",
         cycle: "Ciclo Cultural",
         eventDeadline: "Evento / Prazo Pagamento",
-        value: "Valor Pago (R$)",
+        value: "Valor Liquidado (R$)",
       },
       commitment: "Empenho:",
       deadline: "Data limite:",

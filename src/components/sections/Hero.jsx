@@ -114,7 +114,7 @@ const AnimatedCounter = ({ end, suffix = "", label, active }) => {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    if (!active) return undefined;
+    if (!active || end == null) return undefined;
 
     let start = 0;
     const increment = end / (1600 / 16);
@@ -135,8 +135,12 @@ const AnimatedCounter = ({ end, suffix = "", label, active }) => {
   return (
     <div className="flex min-w-0 flex-col items-center justify-center px-1.5 py-2 sm:px-3 sm:py-3 md:p-4">
       <div className="hero-counter-value mb-0.5 font-mono text-[clamp(1rem,5vw,1.45rem)] font-black leading-none text-[#0B2341] sm:text-3xl md:mb-1 md:text-5xl">
-        {count}
-        {suffix}
+        {end == null ? "—" : (
+          <>
+            {count}
+            {suffix}
+          </>
+        )}
       </div>
       <div className="hero-counter-label max-w-full text-center text-[7px] font-bold uppercase leading-tight tracking-[0.06em] text-[#00AEEF] sm:text-[10px] sm:tracking-[0.12em] md:text-xs md:tracking-[0.16em]">
         {label}

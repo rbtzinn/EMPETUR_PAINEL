@@ -73,7 +73,7 @@ export const en = {
       "Festive Cycle",
       "Municipality",
       "Artist/Band",
-      "Amount Paid",
+      "Settled Amount",
     ],
   },
   panelSection: {
@@ -99,7 +99,7 @@ export const en = {
       municipalityHeader: "Municipality",
       cycleHeader: "Cycle",
       dateHeader: "Date / Deadline",
-      valueHeader: "Amount Paid",
+      valueHeader: "Settled Amount",
       empty: "No results",
       ne: "Commitment:",
       deadline: "Deadline:",
@@ -139,7 +139,7 @@ export const en = {
       },
       {
         title: "Data Sanity",
-        desc: "Our governance engine automatically blocks canceled commitments, zero-value entries, and duplicates before display.",
+        desc: "Our governance engine automatically discards canceled commitments and duplicates before display, and shows only settled commitments.",
       },
     ],
     cta: "Understand the Process",
@@ -154,7 +154,7 @@ export const en = {
         num: "1",
         color: "red",
         title: "Value Filter",
-        desc: "Reversed, canceled, or zero-liquidated commitments are automatically blocked.",
+        desc: "Only settled (liquidated) commitments are included, and the amount shown is the settled amount. Not included in the panel: canceled or not-yet-settled commitments, project support via grant agreements, court deposits and fees, performances outside Pernambuco, and rows without a commitment number (all remain in the Raw Dataset).",
       },
       {
         num: "2",
@@ -172,7 +172,7 @@ export const en = {
         num: "4",
         color: "blue",
         title: "Anti-Duplication Lock",
-        desc: "It generates a unique key (Artist + City + Date + Amount). Two commitments for the same event count as only one show.",
+        desc: "Each commitment number is counted only once, even when it appears in more than one e-Fisco dataset.",
       },
     ],
     acknowledge: "Got it",
@@ -191,7 +191,7 @@ export const en = {
       {
         title: "Cultural Cycle",
         description:
-          "The state's major celebration periods, such as Carnival, SÃ£o JoÃ£o, and Pernambuco Meu PaÃ­s, widely supported by EMPETUR.",
+          "The state's major celebration periods, such as Carnival, São João, and Pernambuco Meu País, widely supported by EMPETUR.",
       },
       {
         title: "Served Municipality",
@@ -204,14 +204,14 @@ export const en = {
           "The individual or legal entity (band, singer, cultural group) hired through direct award or public call to perform.",
       },
       {
-        title: "Support (Net Amount)",
+        title: "Support (Settled Amount)",
         description:
-          "The public financial investment effectively liquidated and paid to make the cultural performance possible.",
+          "The public amount already settled (liquidated), meaning the service has been certified, to make the cultural performance possible. Commitments not yet settled are not shown in the panel.",
       },
       {
         title: "Payment Deadline",
         description:
-          "Under public procurement rules (Laws 8.666/93 and 14.133/21), the legal payment deadline, up to 30 calendar days after service liquidation.",
+          "Reference deadline of up to 30 calendar days from the performance date, when the artist's obligation is fulfilled, per art. 40, XIV, \"a\", of Law 8.666/1993 and the contract's payment terms. Payment depends on settlement, which requires the creditor to submit the invoice and tax-compliance certificates.",
       },
     ],
     dictionaryTitle: "Data Dictionary",
@@ -339,6 +339,18 @@ export const en = {
     refuse: "Decline",
     accept: "Accept Analytics",
   },
+  maintenance: {
+    title: "Panel under maintenance",
+    description:
+      "We are updating and reviewing the official datasets to ensure data accuracy. The panel will be back soon.",
+  },
+  dataError: {
+    title: "Data temporarily unavailable",
+    description:
+      "We could not load all official e-Fisco datasets. To avoid showing incomplete figures, the panel is paused until loading succeeds.",
+    contact: "If the problem persists, please contact EMPETUR's Internal Control.",
+    retry: "Try again",
+  },
   suggestion: {
     floatingButton: "Suggest an Improvement",
     title: "Suggest an Improvement",
@@ -360,6 +372,9 @@ export const en = {
     errorDescription:
       "We could not reach the server. Please try again shortly.",
     retry: "Try Again",
+    privacyNotice:
+      "Name and email are optional and used only to reply to your suggestion (Brazilian LGPD, Law 13,709/2018). Please do not include personal data in the idea field.",
+    tooFast: "Please wait a few seconds before sending another suggestion.",
   },
   breadcrumb: {
     aria: "Breadcrumb",
@@ -529,6 +544,7 @@ export const en = {
       frequency: "Frequency",
       monthly: "Monthly",
       lastUpdate: "Last Update",
+      lastUpdateUnavailable: "currently unavailable",
     },
     filters: {
       active: "Active filters:",
@@ -691,7 +707,7 @@ export const en = {
         municipality: "Municipality",
         cycle: "Cultural Cycle",
         eventDeadline: "Event / Payment Deadline",
-        value: "Amount Paid (BRL)",
+        value: "Settled Amount (BRL)",
       },
       commitment: "Commitment:",
       deadline: "Deadline:",

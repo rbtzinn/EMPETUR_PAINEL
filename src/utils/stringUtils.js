@@ -7,10 +7,14 @@ export const extrairAno = (texto = "") => {
   return match ? match[0] : "---";
 };
 
+// Converte "1.234,56", "-1.234,56" ou "(1.234,56)" em número, preservando o sinal.
 export const extrairValor = (valorString) => {
   if (!valorString) return 0;
-  const limpo = valorString.replace(/[^\d,]/g, '').replace(',', '.');
-  return parseFloat(limpo) || 0;
+  const texto = String(valorString).trim();
+  const negativo = /^-|^\(.*\)$/.test(texto);
+  const limpo = texto.replace(/[^\d,]/g, '').replace(',', '.');
+  const valor = parseFloat(limpo) || 0;
+  return negativo ? -valor : valor;
 };
 
 export const normalizarMunicipio = (txt = "") =>

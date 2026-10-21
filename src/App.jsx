@@ -17,32 +17,33 @@ import GlossarySection from "./components/sections/GlossarySection";
 import ContactSection from "./components/sections/ContactSection";
 
 import { useProcessedData } from "./hooks/useProcessedData";
+import { isDisplayableCulturalRow } from "./utils/dashboardFilters";
 import { useLanguage } from "./contexts/LanguageContext";
 import { ViewModeProvider } from "./contexts/ViewModeContext";
 
+import { CSV_URLS, UPDATE_DATE_URL } from "./config/dataSources";
+import MaintenanceScreen from "./components/layout/MaintenanceScreen";
+
+const MODO_MANUTENCAO = import.meta.env.VITE_MODO_MANUTENCAO === "true";
+
 const PainelCompleto = lazy(() => import("./pages/PainelCompleto"));
 
-const CSV_URLS = Object.freeze([
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbCY3xmn0T8KAH-c9jA7-HIUlHHTIEgo0TqjS3-y7mYSACBhpcwrOwief4MCzfG8001m-k6P4u4JyY/pub?gid=317201990&single=true&output=csv",
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbCY3xmn0T8KAH-c9jA7-HIUlHHTIEgo0TqjS3-y7mYSACBhpcwrOwief4MCzfG8001m-k6P4u4JyY/pub?gid=2040999458&single=true&output=csv",
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbCY3xmn0T8KAH-c9jA7-HIUlHHTIEgo0TqjS3-y7mYSACBhpcwrOwief4MCzfG8001m-k6P4u4JyY/pub?gid=1046008747&single=true&output=csv",
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbCY3xmn0T8KAH-c9jA7-HIUlHHTIEgo0TqjS3-y7mYSACBhpcwrOwief4MCzfG8001m-k6P4u4JyY/pub?gid=325255945&single=true&output=csv",
-]);
-
-const UPDATE_DATE_URL =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbCY3xmn0T8KAH-c9jA7-HIUlHHTIEgo0TqjS3-y7mYSACBhpcwrOwief4MCzfG8001m-k6P4u4JyY/pub?gid=818807796&single=true&output=csv";
-
 function Home({ csvUrls }) {
-  const { data } = useProcessedData(csvUrls);
+  const { data, loading, error } = useProcessedData(csvUrls);
 
-  const stats = useMemo(
-    () => ({
-      apresentacoes: data.length,
-      municipios: new Set(data.map((item) => item.municipio)).size,
-      artistas: new Set(data.map((item) => item.artista)).size,
-    }),
-    [data]
-  );
+  // Mesma regra de exibição do dashboard, para os números da capa baterem com ele.
+  const stats = useMemo(() => {
+    if (loading || error) {
+      return { apresentacoes: null, municipios: null, artistas: null };
+    }
+
+    const exibiveis = data.filter(isDisplayableCulturalRow);
+    return {
+      apresentacoes: exibiveis.length,
+      municipios: new Set(exibiveis.map((item) => item.municipioNormalizado)).size,
+      artistas: new Set(exibiveis.map((item) => item.artista)).size,
+    };
+  }, [data, loading, error]);
 
   return (
     <div className="app min-h-screen bg-[#F8FAFC]">
@@ -72,6 +73,15 @@ function Home({ csvUrls }) {
 function App() {
   const [isSugestaoOpen, setIsSugestaoOpen] = useState(false);
   const { t } = useLanguage();
+
+  if (MODO_MANUTENCAO) {
+    return (
+      <>
+        <MaintenanceScreen />
+        <Acessibilidade />
+      </>
+    );
+  }
 
   return (
     <ViewModeProvider>

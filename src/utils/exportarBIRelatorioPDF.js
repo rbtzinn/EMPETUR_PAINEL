@@ -160,7 +160,7 @@ const buildTableRows = (rows, locale, texts) =>
         item.dataEvento || texts.pendingLabel,
         `${texts.deadlineLabel} ${deadline}`,
       ],
-      value: [formatCurrency(item.valor ?? item.valorPago ?? 0, locale)],
+      value: [formatCurrency(item.valor ?? 0, locale)],
     };
   });
 

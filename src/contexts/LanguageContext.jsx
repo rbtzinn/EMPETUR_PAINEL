@@ -6,6 +6,7 @@ import {
   useState,
 } from "react";
 import { translations } from "../i18n/translations";
+import { safeGetItem, safeSetItem } from "../utils/safeStorage";
 
 const LANGUAGE_STORAGE_KEY = "empetur_language";
 const DEFAULT_LANGUAGE = "pt";
@@ -14,12 +15,12 @@ const LanguageContext = createContext(null);
 
 export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState(() => {
-    const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    const savedLanguage = safeGetItem(LANGUAGE_STORAGE_KEY);
     return translations[savedLanguage] ? savedLanguage : DEFAULT_LANGUAGE;
   });
 
   useEffect(() => {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    safeSetItem(LANGUAGE_STORAGE_KEY, language);
     document.documentElement.lang = language === "pt" ? "pt-BR" : "en";
   }, [language]);
 

@@ -11,14 +11,37 @@ import FadeIn from "./FadeIn";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 
-const GOOGLE_SHEETS_URL =
-  "https://script.google.com/macros/s/AKfycbwM2iYw61mWk6G1K4fc06XD4GZuyMo6ahIHRnGN9pazyR_GBoZRR-jcFVgrCett-JFLEw/exec";
+import { SUGGESTION_ENDPOINT_URL } from "../../config/dataSources";
+
+const MAX_NOME = 120;
+const MAX_EMAIL = 160;
+const MAX_SUGESTAO = 2000;
+const INTERVALO_MINIMO_MS = 30_000;
+const CHAVE_ULTIMO_ENVIO = "sugestao_ultimo_envio";
+
+const lerUltimoEnvio = () => {
+  try {
+    return Number(localStorage.getItem(CHAVE_ULTIMO_ENVIO)) || 0;
+  } catch {
+    return 0;
+  }
+};
+
+const gravarUltimoEnvio = () => {
+  try {
+    localStorage.setItem(CHAVE_ULTIMO_ENVIO, String(Date.now()));
+  } catch {
+    // Sem storage (aba anônima/bloqueada): segue sem o limite local.
+  }
+};
 
 export default function ModalSugestao({ isOpen, onClose }) {
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [sugestao, setSugestao] = useState("");
+  const [site, setSite] = useState("");
   const [status, setStatus] = useState("idle");
+  const [aviso, setAviso] = useState("");
   const { t } = useLanguage();
   useBodyScrollLock(isOpen);
 
@@ -29,22 +52,44 @@ export default function ModalSugestao({ isOpen, onClose }) {
       setNome("");
       setEmail("");
       setSugestao("");
+      setSite("");
+      setAviso("");
     }, 300);
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!sugestao) return;
+    const texto = sugestao.trim();
+    if (!texto) return;
 
+    // Campo invisível preenchido = robô. Finge sucesso e não envia.
+    if (site) {
+      setStatus("success");
+      return;
+    }
+
+    if (Date.now() - lerUltimoEnvio() < INTERVALO_MINIMO_MS) {
+      setAviso(t.suggestion.tooFast);
+      return;
+    }
+
+    setAviso("");
     setStatus("loading");
 
     try {
-      await fetch(GOOGLE_SHEETS_URL, {
+      // O Apps Script não devolve cabeçalhos CORS, então a resposta não pode
+      // ser lida (no-cors). Só falhas de rede são detectadas aqui.
+      await fetch(SUGGESTION_ENDPOINT_URL, {
         method: "POST",
         mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome, email, sugestao }),
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          nome: nome.trim().slice(0, MAX_NOME),
+          email: email.trim().slice(0, MAX_EMAIL),
+          sugestao: texto.slice(0, MAX_SUGESTAO),
+        }),
       });
+      gravarUltimoEnvio();
       setStatus("success");
     } catch (error) {
       console.error(error);
@@ -152,6 +197,8 @@ export default function ModalSugestao({ isOpen, onClose }) {
                       placeholder={t.suggestion.namePlaceholder}
                       value={nome}
                       onChange={(event) => setNome(event.target.value)}
+                      maxLength={MAX_NOME}
+                      autoComplete="name"
                       disabled={status === "loading"}
                       className="hc-input w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-[#0B2341] outline-none transition-all placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-[#00AEEF]"
                     />
@@ -165,6 +212,8 @@ export default function ModalSugestao({ isOpen, onClose }) {
                       placeholder={t.suggestion.emailPlaceholder}
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
+                      maxLength={MAX_EMAIL}
+                      autoComplete="email"
                       disabled={status === "loading"}
                       className="hc-input w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-[#0B2341] outline-none transition-all placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-[#00AEEF]"
                     />
@@ -178,12 +227,37 @@ export default function ModalSugestao({ isOpen, onClose }) {
                     placeholder={t.suggestion.ideaPlaceholder}
                     value={sugestao}
                     onChange={(event) => setSugestao(event.target.value)}
+                    maxLength={MAX_SUGESTAO}
                     required
                     rows={4}
                     disabled={status === "loading"}
                     className="hc-input w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-[#0B2341] outline-none transition-all placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-[#00AEEF]"
                   />
                 </div>
+
+                {/* Armadilha para robôs: invisível para pessoas e leitores de tela. */}
+                <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                  <label>
+                    Site
+                    <input
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={site}
+                      onChange={(event) => setSite(event.target.value)}
+                    />
+                  </label>
+                </div>
+
+                <p className="hc-text-desc px-1 text-[11px] leading-relaxed text-slate-500">
+                  {t.suggestion.privacyNotice}
+                </p>
+
+                {aviso && (
+                  <p role="alert" className="hc-text-destaque px-1 text-xs font-bold text-amber-700">
+                    {aviso}
+                  </p>
+                )}
               </div>
 
               <div className="mt-auto flex flex-col-reverse justify-end gap-3 sm:flex-row">

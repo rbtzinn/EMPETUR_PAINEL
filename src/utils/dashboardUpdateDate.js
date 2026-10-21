@@ -1,9 +1,5 @@
 import Papa from "papaparse";
 
-const FALLBACK_UPDATE_DAY = 7;
-const FALLBACK_UPDATE_MONTH_INDEX = 4;
-const FALLBACK_UPDATE_YEAR = 2026;
-
 const updateDateRequestCache = new Map();
 
 const UPDATE_FIELD_NAMES = new Set([
@@ -82,27 +78,6 @@ export const formatDashboardDate = (date) => {
   return `${day}/${month}/${date.getFullYear()}`;
 };
 
-const getMonthlyFallbackDate = (referenceDate = new Date()) => {
-  const baseDate = createLocalDate(
-    FALLBACK_UPDATE_YEAR,
-    FALLBACK_UPDATE_MONTH_INDEX,
-    FALLBACK_UPDATE_DAY
-  );
-
-  if (referenceDate < baseDate) return baseDate;
-
-  const monthsSinceBase =
-    (referenceDate.getFullYear() - FALLBACK_UPDATE_YEAR) * 12 +
-    (referenceDate.getMonth() - FALLBACK_UPDATE_MONTH_INDEX) -
-    (referenceDate.getDate() < FALLBACK_UPDATE_DAY ? 1 : 0);
-
-  return createLocalDate(
-    FALLBACK_UPDATE_YEAR,
-    FALLBACK_UPDATE_MONTH_INDEX + Math.max(0, monthsSinceBase),
-    FALLBACK_UPDATE_DAY
-  );
-};
-
 const getRowUpdateDate = (row = {}) => {
   if (row.dataAtualizacaoBase) {
     const date = parseDashboardDate(row.dataAtualizacaoBase);
@@ -126,16 +101,12 @@ const getMaxDate = (dates) =>
     return latest;
   }, null);
 
+// Só exibe uma data que veio de fato da fonte (aba de atualização ou coluna de
+// data de atualização da base). Sem ela, retorna "---" para a interface avisar
+// que a data está indisponível, em vez de estimar uma.
 export const getDashboardLastUpdateDate = (rows = []) => {
   const updateDateFromSheet = getMaxDate(rows.map(getRowUpdateDate));
-  if (updateDateFromSheet) return formatDashboardDate(updateDateFromSheet);
-
-  const latestCommitmentDate = getMaxDate(
-    rows.map((row) => parseDashboardDate(row.dataEmpenho))
-  );
-  if (latestCommitmentDate) return formatDashboardDate(latestCommitmentDate);
-
-  return formatDashboardDate(getMonthlyFallbackDate());
+  return updateDateFromSheet ? formatDashboardDate(updateDateFromSheet) : "---";
 };
 
 export const extractDashboardUpdateDateFromRows = (rows = []) => {
@@ -148,7 +119,10 @@ export const loadDashboardUpdateDate = async (url) => {
 
   if (!updateDateRequestCache.has(url)) {
     const request = fetch(url)
-      .then((response) => response.text())
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.text();
+      })
       .then(
         (csv) =>
           new Promise((resolve) => {

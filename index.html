@@ -11,24 +11,32 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="global.css">
-    <link rel="icon" type="image/png" href="images/empeturlogo.png">
+    <link rel="icon" type="image/png" href="/images/empeturlogo.png">
 </head>
-<div vw class="enabled">
-    <div vw-access-button class="active"></div>
-    <div vw-plugin-wrapper>
-        <div class="vw-plugin-top-wrapper"></div>
-    </div>
-</div>
-
-<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
-<script>
-    new window.VLibras.Widget('https://vlibras.gov.br/app');
-</script>
 
 <body>
+    <noscript>
+        Este portal precisa de JavaScript habilitado para exibir os dados de transparência.
+    </noscript>
+
     <div id="root"></div>
+
+    <div vw class="enabled">
+        <div vw-access-button class="active"></div>
+        <div vw-plugin-wrapper>
+            <div class="vw-plugin-top-wrapper"></div>
+        </div>
+    </div>
+
     <script type="module" src="/src/main.jsx"></script>
+
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script>
+        // O VLibras é um serviço externo: se estiver fora do ar, o portal segue funcionando.
+        if (window.VLibras) {
+            new window.VLibras.Widget('https://vlibras.gov.br/app');
+        }
+    </script>
 </body>
 
 </html>
