@@ -115,7 +115,7 @@ export default function PerguntasCidadaoCard({ filtrados, t, fill = false }) {
         <div className="hc-qna-question pl-2 border-l-2 border-[#00AEEF]">
           <span className="text-[9px] font-bold text-slate-400 block">{q.howMuch}</span>
           <span className="text-xs font-black text-[#0B2341] block">
-            {formatCurrency(currentRecord?.valorPago || currentRecord?.valor)}
+            {formatCurrency(currentRecord?.valor)}
           </span>
         </div>
 

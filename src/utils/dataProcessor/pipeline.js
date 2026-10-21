@@ -3,16 +3,26 @@ import { canonizarArtista } from "../artistUtils";
 import {
   createProcessedRecord,
   createUniqueCommitmentKey,
-  obterValorPrincipal,
+  obterValoresFinanceiros,
   resolveCycleInfo,
   resolveMunicipio,
 } from "./transformers";
-import { ehServicoMeio, hasAcceptedExpenseType, temCaraDeShow } from "./filters";
+import {
+  ehApoioOuJudicial,
+  ehServicoMeio,
+  estaForaDePernambuco,
+  hasAcceptedExpenseType,
+  temCaraDeShow,
+} from "./filters";
 
-export const processDashboardRows = (rows = []) => {
+export const processDashboardRows = (rows = [], { sourceIndex = 0 } = {}) => {
   const chavesUnicas = new Set();
 
   return rows.reduce((acc, linha, index) => {
+    // Sem número de empenho não há como rastrear o registro no e-Fisco. Na base
+    // atual essas linhas são cópias de empenhos já numerados (contavam em dobro).
+    if (!String(linha["Número do Empenho"] || "").trim()) return acc;
+
     const tipoDespesa = String(linha["Tipo de Despesa"] || "")
       .trim()
       .toUpperCase();
@@ -23,8 +33,12 @@ export const processDashboardRows = (rows = []) => {
     if (!hasAcceptedExpenseType(tipoDespesa)) return acc;
     if (!temCaraDeShow(obsLimpa, detalhamento)) return acc;
     if (ehServicoMeio(obsLimpa)) return acc;
+    if (ehApoioOuJudicial(obsLimpa)) return acc;
+    if (estaForaDePernambuco(obsLimpa)) return acc;
 
-    const valor = obterValorPrincipal(linha);
+    const financeiro = obterValoresFinanceiros(linha);
+    if (!financeiro.liquidado) return acc;
+
     const artista = canonizarArtista(Extractors.extrairArtista(obs));
     const { municipio, municipioNormalizado } = resolveMunicipio(obs);
     const dataEvento = Extractors.extrairDataEvento(obs, linha["Data do Empenho"]);
@@ -36,7 +50,11 @@ export const processDashboardRows = (rows = []) => {
     }
 
     const { ciclo, cicloMacro } = resolveCycleInfo(detalhamento, obsLimpa, nomeEvento);
-    const { numeroEmpenho, chaveUnica } = createUniqueCommitmentKey(linha, index);
+    const { numeroEmpenho, chaveUnica } = createUniqueCommitmentKey(
+      linha,
+      index,
+      sourceIndex
+    );
 
     if (chavesUnicas.has(chaveUnica)) return acc;
     chavesUnicas.add(chaveUnica);
@@ -49,13 +67,14 @@ export const processDashboardRows = (rows = []) => {
       createProcessedRecord({
         linha,
         index,
+        sourceIndex,
         artista,
         municipio,
         municipioNormalizado,
         ciclo,
         cicloMacro,
         dataEvento,
-        valor,
+        financeiro,
         tipoDespesa,
         numeroEmpenho,
         isNovoModelo: novoModelo,
@@ -64,7 +83,20 @@ export const processDashboardRows = (rows = []) => {
       })
     );
 
-
     return acc;
   }, []);
+};
+
+// A mesma nota de empenho pode aparecer em mais de uma base (ex.: exercícios
+// exportados com sobreposição). Mantém só a primeira ocorrência entre todas as bases.
+export const dedupeAcrossSources = (records = []) => {
+  const vistos = new Set();
+
+  return records.filter((record) => {
+    const chave = record.numeroEmpenho;
+    if (!chave || chave === "N/A") return true;
+    if (vistos.has(chave)) return false;
+    vistos.add(chave);
+    return true;
+  });
 };

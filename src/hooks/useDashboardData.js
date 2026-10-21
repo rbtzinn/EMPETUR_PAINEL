@@ -11,7 +11,7 @@ import {
 import { useDashboardUpdateDate } from "./useDashboardUpdateDate";
 
 export function useDashboardData(csvUrls, updateDateUrl) {
-  const { data: dados, loading } = useProcessedData(csvUrls);
+  const { data: dados, loading, error, retry } = useProcessedData(csvUrls);
   const dataUltimaAtualizacao = useDashboardUpdateDate(updateDateUrl, dados);
   const [filtros, setFiltros] = useState(createDefaultFilters);
 
@@ -82,6 +82,8 @@ export function useDashboardData(csvUrls, updateDateUrl) {
 
   return {
     loading,
+    error,
+    retry,
     filtros,
     setFiltros,
     temFiltroAtivo,

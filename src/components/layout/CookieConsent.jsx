@@ -3,35 +3,39 @@ import ReactGA from "react-ga4";
 import { Cookie, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLanguage } from "../../contexts/LanguageContext";
+import { safeGetItem, safeSetItem } from "../../utils/safeStorage";
+
+const GA_MEASUREMENT_ID = "G-0VR0YV0757";
+
+// Inicializa o Analytics uma única vez por carregamento, só após consentimento.
+const iniciarAnalytics = () => {
+  if (ReactGA.isInitialized) return;
+  ReactGA.initialize(GA_MEASUREMENT_ID);
+  ReactGA.send({ hitType: "pageview", page: window.location.pathname });
+};
 
 export default function CookieConsent() {
   const [mostrarBanner, setMostrarBanner] = useState(false);
   const { t } = useLanguage();
 
   useEffect(() => {
-    const consentimento = localStorage.getItem("consentimento_cookies");
+    const consentimento = safeGetItem("consentimento_cookies");
 
     if (!consentimento) {
       setMostrarBanner(true);
     } else if (consentimento === "aceito") {
-      ReactGA.initialize("G-0VR0YV0757");
-      ReactGA.send({ hitType: "pageview", page: window.location.pathname });
+      iniciarAnalytics();
     }
   }, []);
 
-  const iniciarAnalytics = () => {
-    ReactGA.initialize("G-0VR0YV0757");
-    ReactGA.send({ hitType: "pageview", page: window.location.pathname });
-  };
-
   const aceitarCookies = () => {
-    localStorage.setItem("consentimento_cookies", "aceito");
+    safeSetItem("consentimento_cookies", "aceito");
     setMostrarBanner(false);
     iniciarAnalytics();
   };
 
   const recusarCookies = () => {
-    localStorage.setItem("consentimento_cookies", "recusado");
+    safeSetItem("consentimento_cookies", "recusado");
     setMostrarBanner(false);
   };
 

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { safeGetItem, safeSetItem } from "../utils/safeStorage";
 
 const VIEW_MODE_KEY = "empetur_view_mode";
 
@@ -14,7 +15,7 @@ const ViewModeContext = createContext(null);
 
 export function ViewModeProvider({ children }) {
   const [mode, setMode] = useState(() => {
-    const saved = localStorage.getItem(VIEW_MODE_KEY);
+    const saved = safeGetItem(VIEW_MODE_KEY);
     return saved === "padrao" || saved === "bi" ? saved : DEFAULT_MODE;
   });
 
@@ -28,7 +29,7 @@ export function ViewModeProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(VIEW_MODE_KEY, mode);
+    safeSetItem(VIEW_MODE_KEY, mode);
   }, [mode]);
 
   const value = useMemo(() => {

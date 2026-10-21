@@ -21,6 +21,9 @@ export const extrairArtista = (obsOriginal) => {
 
     if (match?.[1]) {
       artistaRaw = match[1].replace(/\(.*?\)/g, "").trim();
+    } else if (/^(?:BANDA|ORQUESTRA|GRUPO|CANTORA?|DJ)\s+[^,]+,/.test(obs)) {
+      // Observação que começa direto pela atração: "BANDA X (CONVITE), NO ARRAIÁ..."
+      artistaRaw = obs.match(/^([^,]+),/)[1].replace(/\(.*?\)/g, "").trim();
     } else if (/FESTIVAL|PERNAMBUCO MEU PA[IÍ]S|CARNAVAL|S[ÃA]O JO[ÃA]O|FESTA/i.test(obs)) {
       const regexFallback = /^(.+?)(?:,|\s+NO\s+|\s+NA\s+|\s+EM\s+)/;
       const fallbackMatch = obs.match(regexFallback);

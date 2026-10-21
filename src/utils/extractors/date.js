@@ -9,7 +9,21 @@ const extrairDataFallbackEmpenho = (dataEmpenho = "") => {
   return formatarDataPartes(match[1], match[2], match[3]);
 };
 
+// Ano digitado incompleto na observação ("25/05/202"): usa o ano do empenho
+// quando ele começa com os dígitos digitados.
+const completarAno = (data, dataEmpenho = "") => {
+  const match = String(data).match(/^(\d{2}\/\d{2})\/(\d{1,3})$/);
+  if (!match) return data;
+  const anoEmpenho = String(dataEmpenho || "").match(/(?:19|20)\d{2}/)?.[0];
+  return anoEmpenho && anoEmpenho.startsWith(match[2]) ? `${match[1]}/${anoEmpenho}` : "---";
+};
+
 export const extrairDataEvento = (obsOriginal, dataEmpenho = "") => {
+  const data = extrairDataEventoBruta(obsOriginal, dataEmpenho);
+  return completarAno(data, dataEmpenho);
+};
+
+const extrairDataEventoBruta = (obsOriginal, dataEmpenho = "") => {
   const fallback = extrairDataFallbackEmpenho(dataEmpenho);
 
   if (!obsOriginal) return fallback;

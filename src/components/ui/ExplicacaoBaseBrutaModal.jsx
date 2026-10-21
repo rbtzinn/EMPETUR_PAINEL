@@ -4,8 +4,7 @@ import FadeIn from "./FadeIn";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 
-const BASE_BRUTA_URL =
-  "https://docs.google.com/spreadsheets/d/1P94FuVBBiScKlty_slbSVOE5N6uO5g3bzD5giKMtT3I/view";
+import { RAW_BASE_URL as BASE_BRUTA_URL } from "../../config/dataSources";
 
 export default function ExplicacaoBaseBrutaModal({ isOpen, onClose }) {
   const { t } = useLanguage();

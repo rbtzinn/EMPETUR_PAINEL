@@ -15,9 +15,10 @@ import {
 import { useLanguage } from "../../contexts/LanguageContext";
 import PanelFiltersCard from "./panel/PanelFiltersCard";
 import PanelRecordsTable from "./panel/PanelRecordsTable";
+import DataLoadErrorScreen from "../layout/painel/DataLoadErrorScreen";
 
 export default function PanelSection({ id, csvUrls, lookerShareUrl }) {
-  const { data: dados, loading } = useProcessedData(csvUrls);
+  const { data: dados, loading, error, retry } = useProcessedData(csvUrls);
   const [filtros, setFiltros] = useState(createDefaultFilters);
   const [visibleRows, setVisibleRows] = useState(INITIAL_QUICK_TABLE_ROWS);
   const { t } = useLanguage();
@@ -28,6 +29,7 @@ export default function PanelSection({ id, csvUrls, lookerShareUrl }) {
       filterRows(dados, filtros, {
         allowMacroCycle: false,
         useNormalizedMunicipio: false,
+        excludeBlockedTerms: true,
       }),
     [dados, filtros]
   );
@@ -37,6 +39,7 @@ export default function PanelSection({ id, csvUrls, lookerShareUrl }) {
       buildFilterOptions(dados, filtros, {
         allowMacroCycle: false,
         useNormalizedMunicipio: false,
+        excludeBlockedTerms: true,
       }),
     [dados, filtros]
   );
@@ -61,6 +64,14 @@ export default function PanelSection({ id, csvUrls, lookerShareUrl }) {
           {t.panelSection.loading}
         </p>
       </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <section id={id}>
+        <DataLoadErrorScreen onRetry={retry} compact />
+      </section>
     );
   }
 

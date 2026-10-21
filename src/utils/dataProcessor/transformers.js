@@ -2,20 +2,19 @@ import * as Utils from "../stringUtils";
 import * as Extractors from "../extractors";
 import { canonizarMunicipio, normalizarMunicipio } from "../pernambucoUtils";
 
-const CAMPOS_VALOR_PRINCIPAL = [
-  "Total Liquidado",
-  "Valor Empenhado Atual",
-  "Total Pago",
-  "Valor Total Empenhado",
-];
+// Valor oficial do painel = Total Liquidado (serviço atestado). Só empenhos
+// liquidados entram no painel; anulados e ainda não liquidados ficam apenas na
+// Base Bruta.
+export const obterValoresFinanceiros = (linha) => {
+  const valorLiquidado = Math.max(0, Utils.extrairValor(linha["Total Liquidado"]));
+  const valorPago = Math.max(0, Utils.extrairValor(linha["Total Pago"]));
 
-export const obterValorPrincipal = (linha) => {
-  for (const campo of CAMPOS_VALOR_PRINCIPAL) {
-    const valor = Utils.extrairValor(linha[campo]);
-    if (valor > 0) return valor;
-  }
-
-  return 0;
+  return {
+    valor: valorLiquidado,
+    valorLiquidado,
+    valorPago,
+    liquidado: valorLiquidado > 0,
+  };
 };
 
 export const resolveMunicipio = (obs = "") => {
@@ -49,32 +48,33 @@ export const resolveCycleInfo = (detalhamento = "", obsLimpa = "", nomeEvento = 
   return { ciclo, cicloMacro };
 };
 
-export const createUniqueCommitmentKey = (linha, index) => {
+export const createUniqueCommitmentKey = (linha, index, sourceIndex = 0) => {
   const numeroEmpenho = String(linha["Número do Empenho"] || "").trim();
 
   return {
     numeroEmpenho,
-    chaveUnica: numeroEmpenho || `sem-empenho-${index}`,
+    chaveUnica: numeroEmpenho || `sem-empenho-${sourceIndex}-${index}`,
   };
 };
 
 export const createProcessedRecord = ({
   linha,
   index,
+  sourceIndex = 0,
   artista,
   municipio,
   municipioNormalizado,
   ciclo,
   cicloMacro,
   dataEvento,
-  valor,
+  financeiro,
   tipoDespesa,
   numeroEmpenho,
   isNovoModelo,
   horario,
   duracao,
 }) => ({
-  id: `${numeroEmpenho || "emp"}-${index}`,
+  id: `${sourceIndex}-${numeroEmpenho || "emp"}-${index}`,
   numeroEmpenho: numeroEmpenho || "N/A",
   artista,
   municipio,
@@ -84,10 +84,9 @@ export const createProcessedRecord = ({
   dataEvento,
   dataEmpenho: linha["Data do Empenho"] || "---",
   ano: Utils.extrairAno(linha["Data do Empenho"]),
-  valor,
-  valorLiquidado: Utils.extrairValor(linha["Total Liquidado"]),
-  valorEmpenhadoAtual: Utils.extrairValor(linha["Valor Empenhado Atual"]),
-  valorPago: Utils.extrairValor(linha["Total Pago"]),
+  valor: financeiro.valor,
+  valorLiquidado: financeiro.valorLiquidado,
+  valorPago: financeiro.valorPago,
   tipoDespesa,
   documentoCredor: linha["CPF, CNPJ, IG ou UG/Gestão do Credor"] || "N/A",
   nomeCredor: linha["Nome ou Razão Social do Credor"] || "NÃO IDENTIFICADO",
@@ -95,4 +94,3 @@ export const createProcessedRecord = ({
   horario,
   duracao,
 });
-
