@@ -60,6 +60,29 @@ export default function AdminExercicios({ sessao, status, onAlterada, onSessaoEx
   const [mensagem, setMensagem] = useState(null);
   const proximo = String(Math.max(...status.anos.map((a) => Number(a.ano))) + 1);
 
+  // Confere se o link CSV da aba responde de verdade antes de pôr o ano no
+  // painel: uma aba não publicada derruba o painel inteiro.
+  const incluirNoPainel = async (a) => {
+    setOcupado(true);
+    setMensagem(null);
+    try {
+      const resposta = await fetch(`${a.link}&_=${Date.now()}`).catch(() => null);
+      const texto = resposta?.ok ? await resposta.text() : "";
+      if (!resposta?.ok || /^\s*</.test(texto) || !texto.includes("Número do Empenho")) {
+        setMensagem({
+          tipo: "erro",
+          texto: `A aba ${a.ano} ainda não está publicada. Na planilha, use Arquivo > Compartilhar > Publicar na Web e, em "Conteúdo publicado e configurações", marque a aba ${a.ano}. Espere 1 minuto e tente de novo.`,
+        });
+        setOcupado(false);
+        return;
+      }
+    } catch {
+      setOcupado(false);
+      return;
+    }
+    executar("ativarAno", { ano: a.ano }, () => `Exercício ${a.ano} incluído no painel.`);
+  };
+
   const executar = async (acao, dados, sucesso) => {
     setOcupado(true);
     setMensagem(null);
@@ -86,7 +109,7 @@ export default function AdminExercicios({ sessao, status, onAlterada, onSessaoEx
             <div className="flex items-center gap-2">
               <span className="text-[13px] text-[var(--adm-ink-2)]">Criar a aba {proximo}?</span>
               <Botao variante="primario" carregando={ocupado}
-                onClick={() => executar("criarAno", { ano: proximo }, () => `Exercício ${proximo} criado e incluído no painel. Atualize as categorias dele em "Atualizar".`)}>
+                onClick={() => executar("criarAno", { ano: proximo }, () => `Exercício ${proximo} criado, ainda fora do painel. Antes de incluir, publique a aba: na planilha, Arquivo > Compartilhar > Publicar na Web, marque a aba ${proximo} e depois clique em "Incluir no painel" aqui.`)}>
                 Criar
               </Botao>
               <Botao onClick={() => setConfirmando(null)} disabled={ocupado}>Cancelar</Botao>
@@ -121,7 +144,14 @@ export default function AdminExercicios({ sessao, status, onAlterada, onSessaoEx
                       {a.publicado ? (
                         <span className="text-[#155C3A]">Publicado</span>
                       ) : (
-                        <span className="text-[#6B4A00]">Fora do painel</span>
+                        <span className="inline-flex flex-wrap items-center gap-2">
+                          <span className="text-[#6B4A00]">Fora do painel</span>
+                          {a.link && (
+                            <Botao variante="discreto" carregando={ocupado} onClick={() => incluirNoPainel(a)}>
+                              Incluir no painel
+                            </Botao>
+                          )}
+                        </span>
                       )}
                     </td>
                     <td className="py-3 text-right">
