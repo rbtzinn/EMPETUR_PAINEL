@@ -14,7 +14,7 @@ A área `/admin` do site é por onde a equipe da AECI alimenta o painel, sem abr
 É o mesmo procedimento do manual de alimentação, feito automaticamente:
 
 1. No e-Fisco, gere a planilha de **uma categoria** (Despesa Gerencial *Executiva*: Carnaval, São João, Pernambuco Meu País, Apoio a Eventos Culturais...) do exercício.
-2. No /admin, escolha o exercício e anexe o arquivo.
+2. No /admin, escolha o exercício e anexe o arquivo (o `.xls` que o e-Fisco gera; `.xlsx` e `.csv` também funcionam).
 3. O /admin apaga da aba do ano **só as linhas das categorias que vieram no arquivo** (coluna "Detalhamento da Despesa Gerencial") e coloca as novas no lugar. As outras categorias ficam intactas, e nada fica duplicado.
 4. Na mesma gravação:
    - os CPFs são mascarados;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   analisarArquivo,
+  lerArquivoExportacao,
   mascararDocumento,
   montarPrevia,
   normalizarLinhas,
@@ -99,5 +100,23 @@ describe("atualização por categoria", () => {
       antes: { linhas: 2 },
       depois: { linhas: 1, totalLiquidado: 12000 },
     });
+  });
+});
+
+describe("leitura do .xls do e-Fisco", () => {
+  it("lê o formato Excel 97-2003", async () => {
+    const XLSX = await import("xlsx");
+    const base = linhaBase({ "CPF, CNPJ, IG ou UG/Gestão do Credor": "123.456.789-01" });
+    const planilha = XLSX.utils.aoa_to_sheet([Object.keys(base), Object.values(base)]);
+    const livro = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(livro, planilha, "FIN_GFU_EXP_NE");
+    const bytes = XLSX.write(livro, { type: "array", bookType: "xls" });
+    const arquivo = { name: "560801_ExtracaoNE.xls", arrayBuffer: async () => bytes };
+
+    const { cabecalho, linhas } = await lerArquivoExportacao(arquivo);
+    const [linha] = normalizarLinhas(cabecalho, linhas);
+    expect(cabecalho).toContain("Número do Empenho");
+    expect(linha[cabecalho.indexOf("Número do Empenho")]).toBe("2026NE000001");
+    expect(linha[cabecalho.indexOf("CPF, CNPJ, IG ou UG/Gestão do Credor")]).toBe("***.456.789-**");
   });
 });
