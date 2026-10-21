@@ -80,3 +80,46 @@ describe("getDashboardLastUpdateDate", () => {
     ).toBe("07/05/2026");
   });
 });
+
+describe("índice de anos (ANOS_PUBLICADOS)", () => {
+  const indice = (linhas) =>
+    ["Ano ,Publicado ,Link CSV", ...linhas.map(([ano, pub, url]) => `${ano},${pub},${url}`)].join("\n");
+  const fonte = {
+    indice: "idx",
+    prefixo: "https://p/",
+    reserva: [{ ano: "2026", url: "https://p/?gid=1" }],
+  };
+
+  it("ignora ano novo cuja aba não responde, sem derrubar o painel", async () => {
+    mockFetch({
+      idx: { status: 200, body: indice([["2026", "SIM", "https://p/?gid=1"], ["2027", "SIM", "https://p/?gid=2"]]) },
+      "https://p/?gid=1": { status: 200, body: toCsv([linhaBase()]) },
+      "https://p/?gid=2": { status: 400, body: "<html>erro</html>" },
+    });
+    await expect(loadDashboardData(fonte)).resolves.toHaveLength(1);
+  });
+
+  it("continua falhando se um ano obrigatório não responde", async () => {
+    mockFetch({
+      idx: { status: 200, body: indice([["2026", "SIM", "https://p/?gid=1"]]) },
+      "https://p/?gid=1": { status: 500, body: "" },
+    });
+    await expect(loadDashboardData(fonte)).rejects.toThrow(/HTTP 500/);
+  });
+
+  it("ignora anos marcados como NÃO e links de fora da planilha", async () => {
+    mockFetch({
+      idx: {
+        status: 200,
+        body: indice([
+          ["2026", "SIM", "https://p/?gid=1"],
+          ["2025", "NÃO", "https://p/?gid=3"],
+          ["2024", "SIM", "https://outro.site/?gid=4"],
+        ]),
+      },
+      "https://p/?gid=1": { status: 200, body: toCsv([linhaBase()]) },
+    });
+    const dados = await loadDashboardData(fonte);
+    expect(dados).toHaveLength(1);
+  });
+});
