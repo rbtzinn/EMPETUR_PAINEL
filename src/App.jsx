@@ -21,7 +21,7 @@ import { isDisplayableCulturalRow } from "./utils/dashboardFilters";
 import { useLanguage } from "./contexts/LanguageContext";
 import { ViewModeProvider } from "./contexts/ViewModeContext";
 
-import { CSV_URLS, UPDATE_DATE_URL } from "./config/dataSources";
+import { FONTE_PADRAO, UPDATE_DATE_URL } from "./config/dataSources";
 import MaintenanceScreen from "./components/layout/MaintenanceScreen";
 
 const MODO_MANUTENCAO = import.meta.env.VITE_MODO_MANUTENCAO === "true";
@@ -107,12 +107,12 @@ function App() {
             }
           >
             <Routes>
-              <Route path="/" element={<Home csvUrls={CSV_URLS} />} />
+              <Route path="/" element={<Home csvUrls={FONTE_PADRAO} />} />
               <Route
                 path="/dashboard"
                 element={
                   <PainelCompleto
-                    csvUrls={CSV_URLS}
+                    csvUrls={FONTE_PADRAO}
                     updateDateUrl={UPDATE_DATE_URL}
                   />
                 }

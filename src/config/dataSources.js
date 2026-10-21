@@ -2,13 +2,17 @@
 // basta publicar as abas novamente e trocar os links abaixo.
 // Passo a passo em docs/MIGRACAO_FONTES.md.
 
-const PLANILHA_PUBLICADA =
+export const PLANILHA_PUBLICADA =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbCY3xmn0T8KAH-c9jA7-HIUlHHTIEgo0TqjS3-y7mYSACBhpcwrOwief4MCzfG8001m-k6P4u4JyY/pub";
 
 const abaCsv = (gid) => `${PLANILHA_PUBLICADA}?gid=${gid}&single=true&output=csv`;
 
-// Uma aba por exercício, com a exportação do e-Fisco; "ano" é o nome da aba.
-// A ordem importa: quando um empenho aparece em duas bases, vale a primeira.
+// Aba ANOS_PUBLICADOS (colunas Ano, Publicado, Link CSV): é ela que diz ao
+// painel quais anos ler. O /admin inclui o ano novo nela ao criar a aba.
+export const ANOS_PUBLICADOS_URL = abaCsv("2001898461");
+
+// Reserva, usada só se a aba ANOS_PUBLICADOS não puder ser lida.
+// "ano" é o nome da aba. Quando um empenho aparece em duas bases, vale a primeira.
 export const BASES = Object.freeze([
   { ano: "2025", url: abaCsv("317201990") },
   { ano: "2024", url: abaCsv("2040999458") },
@@ -16,7 +20,13 @@ export const BASES = Object.freeze([
   { ano: "2026", url: abaCsv("325255945") },
 ]);
 
-export const CSV_URLS = Object.freeze(BASES.map((base) => base.url));
+
+// Fonte padrão do painel: índice de anos com reserva fixa.
+export const FONTE_PADRAO = Object.freeze({
+  indice: ANOS_PUBLICADOS_URL,
+  reserva: BASES,
+  prefixo: PLANILHA_PUBLICADA,
+});
 
 // Aba com a data da última atualização da base (coluna "Última Atualização").
 export const UPDATE_DATE_URL = abaCsv("818807796");

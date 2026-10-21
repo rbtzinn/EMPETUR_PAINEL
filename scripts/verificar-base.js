@@ -3,8 +3,8 @@
 //   npm run verificar:base
 // Sai com código 1 se alguma base não carregar ou se houver CPF completo exposto.
 import Papa from "papaparse";
-import { CSV_URLS, UPDATE_DATE_URL } from "../src/config/dataSources";
-import { loadDashboardData } from "../src/utils/DataProcessor";
+import { FONTE_PADRAO, UPDATE_DATE_URL } from "../src/config/dataSources";
+import { loadDashboardData, resolverBases } from "../src/utils/DataProcessor";
 import { loadDashboardUpdateDate } from "../src/utils/dashboardUpdateDate";
 import { isDisplayableCulturalRow } from "../src/utils/dashboardFilters";
 
@@ -16,7 +16,10 @@ let problemas = 0;
 
 console.log("== Bases publicadas ==");
 let cpfsExpostos = 0;
-for (const [i, url] of CSV_URLS.entries()) {
+const bases = await resolverBases(FONTE_PADRAO);
+const usouReserva = bases === FONTE_PADRAO.reserva;
+console.log(usouReserva ? "(índice ANOS_PUBLICADOS indisponível: usando lista de reserva)" : "(anos lidos da aba ANOS_PUBLICADOS)");
+for (const [i, { ano, url }] of bases.entries()) {
   try {
     const resposta = await fetch(url);
     const texto = await resposta.text();
@@ -27,7 +30,7 @@ for (const [i, url] of CSV_URLS.entries()) {
     cpfsExpostos += cpfs;
     const semEmpenho = data.filter((linha) => !String(linha["Número do Empenho"] || "").trim()).length;
     console.log(
-      `Base ${i + 1}: HTTP ${resposta.status}, ${data.length} linhas, ${cpfs} CPF(s) completo(s), ${semEmpenho} sem nº de empenho (ignoradas)`
+      `Base ${i + 1} (${ano}): HTTP ${resposta.status}, ${data.length} linhas, ${cpfs} CPF(s) completo(s), ${semEmpenho} sem nº de empenho (ignoradas)`
     );
   } catch (erro) {
     problemas += 1;
@@ -37,7 +40,7 @@ for (const [i, url] of CSV_URLS.entries()) {
 
 console.log("\n== Resultado no painel ==");
 try {
-  const registros = (await loadDashboardData(CSV_URLS)).filter(isDisplayableCulturalRow);
+  const registros = (await loadDashboardData(FONTE_PADRAO)).filter(isDisplayableCulturalRow);
   const totalLiquidado = registros.reduce((s, r) => s + r.valorLiquidado, 0);
 
   console.log(`Apresentações exibidas: ${registros.length}`);

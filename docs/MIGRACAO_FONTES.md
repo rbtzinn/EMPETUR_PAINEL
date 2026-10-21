@@ -7,7 +7,7 @@ O painel lê as abas da **"Planilha Alimentadora do Painel"**, publicadas em CSV
 - **Proprietária:** `aeciempetur@gmail.com`, conta do setor (AECI). A propriedade foi transferida da conta pessoal do desenvolvedor por *Compartilhar > Transferir propriedade*. Como o arquivo continuou o mesmo, os links publicados não mudaram.
 - **Abas de base:** `2023`, `2024`, `2025` e `2026`, uma por exercício, com a exportação do e-Fisco (44 colunas).
 - **`ATUALIZACAO`:** data da última atualização, na célula A2.
-- **`ANOS_PUBLICADOS`:** lista de anos e links. O site ainda não usa essa aba.
+- **`ANOS_PUBLICADOS`:** lista de anos (Ano, Publicado, Link CSV). É ela que diz ao site quais anos ler. Se ela falhar, o site usa a lista fixa de `src/config/dataSources.js`.
 - **Atualização dos dados:** feita pela área `/admin`. Instalação e rotina mensal em [`docs/ADMIN.md`](ADMIN.md).
 
 ## Cuidados com a conta proprietária
@@ -16,7 +16,7 @@ Se a conta do setor for perdida, o painel cai. Por isso:
 - **A senha da conta** fica guardada pelo setor, com pelo menos duas pessoas responsáveis, e nunca com uma pessoa só.
 - **A verificação em duas etapas** fica num celular institucional, e o e-mail e o telefone de recuperação também são institucionais.
 - **Os editores da planilha** devem ser só pessoas do setor. Quem sair do setor é removido do compartilhamento.
-- **O acesso geral** da planilha deve ficar **Restrito**. O painel não precisa de "qualquer pessoa com o link", porque lê só as abas publicadas.
+- **A planilha é publicada inteira** (o botão "Base Bruta" do site abre ela). Por isso, nada interno fica nela: o histórico e as cópias do /admin vão para a planilha privada "Painel EMPETUR - Admin (privado)".
 
 ## Conferência
 

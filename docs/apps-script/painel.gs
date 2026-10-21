@@ -1,22 +1,29 @@
 /**
  * Apps Script da "Planilha Alimentadora do Painel" (conta da AECI).
  *
- * Faz três coisas:
- *   1. Backend da área /admin do site (login, atualizar base, data, desfazer).
+ *   1. Backend da área /admin do site: login, atualizar categoria, criar ano,
+ *      data de atualização e desfazer.
  *   2. Recebe as sugestões do formulário do site (opcional, ver ID abaixo).
  *   3. Menu "Painel EMPETUR" na planilha (senha do /admin e rotinas manuais).
+ *
+ * A planilha principal é publicada na web inteira (o painel lê as abas em CSV).
+ * Por isso histórico e cópias de segurança ficam numa planilha PRIVADA criada
+ * automaticamente na conta da AECI ("Painel EMPETUR - Admin (privado)").
  *
  * Instalação e publicação: docs/ADMIN.md.
  */
 
 const ABA_ATUALIZACAO = "ATUALIZACAO";
+const ABA_ANOS = "ANOS_PUBLICADOS";
 const ABA_HISTORICO = "HISTORICO_ADMIN";
 const PREFIXO_BACKUP = "BKP_";
-const BACKUPS_POR_ANO = 3;
+const BACKUPS_POR_ANO = 5;
+const NOME_PLANILHA_PRIVADA = "Painel EMPETUR - Admin (privado)";
 const COLUNA_EMPENHO = "Número do Empenho";
+const COLUNA_CATEGORIA = "Detalhamento da Despesa Gerencial";
 const COLUNA_DOCUMENTO = "CPF, CNPJ, IG ou UG/Gestão do Credor";
 const COLUNAS_TEXTO = [COLUNA_EMPENHO, "Nro. do Empenho a Reforçar", COLUNA_DOCUMENTO, "Data do Empenho"];
-const COLUNAS_OBRIGATORIAS = [COLUNA_EMPENHO, "Observação do Empenho", "Data do Empenho", "Tipo de Despesa", "Total Liquidado"];
+const COLUNAS_OBRIGATORIAS = [COLUNA_EMPENHO, "Observação do Empenho", "Data do Empenho", "Tipo de Despesa", "Total Liquidado", COLUNA_CATEGORIA];
 const FUSO = "America/Recife";
 
 const SENHA_MINIMO = 12;
@@ -78,11 +85,11 @@ function salvarSenhaAdmin(senha) {
   PropertiesService.getScriptProperties().setProperties({
     admin_sal: sal,
     admin_hash: derivarHash_(senha, sal),
+    // Troca de senha derruba sessões abertas.
+    admin_versao: Utilities.getUuid(),
   });
-  // Troca de senha derruba sessões abertas e o bloqueio de tentativas.
-  PropertiesService.getScriptProperties().setProperty("admin_versao", Utilities.getUuid());
   CacheService.getScriptCache().remove("admin_falhas");
-  registrarHistorico_("(proprietário)", "Senha do /admin definida", "", "", "", "", "");
+  registrarHistorico_("(proprietário)", "Senha do /admin definida", {});
 }
 
 function mascararCpfsDoMenu() {
@@ -93,7 +100,7 @@ function mascararCpfsDoMenu() {
 function registrarAtualizacaoDoMenu() {
   const hoje = hoje_();
   gravarDataAtualizacao_(hoje);
-  registrarHistorico_(Session.getEffectiveUser().getEmail() || "(menu)", "Data de atualização", "", "", "", "", hoje);
+  registrarHistorico_(Session.getEffectiveUser().getEmail() || "(menu)", "Data de atualização", { detalhe: hoje });
   SpreadsheetApp.getUi().alert("Atualização registrada: " + hoje);
 }
 
@@ -119,8 +126,10 @@ function doPost(e) {
         return resposta_({ ok: true });
       case "status":
         return resposta_(status_(exigirSessao_(dados.token)));
-      case "substituirBase":
-        return resposta_(substituirBase_(exigirSessao_(dados.token), dados));
+      case "substituirCategorias":
+        return resposta_(substituirCategorias_(exigirSessao_(dados.token), dados));
+      case "criarAno":
+        return resposta_(criarAno_(exigirSessao_(dados.token), dados));
       case "definirData":
         return resposta_(definirData_(exigirSessao_(dados.token), dados));
       case "desfazer":
@@ -129,8 +138,7 @@ function doPost(e) {
         return resposta_({ ok: false, erro: "acao", mensagem: "Ação desconhecida." });
     }
   } catch (erro) {
-    const codigo = erro.codigo || "erro";
-    return resposta_({ ok: false, erro: codigo, mensagem: erro.message });
+    return resposta_({ ok: false, erro: erro.codigo || "erro", mensagem: erro.message });
   }
 }
 
@@ -162,7 +170,7 @@ function login_(dados) {
     JSON.stringify({ operador: operador, versao: props.getProperty("admin_versao") }),
     SESSAO_SEGUNDOS
   );
-  registrarHistorico_(operador, "Login", "", "", "", "", "");
+  registrarHistorico_(operador, "Login", {});
   return { ok: true, token: token, operador: operador, expiraEmSegundos: SESSAO_SEGUNDOS };
 }
 
@@ -177,76 +185,160 @@ function exigirSessao_(token) {
 }
 
 function status_(sessao) {
-  const planilha = SpreadsheetApp.getActive();
+  const publicados = anosPublicados_();
   const anos = abasDeBase_().map(function (aba) {
+    const cabecalho = cabecalhoDa_(aba);
+    const iCategoria = cabecalho.indexOf(COLUNA_CATEGORIA);
+    const categorias = {};
+    if (iCategoria !== -1 && aba.getLastRow() > 1) {
+      aba.getRange(2, iCategoria + 1, aba.getLastRow() - 1, 1).getDisplayValues().forEach(function (l) {
+        const nome = String(l[0]).trim() || "(sem categoria)";
+        categorias[nome] = (categorias[nome] || 0) + 1;
+      });
+    }
     return {
       ano: aba.getName(),
       linhas: Math.max(0, aba.getLastRow() - 1),
-      cabecalho: cabecalhoDa_(aba),
+      cabecalho: cabecalho,
+      categorias: categorias,
+      publicado: publicados.indexOf(aba.getName()) !== -1,
       backups: backupsDo_(aba.getName()).length,
     };
   });
 
   const historico = [];
-  const abaHistorico = planilha.getSheetByName(ABA_HISTORICO);
+  const abaHistorico = planilhaPrivada_().getSheetByName(ABA_HISTORICO);
   if (abaHistorico && abaHistorico.getLastRow() > 1) {
-    const ultimas = Math.min(15, abaHistorico.getLastRow() - 1);
+    const ultimas = Math.min(20, abaHistorico.getLastRow() - 1);
     abaHistorico
-      .getRange(abaHistorico.getLastRow() - ultimas + 1, 1, ultimas, 8)
+      .getRange(abaHistorico.getLastRow() - ultimas + 1, 1, ultimas, 6)
       .getDisplayValues()
       .reverse()
       .forEach(function (l) {
-        historico.push({ quando: l[0], operador: l[1], acao: l[2], aba: l[3], linhas: l[4], apresentacoes: l[5], total: l[6], detalhe: l[7] });
+        historico.push({ quando: l[0], operador: l[1], acao: l[2], aba: l[3], categorias: l[4], detalhe: l[5] });
       });
   }
 
   return { ok: true, operador: sessao.operador, anos: anos, ultimaAtualizacao: lerDataAtualizacao_(), historico: historico };
 }
 
-function substituirBase_(sessao, dados) {
+// Troca, na aba do ano, só as linhas das categorias (Detalhamento da Despesa
+// Gerencial) que vieram no arquivo. As demais categorias ficam intactas.
+// Linhas sem número de empenho e sem categoria (lixo de colagem) são removidas.
+function substituirCategorias_(sessao, dados) {
   const aba = abaDeBase_(dados.ano);
   const cabecalhoAba = cabecalhoDa_(aba);
   const cabecalhoRecebido = (dados.cabecalho || []).map(normalizarColuna_);
   const linhas = dados.linhas || [];
 
-  const faltando = cabecalhoAba.filter(function (c) { return cabecalhoRecebido.indexOf(c) === -1; });
-  if (faltando.length) throw erro_("cabecalho", "Colunas ausentes no arquivo: " + faltando.join(", "));
   COLUNAS_OBRIGATORIAS.forEach(function (c) {
     if (cabecalhoAba.indexOf(c) === -1) throw erro_("cabecalho", 'A aba "' + aba.getName() + '" não tem a coluna ' + c + ".");
   });
+  const faltando = cabecalhoAba.filter(function (c) { return cabecalhoRecebido.indexOf(c) === -1; });
+  if (faltando.length) throw erro_("cabecalho", "Colunas ausentes no arquivo: " + faltando.join(", "));
   if (!linhas.length) throw erro_("vazio", "O arquivo não tem linhas de dados.");
   if (linhas.length > MAX_LINHAS) throw erro_("grande", "Arquivo maior que " + MAX_LINHAS + " linhas.");
 
-  // Reordena para a ordem das colunas da aba e mascara CPF de novo (defesa no servidor).
   const posicoes = cabecalhoAba.map(function (c) { return cabecalhoRecebido.indexOf(c); });
-  const indiceDocumento = cabecalhoAba.indexOf(COLUNA_DOCUMENTO);
-  const valores = linhas.map(function (linha) {
+  const iDocumento = cabecalhoAba.indexOf(COLUNA_DOCUMENTO);
+  const iCategoria = cabecalhoAba.indexOf(COLUNA_CATEGORIA);
+  const iEmpenho = cabecalhoAba.indexOf(COLUNA_EMPENHO);
+
+  const novas = linhas.map(function (linha) {
     return posicoes.map(function (p, i) {
       let v = linha[p];
       if (v === null || v === undefined) v = "";
-      if (i === indiceDocumento) v = mascararDocumento_(v);
+      if (i === iDocumento) v = mascararDocumento_(v);
       if (typeof v === "string" && /^[=+\-@]/.test(v) && isNaN(Number(v))) v = "'" + v;
       return v;
     });
   });
 
+  const categorias = {};
+  novas.forEach(function (l) {
+    const nome = String(l[iCategoria]).trim();
+    if (!nome) throw erro_("categoria", "Há linhas no arquivo sem " + COLUNA_CATEGORIA + ".");
+    categorias[nome] = true;
+  });
+  const nomesCategorias = Object.keys(categorias);
+
   const trava = LockService.getDocumentLock();
   if (!trava.tryLock(30000)) throw erro_("ocupado", "Outra atualização está em andamento. Tente em instantes.");
   try {
-    const backup = criarBackup_(aba);
+    const existentes = aba.getLastRow() > 1
+      ? aba.getRange(2, 1, aba.getLastRow() - 1, cabecalhoAba.length).getValues()
+      : [];
+    let removidas = 0;
+    let lixo = 0;
+    const mantidas = [];
+    existentes.forEach(function (l) {
+      if (l.every(function (v) { return v === "" || v === null; })) return;
+      const categoria = String(l[iCategoria]).trim();
+      if (!categoria && !String(l[iEmpenho]).trim()) { lixo += 1; return; }
+      if (categorias[categoria]) { removidas += 1; return; }
+      mantidas.push(l);
+    });
 
-    if (aba.getLastRow() > 1) {
-      aba.getRange(2, 1, aba.getLastRow() - 1, aba.getMaxColumns()).clearContent();
-    }
-    aplicarFormatos_(aba, cabecalhoAba, valores.length);
-    aba.getRange(2, 1, valores.length, cabecalhoAba.length).setValues(valores);
-    SpreadsheetApp.flush();
+    const backup = criarBackup_(aba);
+    reescreverAba_(aba, cabecalhoAba, textoDasDatas_(mantidas).concat(novas));
 
     const hoje = hoje_();
     gravarDataAtualizacao_(hoje);
     const resumo = dados.resumo || {};
-    registrarHistorico_(sessao.operador, "Base substituída", aba.getName(), valores.length, resumo.apresentacoes, resumo.totalLiquidado, "backup " + backup);
-    return { ok: true, linhas: valores.length, backup: backup, dataAtualizacao: hoje };
+    registrarHistorico_(sessao.operador, "Categoria(s) atualizada(s)", {
+      aba: aba.getName(),
+      categorias: nomesCategorias.join(", "),
+      detalhe:
+        removidas + " linha(s) substituída(s) por " + novas.length +
+        (lixo ? "; " + lixo + " linha(s) sem empenho removida(s)" : "") +
+        (resumo.apresentacoes !== undefined ? "; prévia: " + resumo.apresentacoes + " apresentações no ano" : "") +
+        "; cópia " + backup,
+    });
+    return {
+      ok: true,
+      categorias: nomesCategorias,
+      removidas: removidas,
+      inseridas: novas.length,
+      lixoRemovido: lixo,
+      totalLinhas: mantidas.length + novas.length,
+      backup: backup,
+      dataAtualizacao: hoje,
+    };
+  } finally {
+    trava.releaseLock();
+  }
+}
+
+// Cria a aba do próximo ano com o mesmo cabeçalho e a inclui em ANOS_PUBLICADOS,
+// que o site lê para descobrir as bases. Como a planilha é publicada inteira,
+// a aba nova já fica disponível em CSV.
+function criarAno_(sessao, dados) {
+  const ano = String(dados.ano || "").trim();
+  const existentes = abasDeBase_();
+  const maior = existentes.reduce(function (m, a) { return Math.max(m, Number(a.getName())); }, 0);
+  if (!/^\d{4}$/.test(ano)) throw erro_("ano", "Informe o ano com 4 dígitos.");
+  if (SpreadsheetApp.getActive().getSheetByName(ano)) throw erro_("ano", "A aba " + ano + " já existe.");
+  if (maior && Number(ano) !== maior + 1) throw erro_("ano", "O próximo ano a criar é " + (maior + 1) + ".");
+
+  const trava = LockService.getDocumentLock();
+  if (!trava.tryLock(30000)) throw erro_("ocupado", "Outra atualização está em andamento. Tente em instantes.");
+  try {
+    const planilha = SpreadsheetApp.getActive();
+    const modelo = planilha.getSheetByName(String(maior));
+    const aba = planilha.insertSheet(ano, 0);
+    modelo.getRange(1, 1, 1, modelo.getLastColumn()).copyTo(aba.getRange(1, 1));
+    aba.setFrozenRows(1);
+
+    const abaAnos = planilha.getSheetByName(ABA_ANOS);
+    if (!abaAnos) throw erro_("anos", "Aba " + ABA_ANOS + " não encontrada.");
+    const linhaModelo = abaAnos.getRange(2, 1, Math.max(1, abaAnos.getLastRow() - 1), 3).getDisplayValues()
+      .filter(function (l) { return /gid=\d+/.test(l[2]); })[0];
+    if (!linhaModelo) throw erro_("anos", "Nenhum link de referência em " + ABA_ANOS + ".");
+    const link = linhaModelo[2].replace(/gid=\d+/, "gid=" + aba.getSheetId());
+    proximaLinhaLivre_(abaAnos).setValues([[ano, "SIM", link]]);
+
+    registrarHistorico_(sessao.operador, "Ano criado", { aba: ano, detalhe: link });
+    return { ok: true, ano: ano, link: link };
   } finally {
     trava.releaseLock();
   }
@@ -258,7 +350,7 @@ function definirData_(sessao, dados) {
   const valida = m && new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getDate() === Number(m[1]);
   if (!valida) throw erro_("data", "Use o formato dd/mm/aaaa.");
   gravarDataAtualizacao_(data);
-  registrarHistorico_(sessao.operador, "Data de atualização", "", "", "", "", data);
+  registrarHistorico_(sessao.operador, "Data de atualização", { detalhe: data });
   return { ok: true, dataAtualizacao: data };
 }
 
@@ -271,12 +363,12 @@ function desfazer_(sessao, dados) {
   if (!trava.tryLock(30000)) throw erro_("ocupado", "Outra atualização está em andamento. Tente em instantes.");
   try {
     const backup = backups[backups.length - 1];
-    aba.clearContents();
-    backup.getDataRange().copyTo(aba.getRange(1, 1));
-    SpreadsheetApp.getActive().deleteSheet(backup);
-    SpreadsheetApp.flush();
-    registrarHistorico_(sessao.operador, "Desfeita última atualização", aba.getName(), aba.getLastRow() - 1, "", "", "restaurado " + backup.getName());
-    return { ok: true, linhas: aba.getLastRow() - 1 };
+    const valores = backup.getDataRange().getValues();
+    const cabecalho = valores.shift().map(normalizarColuna_);
+    reescreverAba_(aba, cabecalho, textoDasDatas_(valores));
+    planilhaPrivada_().deleteSheet(backup);
+    registrarHistorico_(sessao.operador, "Última atualização desfeita", { aba: aba.getName(), detalhe: "restaurada " + backup.getName() });
+    return { ok: true, linhas: valores.length };
   } finally {
     trava.releaseLock();
   }
@@ -306,6 +398,70 @@ function receberSugestao_(dados) {
   return resposta_({ ok: true });
 }
 
+/* ───────────────────────── Planilha privada ───────────────────────── */
+
+// Planilha privada (não publicada) com histórico e cópias de segurança.
+// É criada na primeira vez; se ainda existir HISTORICO_ADMIN na planilha
+// publicada, o conteúdo é movido para cá e a aba pública é apagada.
+let planilhaPrivadaCache_ = null;
+
+function planilhaPrivada_() {
+  if (planilhaPrivadaCache_) return planilhaPrivadaCache_;
+  const props = PropertiesService.getScriptProperties();
+  let privada = null;
+  const id = props.getProperty("id_planilha_privada");
+  if (id) {
+    try { privada = SpreadsheetApp.openById(id); } catch (e) { privada = null; }
+  }
+  if (!privada) {
+    privada = SpreadsheetApp.create(NOME_PLANILHA_PRIVADA);
+    privada.getSheets()[0].setName(ABA_HISTORICO)
+      .appendRow(["Data/hora", "Operador", "Ação", "Aba", "Categorias", "Detalhe"]);
+    props.setProperty("id_planilha_privada", privada.getId());
+  }
+
+  const antiga = SpreadsheetApp.getActive().getSheetByName(ABA_HISTORICO);
+  if (antiga) {
+    const valores = antiga.getDataRange().getDisplayValues().slice(1);
+    const destino = privada.getSheetByName(ABA_HISTORICO);
+    valores.forEach(function (l) {
+      destino.appendRow([l[0], "'" + l[1], l[2], l[3], "", "'" + (l[7] || "")]);
+    });
+    SpreadsheetApp.getActive().deleteSheet(antiga);
+  }
+  planilhaPrivadaCache_ = privada;
+  return privada;
+}
+
+function criarBackup_(aba) {
+  const privada = planilhaPrivada_();
+  const nome = PREFIXO_BACKUP + aba.getName() + "_" + Utilities.formatDate(new Date(), FUSO, "yyyyMMdd_HHmmss");
+  aba.copyTo(privada).setName(nome);
+  const backups = backupsDo_(aba.getName());
+  while (backups.length > BACKUPS_POR_ANO) privada.deleteSheet(backups.shift());
+  return nome;
+}
+
+function backupsDo_(ano) {
+  const prefixo = PREFIXO_BACKUP + ano + "_";
+  return planilhaPrivada_()
+    .getSheets()
+    .filter(function (aba) { return aba.getName().indexOf(prefixo) === 0; })
+    .sort(function (a, b) { return a.getName() < b.getName() ? -1 : 1; });
+}
+
+function registrarHistorico_(operador, acao, extra) {
+  extra = extra || {};
+  planilhaPrivada_().getSheetByName(ABA_HISTORICO).appendRow([
+    Utilities.formatDate(new Date(), FUSO, "dd/MM/yyyy HH:mm:ss"),
+    "'" + String(operador || ""),
+    acao,
+    extra.aba || "",
+    "'" + String(extra.categorias || ""),
+    "'" + String(extra.detalhe || ""),
+  ]);
+}
+
 /* ───────────────────────── Apoio ───────────────────────── */
 
 function abasDeBase_() {
@@ -321,6 +477,21 @@ function abaDeBase_(ano) {
   return aba;
 }
 
+function anosPublicados_() {
+  const aba = SpreadsheetApp.getActive().getSheetByName(ABA_ANOS);
+  if (!aba || aba.getLastRow() < 2) return [];
+  return aba.getRange(2, 1, aba.getLastRow() - 1, 2).getDisplayValues()
+    .filter(function (l) { return String(l[1]).trim().toUpperCase() === "SIM"; })
+    .map(function (l) { return String(l[0]).trim(); });
+}
+
+function proximaLinhaLivre_(aba) {
+  const valores = aba.getRange(1, 1, aba.getMaxRows(), 1).getDisplayValues();
+  let ultima = 0;
+  valores.forEach(function (l, i) { if (String(l[0]).trim()) ultima = i + 1; });
+  return aba.getRange(ultima + 1, 1, 1, 3);
+}
+
 function cabecalhoDa_(aba) {
   return aba.getRange(1, 1, 1, aba.getLastColumn()).getDisplayValues()[0].map(normalizarColuna_);
 }
@@ -329,31 +500,29 @@ function normalizarColuna_(nome) {
   return String(nome == null ? "" : nome).replace(/\s+/g, " ").trim();
 }
 
-function aplicarFormatos_(aba, cabecalho, quantidade) {
-  cabecalho.forEach(function (coluna, i) {
-    const faixa = aba.getRange(2, i + 1, quantidade, 1);
-    if (COLUNAS_TEXTO.indexOf(coluna) !== -1) faixa.setNumberFormat("@");
-    else if (/^(Valor|Total)\b/.test(coluna)) faixa.setNumberFormat("#,##0.00");
+// Datas lidas da planilha voltam como Date; gravamos como texto dd/mm/aaaa,
+// igual ao CSV publicado e ao que o painel espera.
+function textoDasDatas_(linhas) {
+  const fuso = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
+  return linhas.map(function (l) {
+    return l.map(function (v) {
+      return v instanceof Date ? Utilities.formatDate(v, fuso, "dd/MM/yyyy") : v;
+    });
   });
 }
 
-function criarBackup_(aba) {
-  const nome = PREFIXO_BACKUP + aba.getName() + "_" + Utilities.formatDate(new Date(), FUSO, "yyyyMMdd_HHmmss");
-  const copia = aba.copyTo(SpreadsheetApp.getActive()).setName(nome);
-  copia.hideSheet();
-  const backups = backupsDo_(aba.getName());
-  while (backups.length > BACKUPS_POR_ANO) {
-    SpreadsheetApp.getActive().deleteSheet(backups.shift());
+function reescreverAba_(aba, cabecalho, linhas) {
+  if (aba.getLastRow() > 1) {
+    aba.getRange(2, 1, aba.getLastRow() - 1, aba.getMaxColumns()).clearContent();
   }
-  return nome;
-}
-
-function backupsDo_(ano) {
-  const prefixo = PREFIXO_BACKUP + ano + "_";
-  return SpreadsheetApp.getActive()
-    .getSheets()
-    .filter(function (aba) { return aba.getName().indexOf(prefixo) === 0; })
-    .sort(function (a, b) { return a.getName() < b.getName() ? -1 : 1; });
+  if (!linhas.length) return;
+  cabecalho.forEach(function (coluna, i) {
+    const faixa = aba.getRange(2, i + 1, linhas.length, 1);
+    if (COLUNAS_TEXTO.indexOf(coluna) !== -1) faixa.setNumberFormat("@");
+    else if (/^(Valor|Total)\b/.test(coluna)) faixa.setNumberFormat("#,##0.00");
+  });
+  aba.getRange(2, 1, linhas.length, cabecalho.length).setValues(linhas);
+  SpreadsheetApp.flush();
 }
 
 function mascararDocumento_(valor) {
@@ -395,20 +564,6 @@ function gravarDataAtualizacao_(data) {
 function lerDataAtualizacao_() {
   const aba = SpreadsheetApp.getActive().getSheetByName(ABA_ATUALIZACAO);
   return aba ? aba.getRange(2, 1).getDisplayValue() : "";
-}
-
-function registrarHistorico_(operador, acao, aba, linhas, apresentacoes, total, detalhe) {
-  const planilha = SpreadsheetApp.getActive();
-  let historico = planilha.getSheetByName(ABA_HISTORICO);
-  if (!historico) {
-    historico = planilha.insertSheet(ABA_HISTORICO);
-    historico.appendRow(["Data/hora", "Operador", "Ação", "Aba", "Linhas", "Apresentações (prévia)", "Total liquidado (prévia)", "Detalhe"]);
-  }
-  historico.appendRow([
-    Utilities.formatDate(new Date(), FUSO, "dd/MM/yyyy HH:mm:ss"),
-    "'" + String(operador || ""),
-    acao, aba, linhas, apresentacoes, total, "'" + String(detalhe || ""),
-  ]);
 }
 
 function derivarHash_(senha, sal) {
