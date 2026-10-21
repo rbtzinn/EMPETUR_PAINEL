@@ -516,12 +516,16 @@ function reescreverAba_(aba, cabecalho, linhas) {
     aba.getRange(2, 1, aba.getLastRow() - 1, aba.getMaxColumns()).clearContent();
   }
   if (!linhas.length) return;
-  cabecalho.forEach(function (coluna, i) {
-    const faixa = aba.getRange(2, i + 1, linhas.length, 1);
-    if (COLUNAS_TEXTO.indexOf(coluna) !== -1) faixa.setNumberFormat("@");
-    else if (/^(Valor|Total)\b/.test(coluna)) faixa.setNumberFormat("#,##0.00");
+  // Formatos e valores em uma chamada cada: formatar coluna por coluna
+  // custava uma ida ao servidor do Google por coluna (44 no total).
+  const formatoDaLinha = cabecalho.map(function (coluna) {
+    if (COLUNAS_TEXTO.indexOf(coluna) !== -1) return "@";
+    if (/^(Valor|Total)\b/.test(coluna)) return "#,##0.00";
+    return "General";
   });
-  aba.getRange(2, 1, linhas.length, cabecalho.length).setValues(linhas);
+  const faixa = aba.getRange(2, 1, linhas.length, cabecalho.length);
+  faixa.setNumberFormats(linhas.map(function () { return formatoDaLinha; }));
+  faixa.setValues(linhas);
   SpreadsheetApp.flush();
 }
 

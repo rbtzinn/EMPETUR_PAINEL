@@ -311,6 +311,16 @@ export default function AdminAtualizarBase({ sessao, anos, onConcluido, onSessao
                 </label>
               )}
 
+              {etapa === "gravando" && (
+                <Aviso tipo="info">
+                  <p className="font-semibold">Gravando na planilha. Costuma levar de 20 segundos a 1 minuto.</p>
+                  <p>
+                    A gravação continua no Google mesmo se você sair desta página; depois confira em Histórico. Gravar
+                    o mesmo arquivo de novo é seguro: a categoria só é trocada, nunca duplicada.
+                  </p>
+                </Aviso>
+              )}
+
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--adm-line)] pt-4">
                 <p className="text-[12px] text-[var(--adm-ink-3)]">
                   "Antes" é o que está publicado; uma gravação feita há menos de 5 minutos pode não aparecer ainda.

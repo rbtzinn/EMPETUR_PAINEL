@@ -29,7 +29,10 @@ export const chamarAdmin = async (acao, dados = {}) => {
       body: JSON.stringify({ acao, ...dados }),
     });
   } catch {
-    throw new AdminApiError("Sem conexão com o servidor da planilha. Tente novamente.", "rede");
+    throw new AdminApiError(
+      "Sem resposta do servidor da planilha. Se você estava gravando, confira em Histórico se a gravação entrou antes de repetir.",
+      "rede"
+    );
   }
 
   let corpo;
