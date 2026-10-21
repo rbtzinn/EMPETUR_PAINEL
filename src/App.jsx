@@ -27,6 +27,7 @@ import MaintenanceScreen from "./components/layout/MaintenanceScreen";
 const MODO_MANUTENCAO = import.meta.env.VITE_MODO_MANUTENCAO === "true";
 
 const PainelCompleto = lazy(() => import("./pages/PainelCompleto"));
+const AdminPage = lazy(() => import("./pages/admin/AdminPage"));
 
 function Home({ csvUrls }) {
   const { data, loading, error } = useProcessedData(csvUrls);
@@ -73,6 +74,15 @@ function Home({ csvUrls }) {
 function App() {
   const [isSugestaoOpen, setIsSugestaoOpen] = useState(false);
   const { t } = useLanguage();
+
+  // Área interna: fora do layout público e disponível mesmo em manutenção.
+  if (typeof window !== "undefined" && window.location.pathname.startsWith("/admin")) {
+    return (
+      <Suspense fallback={null}>
+        <AdminPage />
+      </Suspense>
+    );
+  }
 
   if (MODO_MANUTENCAO) {
     return (

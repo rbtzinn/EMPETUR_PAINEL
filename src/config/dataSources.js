@@ -7,15 +7,18 @@ const PLANILHA_PUBLICADA =
 
 const abaCsv = (gid) => `${PLANILHA_PUBLICADA}?gid=${gid}&single=true&output=csv`;
 
-// Uma aba por base exportada do e-Fisco.
-export const CSV_URLS = Object.freeze([
-  abaCsv("317201990"),
-  abaCsv("2040999458"),
-  abaCsv("1046008747"),
-  abaCsv("325255945"),
+// Uma aba por exercício, com a exportação do e-Fisco; "ano" é o nome da aba.
+// A ordem importa: quando um empenho aparece em duas bases, vale a primeira.
+export const BASES = Object.freeze([
+  { ano: "2025", url: abaCsv("317201990") },
+  { ano: "2024", url: abaCsv("2040999458") },
+  { ano: "2023", url: abaCsv("1046008747") },
+  { ano: "2026", url: abaCsv("325255945") },
 ]);
 
-// Aba com a data da última atualização da base (coluna "Data de Atualização").
+export const CSV_URLS = Object.freeze(BASES.map((base) => base.url));
+
+// Aba com a data da última atualização da base (coluna "Última Atualização").
 export const UPDATE_DATE_URL = abaCsv("818807796");
 
 // Planilha completa aberta ao cidadão no modal "Base Bruta".
@@ -25,3 +28,8 @@ export const RAW_BASE_URL =
 // Apps Script que grava as sugestões enviadas pelo formulário.
 export const SUGGESTION_ENDPOINT_URL =
   "https://script.google.com/macros/s/AKfycbwM2iYw61mWk6G1K4fc06XD4GZuyMo6ahIHRnGN9pazyR_GBoZRR-jcFVgrCett-JFLEw/exec";
+
+// App da Web (Apps Script da planilha, conta da AECI) usado pela área /admin.
+// Configurado pela variável VITE_ADMIN_ENDPOINT_URL no deploy (ver docs/ADMIN.md).
+// Sem ela, a página /admin avisa que não está configurada.
+export const ADMIN_ENDPOINT_URL = import.meta.env?.VITE_ADMIN_ENDPOINT_URL || "";

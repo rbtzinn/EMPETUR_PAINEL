@@ -23,6 +23,7 @@ O painel foi arquitetado para gabaritar cartilhas de auditoria governamental:
 - **Transparência e LGPD:** Modais detalhando a base legal da publicação dos dados e os contatos oficiais de encarregados de proteção de dados (DPO).
 
 ## 🔄 Operação e Manutenção
+* **Área administrativa (`/admin`):** a equipe da AECI atualiza as bases anexando a exportação do e-Fisco, com prévia, CPF mascarado, histórico e desfazer. Instalação em [`docs/ADMIN.md`](docs/ADMIN.md).
 * **Fontes de dados:** todos os links ficam em `src/config/dataSources.js`. O guia de migração para o Drive institucional e a rotina mensal de atualização estão em [`docs/MIGRACAO_FONTES.md`](docs/MIGRACAO_FONTES.md).
 * **Conferência da base:** `npm run verificar:base` roda o mesmo pipeline do painel sobre as planilhas publicadas e aponta falhas de carga e CPFs expostos.
 * **Testes:** `npm test` cobre a regra de valores, a deduplicação e a carga das bases.
