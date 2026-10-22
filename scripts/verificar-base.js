@@ -19,9 +19,17 @@ let cpfsExpostos = 0;
 const bases = await resolverBases(FONTE_PADRAO);
 const usouReserva = bases === FONTE_PADRAO.reserva;
 console.log(usouReserva ? "(índice ANOS_PUBLICADOS indisponível: usando lista de reserva)" : "(anos lidos da aba ANOS_PUBLICADOS)");
-for (const [i, { ano, url }] of bases.entries()) {
+for (const [i, { ano, url, obrigatorio }] of bases.entries()) {
   try {
     const resposta = await fetch(url);
+    if (!resposta.ok) {
+      if (obrigatorio !== false) problemas += 1;
+      console.log(
+        `Base ${i + 1} (${ano}): HTTP ${resposta.status}` +
+          (obrigatorio === false ? " (ano novo, ignorado pelo painel)" : " FALHOU")
+      );
+      continue;
+    }
     const texto = await resposta.text();
     const { data } = Papa.parse(texto, { header: true, skipEmptyLines: true });
     const cpfs = data.filter(
@@ -55,11 +63,22 @@ const data = await loadDashboardUpdateDate(UPDATE_DATE_URL).catch(() => "");
 console.log(`\nData de atualização informada: ${data || "NÃO ENCONTRADA (painel mostra 'indisponível')"}`);
 if (!data) problemas += 1;
 
+// Base parada há muito tempo também é problema: a rotina é mensal.
+const LIMITE_DIAS_SEM_ATUALIZAR = 45;
+const [dia, mes, ano] = String(data).split("/").map(Number);
+if (ano) {
+  const dias = Math.floor((Date.now() - new Date(ano, mes - 1, dia).getTime()) / 86400000);
+  if (dias > LIMITE_DIAS_SEM_ATUALIZAR) {
+    problemas += 1;
+    console.log(`ATENÇÃO: base sem atualização há ${dias} dias (limite ${LIMITE_DIAS_SEM_ATUALIZAR}).`);
+  }
+}
+
 if (cpfsExpostos > 0) {
   problemas += 1;
   console.log(
     `\nATENÇÃO (LGPD): ${cpfsExpostos} CPF(s) completo(s) nas abas publicadas.` +
-      " A tela mascara, mas o CSV público não. Ver docs/MIGRACAO_FONTES.md, passo 3."
+      " A tela mascara, mas o CSV público não. Rode \"Mascarar CPFs das bases\" no menu da planilha."
   );
 }
 
