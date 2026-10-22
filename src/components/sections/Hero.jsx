@@ -134,7 +134,7 @@ const AnimatedCounter = ({ end, suffix = "", label, active }) => {
 
   return (
     <div className="flex min-w-0 flex-col items-center justify-center px-1.5 py-2 sm:px-3 sm:py-3 md:p-4">
-      <div className="hero-counter-value mb-0.5 font-mono text-[clamp(1rem,5vw,1.45rem)] font-black leading-none text-[#0B2341] sm:text-3xl md:mb-1 md:text-5xl">
+      <div className="hero-counter-value mb-0.5 font-mono text-[clamp(1rem,5vw,1.45rem)] font-black leading-none text-[#0B2341] sm:text-3xl md:mb-1 md:text-4xl xl:text-5xl">
         {end == null ? "—" : (
           <>
             {count}
@@ -142,7 +142,7 @@ const AnimatedCounter = ({ end, suffix = "", label, active }) => {
           </>
         )}
       </div>
-      <div className="hero-counter-label max-w-full text-center text-[7px] font-bold uppercase leading-tight tracking-[0.06em] text-[#00AEEF] sm:text-[10px] sm:tracking-[0.12em] md:text-xs md:tracking-[0.16em]">
+      <div className="hero-counter-label max-w-full text-center text-[7px] font-bold uppercase leading-tight tracking-[0.06em] text-[#00AEEF] sm:text-[10px] sm:tracking-[0.1em] md:text-[11px] md:tracking-[0.12em] xl:text-xs xl:tracking-[0.16em]">
         {label}
       </div>
     </div>
@@ -400,8 +400,7 @@ export default function Hero({ apresentacoes, municipios, artistas }) {
         >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
             <div
-              className="pointer-events-auto mx-auto flex w-full max-w-full flex-col items-center text-center lg:mx-0 lg:items-start lg:text-left"
-              style={{ maxWidth: "clamp(280px, 52vw, 820px)" }}
+              className="pointer-events-auto mx-auto flex w-full max-w-[min(100%,44rem)] flex-col items-center text-center lg:mx-0 lg:max-w-[clamp(280px,52vw,820px)] lg:items-start lg:text-left"
             >
               <div className="hero-badge mb-4 inline-flex max-w-full items-center rounded-full border border-white/20 bg-white/10 px-2.5 py-1.5 text-[8px] font-bold uppercase tracking-[0.08em] text-white shadow-sm backdrop-blur-md sm:mb-5 sm:px-4 sm:py-2 sm:text-[10px] sm:tracking-[0.12em]">
                 {t.hero.badge}

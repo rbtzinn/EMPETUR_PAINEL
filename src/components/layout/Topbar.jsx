@@ -117,6 +117,8 @@ export default function Topbar({ lookerShareUrl }) {
                 <button
                   type="button"
                   onClick={() => setIsMenuOpen((open) => !open)}
+                  aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
+                  aria-expanded={isMenuOpen}
                   className="hc-topbar-btn flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white outline-none transition-all hover:bg-[#00AEEF] active:scale-95 focus-visible:ring-2 focus-visible:ring-[#00AEEF]"
                 >
                   {isMenuOpen ? (

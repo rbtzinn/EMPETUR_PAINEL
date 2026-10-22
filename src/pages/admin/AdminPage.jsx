@@ -278,6 +278,7 @@ export default function AdminPage() {
     return (
       <Concha>
         <div className="mx-auto mt-20 max-w-md">
+          <h1 className="sr-only">Administração do Painel</h1>
           <Aviso tipo="alerta">A área administrativa ainda não foi configurada. Veja docs/ADMIN.md.</Aviso>
         </div>
       </Concha>

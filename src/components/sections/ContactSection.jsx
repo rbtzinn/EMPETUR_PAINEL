@@ -141,7 +141,7 @@ export default function ContactSection({ id }) {
                     <div className="mb-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 hc-text-destaque">
                       {contact.label}
                     </div>
-                    <div className="mb-2 text-base font-bold leading-6 text-[#0B2341] transition-colors group-hover:text-[#00AEEF] hc-text-destaque">
+                    <div className="mb-2 text-base font-bold leading-6 text-[#0B2341] transition-colors [overflow-wrap:anywhere] group-hover:text-[#00AEEF] hc-text-destaque">
                       {contact.value}
                     </div>
                     {contact.subValue && (

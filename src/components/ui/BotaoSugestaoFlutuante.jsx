@@ -32,6 +32,7 @@ export default function BotaoSugestaoFlutuante({ onOpen }) {
               <button
                 type="button"
                 onClick={onOpen}
+                aria-label={t.suggestion.floatingButton}
                 className="hc-btn-sugestao flex h-10 items-center gap-2 rounded-full border border-slate-100 bg-white px-4 pr-5 text-xs font-bold text-[#0B2341] shadow-[0_10px_40px_-10px_rgba(11,35,65,0.15)] transition-all hover:text-[#00AEEF] hover:shadow-[0_10px_40px_-10px_rgba(0,174,239,0.3)] active:scale-95 sm:h-14 sm:gap-3 sm:px-6 sm:pr-7 sm:text-sm"
               >
                 <Lightbulb strokeWidth={2.5} className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -43,6 +44,7 @@ export default function BotaoSugestaoFlutuante({ onOpen }) {
               <button
                 type="button"
                 onClick={() => setMinimizado(true)}
+                aria-label="Ocultar botão de sugestão"
                 className="hc-btn-sugestao absolute -right-1.5 -top-3 flex h-7 w-7 items-center justify-center rounded-full border border-slate-100 bg-white text-slate-400 shadow-lg transition-all hover:text-red-500 active:scale-95 sm:-right-2 sm:-top-4 sm:h-8 sm:w-8"
               >
                 <X strokeWidth={2.5} className="h-3 w-3 sm:h-4 sm:w-4" />
