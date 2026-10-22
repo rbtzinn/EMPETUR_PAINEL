@@ -1,0 +1,31 @@
+# Confere todo dia, às 7h (Recife), se o painel público está saudável:
+# todas as bases carregam, nenhum CPF completo publicado e data de
+# atualização com menos de 45 dias. Se algo falhar, o GitHub manda e-mail
+# para o dono do repositório (notificação de workflow com falha).
+name: Monitor do painel
+
+on:
+  schedule:
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Verificar bases publicadas
+        run: npm run verificar:base
+      - name: Verificar site no ar
+        run: |
+          for caminho in / /dashboard /admin; do
+            codigo=$(curl -s -o /dev/null -w "%{http_code}" "https://empetur-painel.vercel.app$caminho")
+            echo "$caminho -> $codigo"
+            [ "$codigo" = "200" ] || exit 1
+          done
