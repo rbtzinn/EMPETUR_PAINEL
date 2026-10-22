@@ -44,6 +44,7 @@ export default function Footer() {
                 href="https://www.instagram.com/empetur.pe/"
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Instagram da EMPETUR (abre em nova aba)"
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 transition-all hover:border-[#00AEEF] hover:bg-[#00AEEF] hover:text-white"
               >
                 <Instagram size={18} strokeWidth={2} />
@@ -52,6 +53,7 @@ export default function Footer() {
                 href="https://www.youtube.com/@empetur"
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="YouTube da EMPETUR (abre em nova aba)"
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 transition-all hover:border-red-500 hover:bg-red-500 hover:text-white"
               >
                 <Youtube size={18} strokeWidth={2} />
@@ -60,9 +62,9 @@ export default function Footer() {
           </div>
 
           <div className="md:col-span-6 lg:col-span-3">
-            <h4 className="mb-6 text-sm font-black uppercase tracking-widest text-white">
+            <h2 className="mb-6 text-sm font-black uppercase tracking-widest text-white">
               {t.footer.serviceTitle}
-            </h4>
+            </h2>
             <ul className="space-y-4">
               <li>
                 <a
@@ -88,9 +90,9 @@ export default function Footer() {
           </div>
 
           <div className="md:col-span-6 lg:col-span-4">
-            <h4 className="mb-6 text-sm font-black uppercase tracking-widest text-white">
+            <h2 className="mb-6 text-sm font-black uppercase tracking-widest text-white">
               {t.footer.locationTitle}
-            </h4>
+            </h2>
             <div className="flex items-start gap-3 text-slate-400">
               <MapPin size={16} className="mt-1 shrink-0 text-[#00AEEF]" />
               <p className="text-sm leading-relaxed">
@@ -109,9 +111,9 @@ export default function Footer() {
         <div className="relative z-10 mx-auto mb-14 max-w-7xl rounded-[2.25rem] border border-white/10 bg-white/[0.03] p-8 backdrop-blur-sm md:p-10">
           <div className="mb-8 flex items-center gap-4">
             <div className="h-2 w-2 rounded-full bg-[#00AEEF]" />
-            <h5 className="text-xs font-black uppercase tracking-widest text-white">
+            <h2 className="text-xs font-black uppercase tracking-widest text-white">
               {t.footer.teamTitle}
-            </h5>
+            </h2>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-5 md:gap-6">
             {t.footer.team.map((member) => (

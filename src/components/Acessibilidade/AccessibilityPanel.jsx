@@ -42,6 +42,8 @@ export default function AccessibilityPanel({
 
       <aside
         aria-hidden={!menuAberto}
+        // Fechado, o painel sai da ordem de foco do teclado (inert).
+        {...(!menuAberto ? { inert: "" } : {})}
         className={`fixed right-0 top-0 z-[202] flex h-full w-[90%] max-w-sm flex-col overflow-hidden rounded-l-3xl bg-slate-50 shadow-xl transition-transform duration-150 ease-out ${
           menuAberto ? "translate-x-0" : "translate-x-full"
         }`}
