@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel EMPETUR — Boas Práticas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+@property --x { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --y { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --r { syntax: '<length>'; inherits: true; initial-value: 2000px; }
+
+:root {
+  --bg: #050d1f;
+  --bg2: #0b1f3a;
+  --card: rgba(255,255,255,.055);
+  --line: rgba(148,197,255,.16);
+  --ink: #eaf2ff;
+  --mute: #9fb3d1;
+  --cyan: #22c3f3;
+  --blue: #3b82f6;
+  --violet: #8b5cf6;
+  --green: #22c55e;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --pink: #ec4899;
+  --display: "Sora", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --text: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  --ease: cubic-bezier(.16,.84,.24,1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--bg); color: var(--ink); font-family: var(--text); overflow: hidden; }
+body { cursor: default; }
+
+/* ---------- palco 16:9 ---------- */
+#viewport { position: fixed; inset: 0; overflow: hidden; }
+#stage { width: 1920px; height: 1080px; position: absolute; left: 50%; top: 50%; transform-origin: center; overflow: hidden;
+  background: radial-gradient(1200px 800px at 80% -10%, #12305e 0%, transparent 60%), radial-gradient(900px 700px at -10% 110%, #0f2a52 0%, transparent 60%), var(--bg); }
+
+/* fundo vivo */
+.bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .45; mix-blend-mode: screen; }
+.orb.o1 { width: 620px; height: 620px; background: #1d74d8; left: -120px; top: -160px; animation: drift1 22s ease-in-out infinite alternate; }
+.orb.o2 { width: 540px; height: 540px; background: #0ea5c6; right: -140px; bottom: -180px; animation: drift2 26s ease-in-out infinite alternate; }
+.orb.o3 { width: 420px; height: 420px; background: #6d3fd8; left: 55%; top: 40%; opacity: .25; animation: drift3 30s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(380px, 260px) scale(1.2); } }
+@keyframes drift2 { to { transform: translate(-420px, -200px) scale(1.15); } }
+@keyframes drift3 { to { transform: translate(-500px, -260px) scale(.8); } }
+.grid { position: absolute; inset: -2px; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 80px 80px; mask-image: radial-gradient(ellipse at 50% 40%, #000 0%, transparent 75%); opacity: .35; animation: gridmove 40s linear infinite; }
+@keyframes gridmove { to { background-position: 80px 80px, 80px 80px; } }
+
+/* ---------- slides ---------- */
+.slide { position: absolute; inset: 0; padding: 90px 120px 110px; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; transform: scale(1.03); filter: blur(10px);
+  transition: opacity .7s var(--ease), transform .9s var(--ease), filter .7s var(--ease), visibility 0s .7s; }
+.slide.active { opacity: 1; visibility: visible; transform: none; filter: none; transition: opacity .8s var(--ease) .15s, transform 1s var(--ease) .15s, filter .8s var(--ease) .15s, visibility 0s; }
+.slide.prev { transform: scale(.96) translateX(-60px); }
+
+/* animações de entrada */
+.a { opacity: 0; }
+.slide.active .a { animation: var(--k, up) 1s var(--ease) var(--d, 0s) both; }
+@keyframes up { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes down { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: none; } }
+@keyframes left { from { opacity: 0; transform: translateX(-70px); } to { opacity: 1; transform: none; } }
+@keyframes right { from { opacity: 0; transform: translateX(70px); } to { opacity: 1; transform: none; } }
+@keyframes zoom { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
+@keyframes blur { from { opacity: 0; filter: blur(18px); transform: scale(1.06); } to { opacity: 1; filter: none; transform: none; } }
+@keyframes flip { from { opacity: 0; transform: perspective(1200px) rotateX(35deg) translateY(60px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.4); } 70% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
+.a.up { --k: up } .a.down { --k: down } .a.left { --k: left } .a.right { --k: right } .a.zoom { --k: zoom } .a.blur { --k: blur } .a.flip { --k: flip } .a.pop { --k: pop }
+
+/* passos (revelados com → ) */
+.step { opacity: 0; transform: translateY(24px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.step.on { opacity: 1; transform: none; }
+
+/* tipografia */
+.kicker { white-space: nowrap; font: 700 20px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--cyan); display: inline-flex; align-items: center; gap: 14px; }
+.kicker::before { content: ""; width: 46px; height: 3px; background: linear-gradient(90deg, var(--cyan), transparent); border-radius: 3px; }
+h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
+h2.title { font-size: 68px; line-height: 1.05; font-weight: 800; margin-top: 22px; }
+.lead { font-size: 28px; line-height: 1.5; color: var(--mute); max-width: 1200px; margin-top: 22px; }
+.grad { background: linear-gradient(100deg, #7dd3fc 0%, #22c3f3 35%, #60a5fa 65%, #a78bfa 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  background-size: 200% 100%; animation: shine 6s linear infinite; }
+@keyframes shine { to { background-position: -200% 0; } }
+.chip { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.05);
+  font: 600 18px/1 var(--text); color: var(--ink); }
+.bp { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 10px; background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.35);
+  color: #86efac; font: 700 15px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.bp::before { content: "✓"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: #052e16; font-size: 14px; }
+.card { background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.025)); border: 1px solid var(--line); border-radius: 26px; padding: 34px;
+  box-shadow: 0 30px 80px -40px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter: blur(8px); }
+.icon { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; font-size: 32px; background: rgba(34,195,243,.12); border: 1px solid rgba(34,195,243,.3); }
+.icon svg { width: 34px; height: 34px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- moldura de navegador ---------- */
+.browser { position: relative; border-radius: 20px; overflow: hidden; background: #0b1426; border: 1px solid rgba(148,197,255,.22);
+  box-shadow: 0 50px 120px -30px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.03), 0 0 80px -20px rgba(34,195,243,.25); }
+.browser .bar { height: 46px; display: flex; align-items: center; gap: 9px; padding: 0 18px; background: linear-gradient(#16233d, #111c32); border-bottom: 1px solid rgba(148,197,255,.12); }
+.browser .dot { width: 13px; height: 13px; border-radius: 50%; background: #ff5f57; } .browser .dot:nth-child(2) { background: #febc2e; } .browser .dot:nth-child(3) { background: #28c840; }
+.browser .url { margin-left: 18px; flex: 1; height: 28px; border-radius: 8px; background: rgba(255,255,255,.06); display: flex; align-items: center; padding: 0 14px; gap: 8px;
+  font: 500 15px/1 var(--mono); color: #9fb3d1; }
+.browser .url b { color: #e2e8f0; font-weight: 500; }
+.browser .view { position: relative; aspect-ratio: 16/9; overflow: hidden; background: #f8fafc; }
+.cam { position: absolute; inset: 0; transition: transform 1.3s var(--ease); transform-origin: 50% 50%; }
+.cam img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.spot { position: absolute; inset: 0; pointer-events: none; --r: 2000px;
+  background: radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r) - 1px), rgba(3,10,26,.62) var(--r));
+  transition: --x 1.1s var(--ease), --y 1.1s var(--ease), --r 1.1s var(--ease); }
+.pin { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; display: grid; place-items: center;
+  font: 800 20px/1 var(--display); color: #fff; background: linear-gradient(135deg, #22c3f3, #3b82f6); border: 3px solid #fff;
+  box-shadow: 0 8px 22px rgba(2,8,23,.55); opacity: 0; transform: scale(.3); transition: transform .5s var(--ease), opacity .5s, background .4s; z-index: 3; }
+.pin::after { content: ""; position: absolute; inset: -12px; border-radius: 50%; border: 3px solid #22c3f3; opacity: 0; }
+.pin.show { opacity: 1; transform: scale(.78); }
+.pin.cur { transform: scale(1.12); background: linear-gradient(135deg, #f59e0b, #ec4899); }
+.pin.cur::after { border-color: #fbbf24; animation: ring 1.6s ease-out infinite; }
+@keyframes ring { 0% { opacity: .9; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.9); } }
+
+/* ---------- layout tour ---------- */
+.tour .kicker { display: flex; white-space: nowrap; }
+.tour { display: grid; grid-template-columns: 1fr 560px; gap: 56px; height: 100%; align-items: center; }
+.tour .lcol { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.tour .head h2 { font-size: 52px; font-weight: 800; line-height: 1.05; margin-top: 14px; }
+.tour .panel { max-height: 860px; display: flex; flex-direction: column; gap: 12px; }
+.tour .items { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.item { border-radius: 18px; padding: 14px 20px; border: 1px solid transparent; transition: all .6s var(--ease); display: grid; grid-template-columns: 40px 1fr; gap: 6px 16px; align-items: start; opacity: .45; }
+.item .n { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 800 18px/1 var(--display); background: rgba(255,255,255,.08); border: 1px solid var(--line); transition: all .5s; }
+.item h4 { font: 700 23px/1.25 var(--display); align-self: center; }
+.item .body { grid-column: 2; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .7s var(--ease), opacity .5s .1s; }
+.item .body p { font-size: 19px; line-height: 1.5; color: #c4d4ee; margin: 4px 0 12px; }
+.item.done { opacity: .75; }
+.item.done .n { background: rgba(34,197,94,.18); border-color: rgba(34,197,94,.45); color: #86efac; }
+.item.cur { opacity: 1; background: linear-gradient(135deg, rgba(34,195,243,.14), rgba(139,92,246,.10)); border-color: rgba(34,195,243,.4); box-shadow: 0 20px 50px -25px rgba(34,195,243,.6); }
+.item.cur .n { background: linear-gradient(135deg, #f59e0b, #ec4899); border-color: transparent; color: #fff; }
+.item.cur .body { max-height: 260px; opacity: 1; }
+.tour .hint { font: 500 16px/1 var(--mono); color: #6b84a8; display: flex; gap: 10px; align-items: center; }
+.kbd { padding: 5px 9px; border-radius: 6px; border: 1px solid #2a3f63; background: #0e1a30; color: #c7d6ef; font: 600 14px/1 var(--mono); }
+
+/* ---------- capa ---------- */
+.cover { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 60px; }
+.cover h1 { font-size: 92px; line-height: .98; font-weight: 800; margin-top: 30px; }
+.cover .logos { display: flex; align-items: center; gap: 28px; }
+.cover .logos img { height: 74px; }
+.cover .logos .ci { height: 74px; padding: 10px 18px; border-radius: 16px; background: #fff; box-sizing: content-box; height: 54px; }
+.cover .logos .sep { width: 1px; height: 54px; background: var(--line); }
+.stack { position: relative; height: 760px; perspective: 1800px; }
+.stack .browser { position: absolute; width: 760px; }
+.stack .s1 { right: 40px; top: 30px; transform: rotateY(-18deg) rotateX(6deg); animation: float1 9s ease-in-out infinite; }
+.stack .s2 { right: 140px; top: 300px; transform: rotateY(-18deg) rotateX(6deg); animation: float2 10s ease-in-out infinite; }
+.stack .s3 { right: -60px; top: 470px; transform: rotateY(-18deg) rotateX(6deg); width: 600px; animation: float1 11s ease-in-out infinite reverse; }
+@keyframes float1 { 50% { translate: 0 -22px; } }
+@keyframes float2 { 50% { translate: 0 18px; } }
+.ticker { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; border-top: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; background: rgba(5,13,31,.6); }
+.ticker .track { display: flex; gap: 60px; white-space: nowrap; animation: tick 40s linear infinite; font: 600 18px/1 var(--mono); letter-spacing: .14em; color: #6f8bb3; text-transform: uppercase; }
+.ticker .track span::before { content: "◆"; color: var(--cyan); margin-right: 20px; }
+@keyframes tick { to { transform: translateX(-50%); } }
+
+/* ---------- roteiro ---------- */
+.route { position: relative; margin-top: 70px; height: 600px; }
+.route svg.path { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.route path.draw { stroke: url(#rg); stroke-width: 6; fill: none; stroke-linecap: round; stroke-dasharray: 3200; stroke-dashoffset: 3200; }
+.slide.active .route path.draw { animation: draw 3s var(--ease) .4s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.route path.dash { stroke: rgba(255,255,255,.35); stroke-width: 2; fill: none; stroke-dasharray: 2 14; animation: dashmove 1.2s linear infinite; }
+@keyframes dashmove { to { stroke-dashoffset: -32; } }
+.station { position: absolute; width: 270px; text-align: center; transform: translate(-50%, -50%); }
+.station .ball { width: 92px; height: 92px; margin: 0 auto 18px; border-radius: 28px; display: grid; place-items: center; font-size: 40px;
+  background: linear-gradient(145deg, #12315e, #0b1f3a); border: 1px solid rgba(34,195,243,.45); box-shadow: 0 0 0 8px rgba(34,195,243,.07), 0 18px 40px -16px #22c3f3; }
+.station h4 { font: 700 26px/1.2 var(--display); }
+.station p { font-size: 18px; color: var(--mute); margin-top: 6px; line-height: 1.4; }
+
+/* ---------- grade de cartões ---------- */
+.cards4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 64px; }
+.cards4 .card h3 { font-size: 30px; margin: 26px 0 12px; }
+.cards4 .card p { font-size: 20px; line-height: 1.5; color: #b8c9e4; }
+.cards4 .card .law { margin-top: 20px; font: 600 15px/1.3 var(--mono); color: var(--cyan); letter-spacing: .04em; }
+
+/* ---------- números ---------- */
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; margin-top: 80px; }
+.num { position: relative; padding: 50px 44px; overflow: hidden; }
+.num .v { font: 800 136px/1 var(--display); letter-spacing: -.04em; }
+.num .l { font: 700 21px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin-top: 18px; }
+.num .bar { position: absolute; left: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, var(--cyan), var(--violet)); width: 0; }
+.slide.active .num .bar { animation: barw 2.4s var(--ease) var(--d) forwards; }
+@keyframes barw { to { width: 100%; } }
+.foot-note { position: absolute; left: 120px; bottom: 70px; font: 500 18px/1.4 var(--mono); color: #6b84a8; }
+
+/* ---------- motor de governança ---------- */
+.engine { position: relative; height: 470px; margin-top: 50px; }
+.engine .src, .engine .dst { position: absolute; top: 60px; width: 230px; height: 330px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+.engine .src { left: 0; background: linear-gradient(160deg, rgba(239,68,68,.12), rgba(255,255,255,.03)); border: 1px dashed rgba(248,113,113,.45); }
+.engine .dst { right: 0; background: linear-gradient(160deg, rgba(34,197,94,.16), rgba(255,255,255,.03)); border: 1px solid rgba(74,222,128,.5); box-shadow: 0 0 60px -10px rgba(34,197,94,.45); }
+.engine .src b, .engine .dst b { font: 800 30px/1.1 var(--display); }
+.engine .src span, .engine .dst span { font-size: 17px; color: var(--mute); padding: 0 16px; }
+.gate { position: absolute; top: 20px; width: 210px; height: 410px; transform: translateX(-50%); border-radius: 22px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
+.gate::before { content: ""; position: absolute; left: 50%; top: 40px; bottom: 40px; width: 4px; transform: translateX(-50%); background: linear-gradient(var(--c), transparent); border-radius: 4px; box-shadow: 0 0 22px var(--c); animation: gateglow 2s ease-in-out infinite; }
+@keyframes gateglow { 50% { opacity: .4; } }
+.gate .gn { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font: 800 22px/1 var(--display); background: var(--c); color: #fff; box-shadow: 0 0 0 6px rgba(5,13,31,1), 0 0 30px var(--c); }
+.gate .gl { position: absolute; bottom: -78px; left: -20px; right: -20px; text-align: center; font: 700 22px/1.2 var(--display); }
+.row { position: absolute; left: 150px; top: var(--py); width: 120px; height: 34px; border-radius: 9px; background: linear-gradient(90deg, #dbeafe, #93c5fd); box-shadow: 0 6px 16px rgba(0,0,0,.4); opacity: 0;
+  animation: var(--anim) 7s linear var(--dl) infinite; }
+.row::before { content: ""; position: absolute; left: 10px; top: 12px; width: 60px; height: 4px; border-radius: 3px; background: #1e3a8a; opacity: .5; box-shadow: 0 7px 0 rgba(30,58,138,.35); }
+@keyframes pass { 0% { opacity: 0; transform: translate(0, var(--y)); } 5% { opacity: 1; } 80% { opacity: 1; transform: translate(1260px, 0); background: linear-gradient(90deg, #bbf7d0, #4ade80); } 92%,100% { opacity: 0; transform: translate(1330px, 0); background: linear-gradient(90deg, #bbf7d0, #4ade80); } }
+@keyframes rej1 { 0% { opacity: 0; transform: translate(0, var(--y)); } 5% { opacity: 1; } 22% { transform: translate(250px, 0); background: linear-gradient(90deg, #dbeafe, #93c5fd); } 28% { transform: translate(262px, 0) rotate(-8deg); background: linear-gradient(90deg, #fecaca, #f87171); opacity: 1; } 45%,100% { transform: translate(280px, 380px) rotate(-30deg); opacity: 0; background: #f87171; } }
+@keyframes rej2 { 0% { opacity: 0; transform: translate(0, var(--y)); } 5% { opacity: 1; } 38% { transform: translate(530px, 0); background: linear-gradient(90deg, #dbeafe, #93c5fd); } 44% { transform: translate(542px, 0) rotate(8deg); background: linear-gradient(90deg, #fde68a, #f59e0b); opacity: 1; } 60%,100% { transform: translate(560px, 380px) rotate(30deg); opacity: 0; } }
+@keyframes rej4 { 0% { opacity: 0; transform: translate(0, var(--y)); } 5% { opacity: 1; } 66% { transform: translate(1040px, 0); background: linear-gradient(90deg, #dbeafe, #93c5fd); } 71% { transform: translate(1050px, 0) scale(1.1); background: linear-gradient(90deg, #ddd6fe, #a78bfa); opacity: 1; } 85%,100% { transform: translate(1050px, 0) scale(.1); opacity: 0; } }
+.engine-desc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 96px; }
+.engine-desc .card { padding: 24px 26px; }
+.engine-desc p { font-size: 18px; line-height: 1.45; color: #b8c9e4; }
+.engine-desc h4 { font: 700 22px/1.2 var(--display); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+.engine-desc h4 i { width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: 0 0 14px var(--c); }
+
+/* ---------- galeria 3D ---------- */
+.gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; margin-top: 60px; perspective: 1600px; }
+.gal { transform-style: preserve-3d; }
+.gal .browser { transform: rotateY(var(--ry, 0deg)) rotateX(4deg); transition: transform .8s var(--ease); }
+.gal .browser .bar { height: 30px; } .gal .browser .dot { width: 9px; height: 9px; } .gal .browser .url { display: none; }
+.gal .browser .view img { width: 100%; display: block; animation: kb 14s ease-in-out infinite alternate; }
+@keyframes kb { from { transform: scale(1.02); } to { transform: scale(1.14) translateY(-3%); } }
+.gal h4 { font: 700 26px/1.2 var(--display); margin-top: 28px; }
+.gal p { font-size: 19px; line-height: 1.45; color: #b8c9e4; margin-top: 10px; }
+.gal .bp { margin-top: 16px; font-size: 13px; }
+
+/* ---------- fonte única da verdade ---------- */
+.sot { position: relative; height: 720px; margin-top: 10px; }
+.sot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sot .ln { stroke: rgba(148,197,255,.25); stroke-width: 3; fill: none; }
+.sot .pulse { stroke: #22c3f3; stroke-width: 5; fill: none; stroke-linecap: round; stroke-dasharray: 70 1400; stroke-dashoffset: 70; filter: drop-shadow(0 0 8px #22c3f3); animation: travel 3.2s var(--ease) var(--dl) infinite; }
+@keyframes travel { 0% { stroke-dashoffset: 70; opacity: 1; } 60% { opacity: 1; } 70%,100% { stroke-dashoffset: -560; opacity: 0; } }
+.node { position: absolute; transform: translate(-50%, -50%); text-align: center; }
+.node .box { width: 230px; padding: 24px 18px; border-radius: 22px; background: linear-gradient(160deg, #11284d, #0b1a33); border: 1px solid var(--line); animation: lit 3.2s ease var(--dl) infinite; }
+.node .box .e { font-size: 42px; } .node .box b { display: block; font: 700 22px/1.2 var(--display); margin-top: 8px; } .node .box span { font-size: 16px; color: var(--mute); }
+@keyframes lit { 0%, 35% { border-color: var(--line); box-shadow: none; } 45% { border-color: #22c3f3; box-shadow: 0 0 0 6px rgba(34,195,243,.12), 0 0 50px rgba(34,195,243,.5); } 80%,100% { border-color: var(--line); box-shadow: none; } }
+.node.center .box { width: 300px; background: linear-gradient(145deg, #f59e0b, #ec4899); border: none; animation: beat 3.2s ease infinite; }
+.node.center .box span { color: #fff7ed; }
+@keyframes beat { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(236,72,153,.5); } 12% { transform: scale(1.06); box-shadow: 0 0 0 26px rgba(236,72,153,0); } }
+
+/* ---------- abas BI ---------- */
+.tabs { display: flex; gap: 12px; margin-top: 30px; }
+.tab { padding: 16px 28px; border-radius: 14px; font: 700 21px/1 var(--display); color: var(--mute); border: 1px solid var(--line); background: rgba(255,255,255,.03); position: relative; overflow: hidden; transition: all .5s; }
+.tab.on { color: #fff; background: linear-gradient(135deg, #1d4ed8, #0891b2); border-color: transparent; box-shadow: 0 14px 40px -14px #22c3f3; }
+.tab .pg { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: #fff; }
+.tab.on .pg { animation: barw 3.4s linear forwards; }
+.bi-wrap { display: grid; grid-template-columns: 1fr 470px; gap: 50px; margin-top: 34px; align-items: start; }
+.bi-shots { position: relative; }
+.bi-shots .view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transform: scale(1.06); transition: opacity .9s var(--ease), transform 3.6s ease-out; }
+.bi-shots .view img.on { opacity: 1; transform: scale(1); }
+.bi-text .t { display: none; } .bi-text .t.on { display: block; animation: right .8s var(--ease) both; }
+.bi-text h3 { font-size: 44px; line-height: 1.1; } .bi-text p { font-size: 23px; line-height: 1.55; color: #c4d4ee; margin-top: 18px; }
+.bi-text ul { margin-top: 22px; list-style: none; display: grid; gap: 12px; } .bi-text li { font-size: 21px; color: #dbe7fb; padding-left: 34px; position: relative; }
+.bi-text li::before { content: ""; position: absolute; left: 0; top: 9px; width: 16px; height: 16px; border-radius: 5px; background: linear-gradient(135deg, var(--cyan), var(--violet)); }
+
+/* ---------- empenho (Res. 319) ---------- */
+.ne-wrap { display: grid; grid-template-columns: 1fr 640px; gap: 54px; margin-top: 40px; }
+.doc { position: relative; padding: 0; overflow: hidden; }
+.doc .dh { display: flex; justify-content: space-between; align-items: center; padding: 22px 30px; background: rgba(255,255,255,.04); border-bottom: 1px solid var(--line); font: 700 17px/1 var(--mono); letter-spacing: .1em; color: var(--mute); text-transform: uppercase; }
+.doc .dh em { font-style: normal; color: var(--amber); }
+.doc .typed { padding: 34px 34px 40px; font: 600 27px/1.75 var(--mono); color: #e2e8f0; min-height: 470px; }
+.doc .typed .f { border-radius: 6px; padding: 1px 4px; transition: background .5s, color .5s, box-shadow .5s; }
+.doc .typed .f.hl { background: color-mix(in srgb, var(--c) 28%, transparent); color: #fff; box-shadow: 0 0 0 2px var(--c), 0 0 26px color-mix(in srgb, var(--c) 60%, transparent); }
+.caret { display: inline-block; width: 14px; height: 30px; background: var(--cyan); vertical-align: -6px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fld { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.03); transition: all .5s var(--ease); }
+.fld .k { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font: 800 18px/1 var(--mono); background: rgba(255,255,255,.06); color: var(--mute); transition: all .5s; flex: none; }
+.fld b { font: 700 21px/1.1 var(--display); display: block; } .fld span { font: 500 15px/1.2 var(--mono); color: var(--mute); }
+.fld.hl { border-color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); transform: translateX(8px); }
+.fld.hl .k { background: var(--c); color: #fff; }
+.paras { display: grid; gap: 14px; margin-top: 18px; }
+.para { padding: 18px 22px; border-radius: 16px; border-left: 5px solid var(--amber); background: rgba(245,158,11,.08); font-size: 19px; line-height: 1.45; color: #fde7c2; }
+.para b { color: #fff; }
+
+/* ---------- antes x depois ---------- */
+.vs { display: grid; grid-template-columns: 1fr 120px 1fr; gap: 20px; margin-top: 46px; align-items: stretch; }
+.vs .col { display: flex; flex-direction: column; gap: 22px; }
+.vs .tag { font: 800 18px/1 var(--mono); letter-spacing: .14em; padding: 10px 16px; border-radius: 10px; align-self: flex-start; }
+.vs .bad .tag { background: rgba(239,68,68,.15); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+.vs .good .tag { background: rgba(34,197,94,.15); color: #86efac; border: 1px solid rgba(34,197,94,.4); }
+.vs .txt { font: 600 23px/1.6 var(--mono); padding: 28px; border-radius: 20px; background: #0a1529; border: 1px solid var(--line); min-height: 220px; }
+.vs .bad .txt { border-color: rgba(239,68,68,.35); }
+.vs .good .txt { border-color: rgba(34,197,94,.35); }
+.vs .txt mark { background: rgba(34,197,94,.22); color: #bbf7d0; border-radius: 4px; padding: 0 3px; }
+.vs .mid { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; font: 800 30px/1 var(--display); color: var(--mute); }
+.vs .mid .arrow { width: 4px; height: 120px; background: linear-gradient(transparent, var(--cyan), transparent); background-size: 100% 200%; animation: flowv 1.5s linear infinite; border-radius: 4px; }
+@keyframes flowv { to { background-position: 0 -200%; } }
+.out { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #f8fafc; color: #0f172a; }
+.out .oh { display: grid; grid-template-columns: 1.3fr 1fr 1fr .9fr; padding: 12px 20px; background: #0f2747; color: #cbd5e1; font: 700 14px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.out .or { display: grid; grid-template-columns: 1.3fr 1fr 1fr .9fr; padding: 18px 20px; font: 700 21px/1.2 var(--display); align-items: center; }
+.out .or .ni { color: #dc2626; font: 700 16px/1.2 var(--mono); background: #fee2e2; padding: 6px 10px; border-radius: 8px; justify-self: start; }
+.out .or .ok { color: #15803d; }
+.warn { display: flex; gap: 14px; align-items: flex-start; font-size: 20px; line-height: 1.45; color: #fecaca; }
+.warn.okk { color: #bbf7d0; }
+
+/* ---------- ícones grade ---------- */
+.feat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 56px; }
+.feat .card { padding: 28px; display: flex; flex-direction: column; gap: 16px; transition: transform .5s var(--ease); }
+.feat .card h4 { font: 700 25px/1.2 var(--display); }
+.feat .card p { font-size: 18px; line-height: 1.45; color: #b8c9e4; }
+.feat .card .icon { color: var(--c, #22c3f3); background: color-mix(in srgb, var(--c, #22c3f3) 14%, transparent); border-color: color-mix(in srgb, var(--c, #22c3f3) 40%, transparent); }
+
+/* ---------- fluxo admin ---------- */
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 54px; position: relative; }
+.flow::before { content: ""; position: absolute; left: 8%; right: 8%; top: 54px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--cyan), var(--violet), var(--green)); transform-origin: left; transform: scaleX(0); }
+.slide.active .flow::before { animation: grow 2.6s var(--ease) .5s forwards; }
+@keyframes grow { to { transform: scaleX(1); } }
+.fstep { text-align: center; padding: 0 16px; position: relative; }
+.fstep .b { width: 108px; height: 108px; margin: 0 auto; border-radius: 32px; display: grid; place-items: center; font-size: 46px; background: linear-gradient(145deg, #143462, #0b1f3a); border: 2px solid var(--c); box-shadow: 0 0 40px -6px var(--c); position: relative; z-index: 1; }
+.fstep .b small { position: absolute; top: -12px; right: -12px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; font: 800 17px/1 var(--display); }
+.fstep h4 { font: 700 25px/1.2 var(--display); margin-top: 26px; }
+.fstep p { font-size: 18px; line-height: 1.45; color: #b8c9e4; margin-top: 10px; }
+.locks { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; margin-top: 50px; }
+.locks .card { padding: 24px 28px; display: flex; gap: 18px; align-items: flex-start; }
+.locks .card .e { font-size: 34px; } .locks h4 { font: 700 22px/1.2 var(--display); } .locks p { font-size: 17.5px; color: #b8c9e4; line-height: 1.45; margin-top: 6px; }
+
+/* ---------- checklist ---------- */
+.checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 54px; }
+.checks .card h3 { font-size: 30px; display: flex; gap: 14px; align-items: center; }
+.checks .card h3 .e { font-size: 36px; }
+.checks ul { list-style: none; margin-top: 24px; display: grid; gap: 16px; }
+.checks li { display: grid; grid-template-columns: 34px 1fr; gap: 14px; font-size: 20px; line-height: 1.4; color: #dbe7fb; }
+.checks li svg { width: 34px; height: 34px; }
+.checks li svg circle { fill: rgba(34,197,94,.15); stroke: rgba(34,197,94,.6); stroke-width: 2; }
+.checks li svg path { stroke: #4ade80; stroke-width: 3.5; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; }
+.slide.active .checks li svg path { animation: tick 0.6s var(--ease) var(--d) forwards; }
+@keyframes tick { to { stroke-dashoffset: 0; } }
+
+/* ---------- final ---------- */
+.end { height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.end h1 { font-size: 150px; font-weight: 800; line-height: 1; }
+.end .url { margin-top: 44px; font: 700 40px/1 var(--mono); padding: 26px 44px; border-radius: 22px; border: 1px solid rgba(34,195,243,.5); background: rgba(34,195,243,.08); box-shadow: 0 0 80px -20px #22c3f3; }
+.end .contacts { display: flex; gap: 22px; margin-top: 44px; }
+.burst { position: absolute; left: 50%; top: 46%; width: 10px; height: 10px; }
+.burst i { position: absolute; width: 10px; height: 10px; border-radius: 3px; background: var(--c); opacity: 0; }
+.slide.active .burst i { animation: fly 2.4s var(--ease) var(--d) infinite; }
+@keyframes fly { 0% { opacity: 1; transform: translate(0,0) rotate(0); } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(540deg); } }
+
+/* ---------- HUD ---------- */
+#progress { position: absolute; left: 0; bottom: 0; height: 5px; background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink)); transition: width .8s var(--ease); z-index: 20; box-shadow: 0 0 20px var(--cyan); }
+#hud { position: absolute; right: 50px; bottom: 30px; display: flex; gap: 18px; align-items: center; font: 600 17px/1 var(--mono); color: #6b84a8; z-index: 20; }
+#hud .count b { color: #e2e8f0; }
+#stage.first #brand, #stage.first #hud { opacity: 0; }
+#brand { transition: opacity .6s; position: absolute; left: 50px; bottom: 28px; display: flex; gap: 16px; align-items: center; z-index: 20; opacity: .8; }
+#brand img { height: 34px; }
+#brand span { font: 600 15px/1 var(--mono); color: #6b84a8; letter-spacing: .12em; text-transform: uppercase; }
+#wipe { position: absolute; inset: -10% -40%; z-index: 30; pointer-events: none; background: linear-gradient(100deg, transparent 0%, rgba(34,195,243,.0) 30%, rgba(34,195,243,.55) 46%, rgba(139,92,246,.6) 54%, rgba(139,92,246,0) 70%, transparent 100%);
+  transform: translateX(-100%) skewX(-12deg); opacity: 0; }
+#wipe.go { animation: wipe 1s var(--ease); }
+#wipe.back { animation: wipeb 1s var(--ease); }
+@keyframes wipe { 0% { opacity: 1; transform: translateX(-100%) skewX(-12deg); } 100% { opacity: 1; transform: translateX(100%) skewX(-12deg); } }
+@keyframes wipeb { 0% { opacity: 1; transform: translateX(100%) skewX(-12deg); } 100% { opacity: 1; transform: translateX(-100%) skewX(-12deg); } }
+#notes { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(140%); width: min(1100px, 92vw); padding: 20px 26px; border-radius: 18px; background: rgba(2,6,23,.92); border: 1px solid #23395d;
+  color: #dbe7fb; font: 500 18px/1.55 var(--text); z-index: 50; transition: transform .5s var(--ease); backdrop-filter: blur(10px); }
+#notes.on { transform: translateX(-50%); }
+#notes b { color: var(--cyan); font: 700 13px/1 var(--mono); letter-spacing: .14em; display: block; margin-bottom: 8px; }
+#help { position: fixed; top: 16px; right: 16px; z-index: 50; font: 500 13px/1.5 var(--mono); color: #6b84a8; background: rgba(2,6,23,.8); padding: 10px 14px; border-radius: 10px; border: 1px solid #1b2c4a; transition: opacity 1s; }
+#help.hide { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+  <div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grid"></div></div>
+
+  <!-- 1 CAPA -->
+  <section class="slide" data-notes="Abertura. Apresente o objetivo: mostrar cada parte do painel e quais boas práticas de transparência ela atende.">
+    <div class="cover" style="height:100%">
+      <div>
+        <div class="logos a down" style="--d:.1s"><img src="img/empeturlogobranca.png" alt="EMPETUR"><div class="sep"></div><img class="ci" src="img/controleinternologo.png" alt="Controle Interno"></div>
+        <div class="kicker a left" style="--d:.35s;margin-top:56px">Transparência ativa · Resolução TC nº 319/2026</div>
+        <h1 class="a blur" style="--d:.55s">Painel de<br>Contratações<br><span class="grad">Artísticas</span></h1>
+        <p class="lead a up" style="--d:.85s;max-width:680px">Um passeio por cada parte do painel — e pelas boas práticas de transparência que ele coloca em prática.</p>
+      </div>
+      <div class="stack">
+        <div class="browser s2 a right" style="--d:.9s"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="view"><div class="cam"><img src="img/13-bi-geral.jpg" alt=""></div></div></div>
+        <div class="browser s1 a right" style="--d:.6s"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">🔒 <b>empetur-painel.vercel.app</b></div></div><div class="view"><div class="cam"><img src="img/01-hero.jpg" alt=""></div></div></div>
+        <div class="browser s3 a right" style="--d:1.2s"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="view"><div class="cam"><img src="img/11-dash-mapa.jpg" alt=""></div></div></div>
+      </div>
+    </div>
+    <div class="ticker"><div class="track"><span>Lei de Acesso à Informação</span><span>LGPD</span><span>Resolução TC nº 319/2026</span><span>Dados Abertos</span><span>e-Fisco PE</span><span>VLibras</span><span>Rastreabilidade do Empenho</span><span>Linguagem Cidadã</span><span>Lei de Acesso à Informação</span><span>LGPD</span><span>Resolução TC nº 319/2026</span><span>Dados Abertos</span><span>e-Fisco PE</span><span>VLibras</span><span>Rastreabilidade do Empenho</span><span>Linguagem Cidadã</span></div></div>
+  </section>
+
+  <!-- 2 ROTEIRO -->
+  <section class="slide" data-notes="Mostre o caminho que vamos percorrer: do portal público até a área administrativa que alimenta o painel.">
+    <div class="kicker a left">Roteiro</div>
+    <h2 class="title a up" style="--d:.15s">O caminho do dado até o <span class="grad">cidadão</span></h2>
+    <div class="route">
+      <svg class="path" viewBox="0 0 1680 600" preserveAspectRatio="none">
+        <defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#22c3f3"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+        <path class="dash" d="M120 170 C 300 170, 330 430, 470 430 S 700 170, 840 170 S 1060 430, 1210 430 S 1440 170, 1560 170"/>
+        <path class="draw" d="M120 170 C 300 170, 330 430, 470 430 S 700 170, 840 170 S 1060 430, 1210 430 S 1440 170, 1560 170"/>
+      </svg>
+      <div class="station a pop" style="left:7.1%;top:28%;--d:.6s"><div class="ball">🧾</div><h4>e-Fisco PE</h4><p>Empenhos e liquidações oficiais</p></div>
+      <div class="station a pop" style="left:28%;top:72%;--d:1.1s"><div class="ball">⚙️</div><h4>Motor de governança</h4><p>Limpeza e padronização</p></div>
+      <div class="station a pop" style="left:50%;top:28%;--d:1.6s"><div class="ball">🏠</div><h4>Portal público</h4><p>Consulta rápida e linguagem cidadã</p></div>
+      <div class="station a pop" style="left:72%;top:72%;--d:2.1s"><div class="ball">📊</div><h4>Dashboard</h4><p>Modo Padrão e Modo BI</p></div>
+      <div class="station a pop" style="left:92.9%;top:28%;--d:2.6s"><div class="ball">📂</div><h4>Dados abertos</h4><p>CSV, Excel, PDF e base bruta</p></div>
+    </div>
+  </section>
+
+  <!-- 3 BASE LEGAL -->
+  <section class="slide" data-notes="As quatro bases que orientam o painel. A Resolução TC 319/2026 do TCE-PE é a mais recente e trata especificamente de eventos festivos e contratações artísticas.">
+    <div class="kicker a left">Por que um painel?</div>
+    <h2 class="title a up" style="--d:.15s">Quatro compromissos que guiam <span class="grad">cada tela</span></h2>
+    <div class="cards4">
+      <div class="card a flip" style="--d:.4s"><div class="icon" style="color:#22c3f3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></div><h3>Transparência ativa</h3><p>Publicar sem que ninguém precise pedir: quem, onde, quando e quanto.</p><div class="law">Lei nº 12.527/2011 (LAI)</div></div>
+      <div class="card a flip" style="--d:.6s"><div class="icon" style="color:#f59e0b;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35)"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 16V9m4 7V5m4 11v-5m4 5V8"/></svg></div><h3>Controle externo</h3><p>Data, hora, local, duração e atração de cada show rastreáveis no empenho.</p><div class="law">Resolução TC nº 319/2026</div></div>
+      <div class="card a flip" style="--d:.8s"><div class="icon" style="color:#a78bfa;background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.35)"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h3>Privacidade</h3><p>Mostrar o gasto público sem expor dado pessoal desnecessário.</p><div class="law">Lei nº 13.709/2018 (LGPD)</div></div>
+      <div class="card a flip" style="--d:1s"><div class="icon" style="color:#22c55e;background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.35)"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/></svg></div><h3>Acesso para todos</h3><p>Linguagem simples, Libras, alto contraste e dados para baixar.</p><div class="law">Lei Estadual nº 16.790/2019 · PNTP</div></div>
+    </div>
+  </section>
+
+  <!-- 4 NÚMEROS -->
+  <section class="slide" data-notes="Os números da capa do painel. Ponto importante: são calculados com a mesma regra do dashboard, por isso batem em qualquer tela.">
+    <div class="kicker a left">O painel hoje</div>
+    <h2 class="title a up" style="--d:.15s">Números que <span class="grad">batem</span> em todas as telas</h2>
+    <div class="nums">
+      <div class="card num a zoom" style="--d:.4s"><div class="v count" data-to="4719">0</div><div class="l">Apresentações</div><div class="bar" style="--d:.5s"></div></div>
+      <div class="card num a zoom" style="--d:.6s"><div class="v count" data-to="181">0</div><div class="l">Municípios atendidos</div><div class="bar" style="--d:.7s"></div></div>
+      <div class="card num a zoom" style="--d:.8s"><div class="v count" data-to="1290">0</div><div class="l">Artistas diferentes</div><div class="bar" style="--d:.9s"></div></div>
+    </div>
+    <div class="a up" style="--d:1.4s;margin-top:54px;display:flex;gap:20px;align-items:center"><span class="bp">Boa prática</span><span style="font-size:24px;color:#c4d4ee">Um número, uma regra: a capa usa o mesmo filtro do dashboard. Nada de valores diferentes para a mesma pergunta.</span></div>
+    <div class="foot-note">Fonte: painel publicado, atualização de 21/10/2026 · valor oficial = liquidado</div>
+  </section>
+
+  <!-- 5 TOUR: CAPA DO PORTAL -->
+  <section class="slide" data-tour="hero" data-notes="Use → para passar por cada ponto numerado. A câmera aproxima de cada elemento."></section>
+
+  <!-- 6 TOUR: CONSULTA RÁPIDA -->
+  <section class="slide" data-tour="consulta" data-notes="A Consulta Rápida responde onde, o quê e quando sem precisar abrir o dashboard."></section>
+
+  <!-- 7 MOTOR -->
+  <section class="slide" data-notes="O motor de governança roda no navegador, sobre a base do e-Fisco. O que sai do painel continua disponível na Base Bruta: nada é escondido, só separado.">
+    <div class="kicker a left">Por trás das telas</div>
+    <h2 class="title a up" style="--d:.15s">Motor de governança: <span class="grad">4 camadas</span> de saneamento</h2>
+    <div class="engine a blur" style="--d:.4s">
+      <div class="src"><div style="font-size:46px">🧾</div><b>Base bruta</b><span>Exportação do e-Fisco, com anulados, duplicados e abreviações</span></div>
+      <div class="gate" style="left:24%;--c:#ef4444"><div class="gn">1</div><div class="gl">Filtro de valores</div></div>
+      <div class="gate" style="left:41%;--c:#f59e0b"><div class="gn">2</div><div class="gl">Dicionário de nomes</div></div>
+      <div class="gate" style="left:58%;--c:#10b981"><div class="gn">3</div><div class="gl">Leitura inteligente</div></div>
+      <div class="gate" style="left:75%;--c:#8b5cf6"><div class="gn">4</div><div class="gl">Anti-duplicidade</div></div>
+      <div class="dst"><div style="font-size:46px">✅</div><b>Painel</b><span>Só empenhos liquidados, cada um contado uma vez</span></div>
+      <div class="row" style="--anim:pass;--dl:0s;--py:90px"></div>
+      <div class="row" style="--anim:rej1;--dl:.9s;--py:150px"></div>
+      <div class="row" style="--anim:pass;--dl:1.8s;--py:210px"></div>
+      <div class="row" style="--anim:rej2;--dl:2.6s;--py:270px"></div>
+      <div class="row" style="--anim:pass;--dl:3.5s;--py:130px"></div>
+      <div class="row" style="--anim:rej4;--dl:4.3s;--py:190px"></div>
+      <div class="row" style="--anim:pass;--dl:5.2s;--py:250px"></div>
+      <div class="row" style="--anim:rej1;--dl:6.1s;--py:310px"></div>
+    </div>
+    <div class="engine-desc">
+      <div class="card step" style="--c:#ef4444"><h4><i></i>Só o liquidado</h4><p>Entra apenas empenho liquidado (serviço atestado). Anulados, fomento a projeto, custas judiciais e shows fora de PE ficam na Base Bruta.</p></div>
+      <div class="card step" style="--c:#f59e0b"><h4><i></i>Nomes oficiais</h4><p>Abreviações e erros de digitação viram o nome oficial do município e do artista.</p></div>
+      <div class="card step" style="--c:#10b981"><h4><i></i>Lê o histórico</h4><p>Extrai do texto do empenho a data real da apresentação, o artista e o município.</p></div>
+      <div class="card step" style="--c:#8b5cf6"><h4><i></i>Uma vez só</h4><p>Cada nota de empenho é contada uma única vez, mesmo se aparecer em mais de uma base.</p></div>
+    </div>
+  </section>
+
+  <!-- 8 GALERIA INSTITUCIONAL -->
+  <section class="slide" data-notes="As seções institucionais da página inicial: explicam o painel em linguagem cidadã e abrem canais de contato.">
+    <div class="kicker a left">Portal público</div>
+    <h2 class="title a up" style="--d:.15s">Explicar antes de <span class="grad">mostrar</span></h2>
+    <div class="gallery">
+      <div class="gal a flip" style="--d:.35s"><div class="browser" style="--ry:14deg"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="view"><img src="img/05-sobre.jpg" alt=""></div></div><h4>Transparência em Foco</h4><p>Objetivo, fonte dos dados e regras de saneamento, com o botão “Entenda o Processo”.</p><span class="bp">Fonte declarada</span></div>
+      <div class="gal a flip" style="--d:.55s"><div class="browser" style="--ry:6deg"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="view"><img src="img/04-controle.jpg" alt=""></div></div><h4>Controle Interno</h4><p>Monitoramento das contratações, Res. TC 319/2026 e foco no resultado final.</p><span class="bp">Governança visível</span></div>
+      <div class="gal a flip" style="--d:.75s"><div class="browser" style="--ry:-6deg"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="view"><img src="img/06-glossario.jpg" alt=""></div></div><h4>Glossário + Dicionário</h4><p>Ano e ciclo cultural, valor liquidado, data limite de pagamento. Dicionário de dados em PDF.</p><span class="bp">Linguagem cidadã</span></div>
+      <div class="gal a flip" style="--d:.95s"><div class="browser" style="--ry:-14deg"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="view"><img src="img/07-contato.jpg" alt=""></div></div><h4>Canais de Contato</h4><p>E-mail, telefone, e-SIC (Lei de Acesso) e Ouvidoria para manifestações e denúncias.</p><span class="bp">Controle social</span></div>
+    </div>
+  </section>
+
+  <!-- 9 TOUR: DASHBOARD TOPO -->
+  <section class="slide" data-tour="dash" data-notes="O dashboard completo. Destaque a fonte e a data de atualização sempre visíveis."></section>
+
+  <!-- 10 TOUR: MAPA -->
+  <section class="slide" data-tour="mapa" data-notes="O mapa é o centro da navegação: clicar em um município filtra o painel inteiro."></section>
+
+  <!-- 11 FONTE ÚNICA -->
+  <section class="slide" data-notes="Fonte única da verdade: um filtro aplicado em qualquer lugar atualiza todos os componentes ao mesmo tempo. Ninguém vê números de recortes diferentes na mesma tela.">
+    <div class="kicker a left">Arquitetura</div>
+    <h2 class="title a up" style="--d:.15s">Um clique, <span class="grad">o painel inteiro</span> responde</h2>
+    <div class="sot a blur" style="--d:.4s">
+      <svg viewBox="0 0 1680 720" preserveAspectRatio="none">
+        <path class="ln" d="M840 360 L 230 150"/><path class="ln" d="M840 360 L 230 570"/><path class="ln" d="M840 360 L 1450 150"/><path class="ln" d="M840 360 L 1450 570"/><path class="ln" d="M840 360 L 840 640"/>
+        <path class="pulse" style="--dl:0s" d="M840 360 L 230 150"/><path class="pulse" style="--dl:.15s" d="M840 360 L 1450 150"/><path class="pulse" style="--dl:.3s" d="M840 360 L 230 570"/><path class="pulse" style="--dl:.45s" d="M840 360 L 1450 570"/><path class="pulse" style="--dl:.6s" d="M840 360 L 840 640"/>
+      </svg>
+      <div class="node center" style="left:50%;top:50%"><div class="box"><div class="e">👆</div><b>Filtro aplicado</b><span>no mapa, ranking, gráfico, KPI ou barra do topo</span></div></div>
+      <div class="node" style="left:13.7%;top:20.8%;--dl:.3s"><div class="box"><div class="e">🗺️</div><b>Mapa</b><span>zoom no município</span></div></div>
+      <div class="node" style="left:86.3%;top:20.8%;--dl:.45s"><div class="box"><div class="e">🔢</div><b>Indicadores</b><span>recalculados</span></div></div>
+      <div class="node" style="left:13.7%;top:79.2%;--dl:.6s"><div class="box"><div class="e">📈</div><b>Gráficos</b><span>mês, ano, ciclo</span></div></div>
+      <div class="node" style="left:86.3%;top:79.2%;--dl:.75s"><div class="box"><div class="e">🏆</div><b>Rankings</b><span>municípios e artistas</span></div></div>
+      <div class="node" style="left:50%;top:91%;--dl:.9s"><div class="box"><div class="e">📋</div><b>Tabela</b><span>empenhos do recorte</span></div></div>
+    </div>
+  </section>
+
+  <!-- 12 TOUR: BI -->
+  <section class="slide" data-tour="bi" data-notes="O Modo BI concentra tudo em uma tela, pensado para análise e para auditoria."></section>
+
+  <!-- 13 ABAS BI -->
+  <section class="slide" data-notes="As abas trocam sozinhas. Comente cada uma enquanto passa.">
+    <div class="kicker a left">Modo BI · abas</div>
+    <h2 class="title a up" style="--d:.15s">Cinco olhares sobre <span class="grad">os mesmos dados</span></h2>
+    <div class="tabs a up" style="--d:.3s" id="biTabs"></div>
+    <div class="bi-wrap">
+      <div class="browser bi-shots a zoom" style="--d:.45s"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">🔒 <b>empetur-painel.vercel.app</b>/dashboard</div></div><div class="view" id="biView"></div></div>
+      <div class="bi-text a right" style="--d:.6s" id="biText"></div>
+    </div>
+  </section>
+
+  <!-- 14 TOUR: TABELA -->
+  <section class="slide" data-tour="tabela" data-notes="A tabela é a prova: cada linha leva ao número do empenho, que pode ser conferido no e-Fisco."></section>
+
+  <!-- 15 RES 319 ART 6 -->
+  <section class="slide" data-res319 data-notes="Esta é a boa prática mais importante para quem emite o empenho: o histórico precisa trazer os oito dados do Art. 6º. É dele que o painel e o TCE leem as informações.">
+    <div class="kicker a left">Resolução TC nº 319/2026 · Art. 6º</div>
+    <h2 class="title a up" style="--d:.15s">O empenho bem escrito <span class="grad">alimenta o painel</span></h2>
+    <div class="ne-wrap">
+      <div class="card doc a left" style="--d:.35s">
+        <div class="dh"><span>Nota de empenho · campo histórico</span><em>Modelo do Anexo I</em></div>
+        <div class="typed" id="typed"></div>
+      </div>
+      <div class="a right" style="--d:.5s">
+        <div class="fields" id="fields"></div>
+        <div class="paras">
+          <div class="para step"><b>§ 1º</b> Faltou dado? É <b>limitação à transparência</b> e obstrução ao controle externo e social.</div>
+          <div class="para step"><b>§ 2º</b> Nas contratações do Estado, o <b>município do evento</b> é obrigatório no empenho.</div>
+          <div class="para step"><b>§ 3º</b> Acima de <b>5 salários mínimos</b>: um empenho <b>por apresentação</b>, mesmo com contrato de vários shows.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16 ANTES X DEPOIS -->
+  <section class="slide" data-notes="Exemplo fictício. À esquerda o histórico genérico: o painel não consegue saber quem tocou, onde e quando. À direita o modelo do Anexo I: todos os campos são lidos automaticamente.">
+    <div class="kicker a left">Na prática</div>
+    <h2 class="title a up" style="--d:.15s">Mesmo show, <span class="grad">dois resultados</span></h2>
+    <div class="vs">
+      <div class="col bad a left" style="--d:.35s">
+        <span class="tag">✕ Histórico genérico</span>
+        <div class="txt">PAGTO REF. APRESENTACAO ARTISTICA NO CICLO JUNINO CONF. PROCESSO EM ANEXO.</div>
+        <div class="out step"><div class="oh"><span>Artista</span><span>Município</span><span>Data</span><span>Duração</span></div><div class="or"><span class="ni">NÃO IDENTIFICADO</span><span class="ni">—</span><span class="ni">—</span><span class="ni">—</span></div></div>
+        <div class="warn step">⚠️ Sem artista, local e data, o registro perde rastreabilidade e o TCE considera limitação à transparência.</div>
+      </div>
+      <div class="mid a zoom" style="--d:.6s"><div class="arrow"></div>VS<div class="arrow"></div></div>
+      <div class="col good a right" style="--d:.5s">
+        <span class="tag">✓ Modelo Anexo I</span>
+        <div class="txt">… PARA O EVENTO <mark>SÃO JOÃO DE CARUARU 2027</mark>. ATRAÇÃO: <mark>BANDA EXEMPLO</mark>. LOCAL: <mark>PÁTIO DO FORRÓ, CARUARU</mark>. DATA: <mark>23/06/2027</mark>. HORÁRIO: <mark>22:00</mark>. DURAÇÃO: <mark>01:30</mark>. CONTRATO <mark>12/2027</mark>. PROCESSO <mark>345/2027</mark>.</div>
+        <div class="out step"><div class="oh"><span>Artista</span><span>Município</span><span>Data</span><span>Duração</span></div><div class="or"><span class="ok">Banda Exemplo</span><span class="ok">Caruaru</span><span class="ok">23/06/2027</span><span class="ok">01:30</span></div></div>
+        <div class="warn okk step">✅ Painel, TCE e cidadão leem a mesma informação, sem planilha paralela.</div>
+      </div>
+    </div>
+    <div class="foot-note">Exemplo ilustrativo, com nomes e números fictícios.</div>
+  </section>
+
+  <!-- 17 ACESSIBILIDADE -->
+  <section class="slide" data-notes="Recursos de acessibilidade e inclusão. O botão de acessibilidade pode ser arrastado pela tela.">
+    <div class="kicker a left">Inclusão</div>
+    <h2 class="title a up" style="--d:.15s">Acessível para <span class="grad">qualquer cidadão</span></h2>
+    <div class="feat">
+      <div class="card a pop" style="--d:.3s;--c:#3b82f6"><div class="icon">🤟</div><h4>VLibras</h4><p>Tradução do conteúdo para a Língua Brasileira de Sinais.</p></div>
+      <div class="card a pop" style="--d:.42s;--c:#f59e0b"><div class="icon">◐</div><h4>Alto contraste</h4><p>Também escala de cinza, destaque de links e ocultar imagens.</p></div>
+      <div class="card a pop" style="--d:.54s;--c:#22c55e"><div class="icon">Aa</div><h4>Leitura ajustável</h4><p>Fonte legível, tamanho da fonte, espaçamento de letras e altura da linha.</p></div>
+      <div class="card a pop" style="--d:.66s;--c:#8b5cf6"><div class="icon">🌐</div><h4>Português e inglês</h4><p>Troca de idioma em um clique, no topo do portal.</p></div>
+      <div class="card a pop" style="--d:.78s;--c:#ec4899"><div class="icon">📱</div><h4>Celular</h4><p>Layout próprio para telas pequenas, com barra de filtros compacta.</p></div>
+      <div class="card a pop" style="--d:.9s;--c:#22c3f3"><div class="icon">🧭</div><h4>Tutorial guiado</h4><p>Na primeira visita, um tour mostra filtros, mapa e tabela passo a passo.</p></div>
+      <div class="card a pop" style="--d:1.02s;--c:#14b8a6"><div class="icon">💡</div><h4>Sugestões</h4><p>Botão flutuante para o cidadão propor melhorias ao painel.</p></div>
+      <div class="card a pop" style="--d:1.14s;--c:#ef4444"><div class="icon">🛟</div><h4>Falha honesta</h4><p>Se uma base não carregar, o painel avisa em vez de mostrar números parciais.</p></div>
+    </div>
+  </section>
+
+  <!-- 18 LGPD + DADOS ABERTOS -->
+  <section class="slide" data-notes="Equilíbrio entre abrir os dados e proteger dados pessoais. Tudo que o painel filtra continua acessível na Base Bruta, com aviso explicando a diferença.">
+    <div class="kicker a left">Dados abertos com privacidade</div>
+    <h2 class="title a up" style="--d:.15s">Abrir o gasto, <span class="grad">proteger a pessoa</span></h2>
+    <div class="feat" style="grid-template-columns:repeat(4,1fr)">
+      <div class="card a flip" style="--d:.3s;--c:#22c55e"><div class="icon">📄</div><h4>CSV e Excel</h4><p>A tabela filtrada vai para CSV (dados abertos) ou .XLSX em um clique.</p></div>
+      <div class="card a flip" style="--d:.45s;--c:#3b82f6"><div class="icon">🖨️</div><h4>Relatório em PDF</h4><p>O Modo BI exporta um relatório pronto para anexar a processos.</p></div>
+      <div class="card a flip" style="--d:.6s;--c:#f59e0b"><div class="icon">🗄️</div><h4>Base Bruta</h4><p>Todos os registros do e-Fisco, com aviso explicando por que tem mais linhas.</p></div>
+      <div class="card a flip" style="--d:.75s;--c:#8b5cf6"><div class="icon">📘</div><h4>Dicionário de dados</h4><p>PDF oficial com campos, chaves e origens, para auditores e desenvolvedores.</p></div>
+      <div class="card a flip" style="--d:.9s;--c:#ec4899"><div class="icon">🪪</div><h4>CPF mascarado</h4><p>Mascarado no navegador e de novo no servidor. CNPJ segue visível.</p></div>
+      <div class="card a flip" style="--d:1.05s;--c:#22c3f3"><div class="icon">🍪</div><h4>Cookies opcionais</h4><p>Analytics só com aceite. “Recusar” tem o mesmo destaque que aceitar.</p></div>
+      <div class="card a flip" style="--d:1.2s;--c:#14b8a6"><div class="icon">⚖️</div><h4>Base legal clara</h4><p>Modais de privacidade explicam a base legal e o contato do encarregado (DPO).</p></div>
+      <div class="card a flip" style="--d:1.35s;--c:#ef4444"><div class="icon">🔗</div><h4>Fonte e data</h4><p>e-Fisco PE, atualização mensal e data da última carga em todas as telas.</p></div>
+    </div>
+  </section>
+
+  <!-- 19 ADMIN -->
+  <section class="slide" data-notes="Como a equipe da AECI atualiza o painel todo mês. Há um vídeo-manual na pasta video-manual com o passo a passo gravado.">
+    <div class="kicker a left">Área administrativa · /admin</div>
+    <h2 class="title a up" style="--d:.15s">Atualizar sem <span class="grad">abrir a planilha</span></h2>
+    <div class="flow">
+      <div class="fstep a up" style="--d:.5s;--c:#22c3f3"><div class="b">🧾<small>1</small></div><h4>Gerar no e-Fisco</h4><p>Planilha de uma categoria: Carnaval, São João, PE Meu País…</p></div>
+      <div class="fstep a up" style="--d:.9s;--c:#3b82f6"><div class="b">📎<small>2</small></div><h4>Anexar no /admin</h4><p>Escolher o exercício e enviar o .xls (ou .xlsx/.csv).</p></div>
+      <div class="fstep a up" style="--d:1.3s;--c:#8b5cf6"><div class="b">🔍<small>3</small></div><h4>Conferir a prévia</h4><p>Linhas, apresentações e total liquidado, antes e depois.</p></div>
+      <div class="fstep a up" style="--d:1.7s;--c:#ec4899"><div class="b">💾<small>4</small></div><h4>Gravar</h4><p>Troca só as categorias do arquivo, mascara CPF e registra a data.</p></div>
+      <div class="fstep a up" style="--d:2.1s;--c:#22c55e"><div class="b">↩️<small>5</small></div><h4>Histórico</h4><p>Quem fez, quando, e botão para desfazer a última carga.</p></div>
+    </div>
+    <div class="locks">
+      <div class="card step"><div class="e">🛑</div><div><h4>Travas automáticas</h4><p>Bloqueia se faltar coluna ou houver linha sem categoria. Pede confirmação se cair mais de 10%.</p></div></div>
+      <div class="card step"><div class="e">🔐</div><div><h4>Acesso seguro</h4><p>Login com nome e senha, 5 tentativas e bloqueio de 15 min, sessão de 2 horas.</p></div></div>
+      <div class="card step"><div class="e">📅</div><div><h4>Ano novo com cuidado</h4><p>Criar o exercício, publicar a aba na web e só então “Incluir no painel”.</p></div></div>
+    </div>
+  </section>
+
+  <!-- 20 CHECKLIST -->
+  <section class="slide" data-notes="Resumo das boas práticas por público. Pode ficar na tela durante as perguntas.">
+    <div class="kicker a left">Resumo</div>
+    <h2 class="title a up" style="--d:.15s">Checklist de <span class="grad">boas práticas</span></h2>
+    <div class="checks">
+      <div class="card a flip" style="--d:.3s"><h3><span class="e">✍️</span>Quem emite o empenho</h3><ul>
+        <li style="--d:.8s"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15"/><path d="M10 17.5l5 5 9-10"/></svg>Seguir o modelo do Anexo I da Res. TC 319/2026</li>
+        <li style="--d:1s"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15"/><path d="M10 17.5l5 5 9-10"/></svg>Data dd/mm/aaaa, hora e duração HH:MM</li>
+        <li style="--d:1.2s"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15"/><path d="M10 17.5l5 5 9-10"/></svg>Nome do evento sempre igual nos empenhos do mesmo evento</li>
+        <li style="--d:1.4s"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15"/><path d="M10 17.5l5 5 9-10"/></svg>Município do show informado</li>
+        <li style="--d:1.6s"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15"/><path d="M10 17.5l5 5 9-10"/></svg>Um empenho por apresentação acima de 5 SM</li></ul></div>
+      <div class="card a flip" style="--d:.5s"><h3><span class="e">🔄</span>Quem atualiza</h3><ul>
+        <li style="--d:1.8s"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15"/><path d="M10 17.5l5 5 9-10"/></svg>Atualizar todo mês pelo /admin</li>
+        <li style="--d:2s"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15"/><path d="M10 17.5l5 5 9-10"/></svg>Ler a prévia antes de gravar</li>
+        <li style="--d:2.2s"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15"/><path d="M10 17.5l5 5 9-10"/></svg>Investigar quedas acima de 10%</li>
+        <li style="--d:2.4s"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15"/><path d="M10 17.5l5 5 9-10"/></svg>Publicar a aba antes de incluir um ano</li>
+        <li style="--d:2.6s"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15"/><path d="M10 17.5l5 5 9-10"/></svg>Nunca deixar dado interno na planilha pública</li></ul></div>
+      <div class="card a flip" style="--d:.7s"><h3><span class="e">🔎</span>Quem consulta</h3><ul>
+        <li style="--d:2.8s"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15"/><path d="M10 17.5l5 5 9-10"/></svg>Conferir “Filtros ativos” antes de citar um número</li>
+        <li style="--d:3s"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15"/><path d="M10 17.5l5 5 9-10"/></svg>Citar fonte e data de atualização</li>
+        <li style="--d:3.2s"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15"/><path d="M10 17.5l5 5 9-10"/></svg>Usar o nº do empenho para rastrear</li>
+        <li style="--d:3.4s"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15"/><path d="M10 17.5l5 5 9-10"/></svg>Lembrar: valor exibido = liquidado</li>
+        <li style="--d:3.6s"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15"/><path d="M10 17.5l5 5 9-10"/></svg>Exportar CSV/Excel em vez de copiar da tela</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 21 FIM -->
+  <section class="slide" data-notes="Encerramento. Deixe o link na tela durante as perguntas.">
+    <div class="end">
+      <div class="burst" id="burst"></div>
+      <div class="kicker a down" style="--d:.1s">Transparência é prática diária</div>
+      <h1 class="a blur" style="--d:.3s;margin-top:30px">Obrigado<span class="grad">!</span></h1>
+      <div class="url a zoom" style="--d:.7s">🔗 empetur-painel.vercel.app</div>
+      <div class="contacts a up" style="--d:1s"><span class="chip">✉️ empetur@empetur.pe.gov.br</span><span class="chip">📞 (81) 3182-8000</span><span class="chip">🛡️ Controle Interno · AECI</span></div>
+    </div>
+  </section>
+
+  <div id="wipe"></div>
+  <div id="brand"><img src="img/empeturlogobranca.png" alt=""><span>Painel de Contratações Artísticas</span></div>
+  <div id="hud"><span class="count"><b id="cur">1</b> / <span id="tot">1</span></span></div>
+  <div id="progress"></div>
+</div>
+</div>
+<div id="notes"><b>NOTAS DO APRESENTADOR</b><span id="notesText"></span></div>
+<div id="help">→ / espaço avançar · ← voltar · F tela cheia · N notas</div>
+
+<script>
+/* ---------- conteúdo dos tours (x, y em % da captura) ---------- */
+const TOURS = {
+  hero: { img: "img/01-hero.jpg", url: "/", kicker: "Portal · página inicial", title: 'A porta de <span class="grad">entrada</span>', items: [
+    { x: 22, y: 24, z: 2.2, t: "Selo da norma", d: "A primeira coisa que o cidadão vê é a base legal: Transparência Ativa · Resolução TC nº 319/2026.", bp: "Base legal visível" },
+    { x: 54, y: 7.5, z: 2.4, t: "Menu enxuto", d: "Início, Painel e Gestão. Três caminhos, sem labirinto de páginas." },
+    { x: 68, y: 7.5, z: 2.6, t: "PT · EN", d: "O portal inteiro troca de idioma em um clique.", bp: "Acesso ampliado" },
+    { x: 79, y: 7.5, z: 2.4, t: "Acessar Dados", d: "Atalho direto para o dashboard completo, de qualquer ponto do portal." },
+    { x: 29, y: 70, z: 2, t: "Contadores ao vivo", d: "Apresentações, municípios e artistas calculados na hora, com a mesma regra do dashboard.", bp: "Um número, uma regra" },
+    { x: 98, y: 45, z: 2.8, t: "VLibras", d: "Tradução para Libras disponível em todas as páginas.", bp: "Acessibilidade" },
+    { x: 3.5, y: 94, z: 2.8, t: "Sugestões", d: "A lâmpada abre um formulário para o cidadão propor melhorias.", bp: "Participação social" },
+  ]},
+  consulta: { img: "img/03-consulta.jpg", url: "/#painel", kicker: "Portal · Consulta Rápida", title: 'Onde, o quê e <span class="grad">quando</span>', items: [
+    { x: 50, y: 42, z: 1.7, t: "Seis filtros pesquisáveis", d: "Município, ciclo, ano, data, artista e razão social. Dá para digitar ou escolher na lista.", bp: "Busca simples" },
+    { x: 9.5, y: 67, z: 2.6, t: "Limpar", d: "Um clique volta para a visão completa, sem recarregar a página." },
+    { x: 79, y: 67, z: 2.4, t: "Painel Avançado", d: "Leva ao dashboard com mapas, gráficos e Modo BI." },
+    { x: 24, y: 81, z: 2.1, t: "Extrato de Empenhos", d: "Lista oficial baseada no e-Fisco. Clicar em um item da tabela já refina a busca.", bp: "Dado oficial" },
+    { x: 80, y: 82, z: 2.6, t: "Contador de registros", d: "Mostra quantos de quantos registros estão na tela. Carrega aos poucos para não travar.", bp: "Recorte explícito" },
+  ]},
+  dash: { img: "img/10-dash-topo.jpg", url: "/dashboard", kicker: "Dashboard · Modo Padrão", title: 'Tudo à vista, <span class="grad">com contexto</span>', items: [
+    { x: 40, y: 3.6, z: 1.6, t: "Barra de filtros fixa", d: "Oito filtros sempre no topo. Valem para todas as visões e abas.", bp: "Filtro único" },
+    { x: 85.5, y: 3.6, z: 2.8, t: "BI ↔ Padrão", d: "Alterna entre a visão guiada e a visão analítica compacta. A escolha fica salva." },
+    { x: 91, y: 8.4, z: 2.8, t: "Fonte e data", d: "e-Fisco PE · atualização mensal · data da última carga, sempre visíveis.", bp: "Fonte e data declaradas" },
+    { x: 50, y: 39, z: 1.6, t: "Indicadores", d: "Apresentações, artistas, municípios e top destino, recalculados a cada filtro." },
+    { x: 16, y: 48.5, z: 2.6, t: "Filtros ativos", d: "Diz em texto qual recorte está na tela, ou “visão completa”.", bp: "Recorte explícito" },
+    { x: 40, y: 80, z: 1.5, t: "Mapa de Pernambuco", d: "Distribuição territorial das apresentações. Clique para filtrar." },
+  ]},
+  mapa: { img: "img/11-dash-mapa.jpg", url: "/dashboard", kicker: "Dashboard · território e tempo", title: 'O mapa é o <span class="grad">filtro</span>', items: [
+    { x: 52, y: 30, z: 1.6, t: "Mapa de calor", d: "Todos os municípios de PE desenhados. Clicar em um filtra o painel inteiro e dá zoom no centro da cidade.", bp: "Exploração visual" },
+    { x: 11, y: 42, z: 2.6, t: "Legenda por faixas", d: "0, 1 a 4, 5 a 14, 15 a 29 e 30+ shows. Leitura imediata sem decorar números." },
+    { x: 88, y: 37, z: 1.9, t: "Ranking de municípios", d: "Recife, Olinda, Paulista… Clicar no nome também filtra." },
+    { x: 37, y: 83, z: 1.8, t: "Apresentações por mês", d: "Mostra a sazonalidade: picos no Carnaval e no São João." },
+    { x: 81, y: 83, z: 1.8, t: "Série histórica", d: "Volume por ano, para comparar exercícios." },
+  ]},
+  bi: { img: "img/13-bi-geral.jpg", url: "/dashboard · Modo BI", kicker: "Dashboard · Modo BI", title: 'Uma tela, <span class="grad">a análise toda</span>', items: [
+    { x: 50, y: 11.5, z: 1.7, t: "Cinco abas", d: "Visão geral, Temporal, Territorial, Artistas e Tabela." },
+    { x: 8.5, y: 28, z: 2.2, t: "KPIs compactos", d: "Apresentações, artistas e municípios na lateral, sempre visíveis." },
+    { x: 8.5, y: 70, z: 2.2, t: "Transparência ao cidadão", d: "Respostas diretas por registro: quem, onde, quanto, horário e duração.", bp: "Res. TC 319/2026" },
+    { x: 91, y: 41.5, z: 2.6, t: "Exportar BI em PDF", d: "Relatório pronto para anexar a processos e auditorias.", bp: "Dados abertos" },
+    { x: 34, y: 55, z: 2, t: "Base Bruta e Exportar", d: "Acesso à base completa do e-Fisco e download da tabela filtrada." },
+  ]},
+  tabela: { img: "img/17-bi-tabela.jpg", url: "/dashboard · Tabela", kicker: "Dashboard · histórico", title: 'Cada linha é <span class="grad">rastreável</span>', items: [
+    { x: 7.5, y: 37.5, z: 2.6, t: "Número do empenho", d: "Ex.: 2023NE000694. Com ele, qualquer pessoa confere o registro no e-Fisco e no Diário Oficial.", bp: "Rastreabilidade" },
+    { x: 22, y: 37.5, z: 2.4, t: "Credor e documento", d: "Razão social e CNPJ de quem recebeu. CPF de pessoa física aparece mascarado.", bp: "LGPD" },
+    { x: 46, y: 37.5, z: 2.4, t: "Município e ciclo", d: "Onde foi e em qual ciclo festivo: São João, Carnaval, PE Meu País…" },
+    { x: 72, y: 37.5, z: 2.4, t: "Data e prazo", d: "Data do evento e data limite de pagamento: até 30 dias após a apresentação." },
+    { x: 95.5, y: 35, z: 2.6, t: "Valor liquidado", d: "O valor oficial é o liquidado: serviço já atestado.", bp: "Valor oficial" },
+    { x: 84, y: 19, z: 2.2, t: "Busca e exportação", d: "Busca com 3+ letras libera o histórico completo. Base Bruta e Exportar (CSV/Excel) ao lado." },
+  ]},
+};
+
+/* ---------- monta slides de tour ---------- */
+document.querySelectorAll("[data-tour]").forEach((s) => {
+  const T = TOURS[s.dataset.tour];
+  s.innerHTML = `<div class="tour">
+    <div class="lcol">
+      <div class="head"><div class="kicker a left">${T.kicker}</div><h2 class="a up" style="--d:.12s">${T.title}</h2></div>
+      <div class="browser a blur" style="--d:.3s"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url">🔒 <b>empetur-painel.vercel.app</b>${T.url.replace(/^\/?/, "/").replace(/^\/\//, "/")}</div></div>
+        <div class="view"><div class="cam"><img src="${T.img}" alt="">
+          ${T.items.map((it, i) => `<div class="pin" style="left:${it.x}%;top:${it.y}%">${i + 1}</div>`).join("")}
+          <div class="spot"></div></div></div></div>
+    </div>
+    <div class="panel a right" style="--d:.45s">
+      <div class="items">${T.items.map((it, i) => `<div class="item"><div class="n">${i + 1}</div><h4>${it.t}</h4><div class="body"><p>${it.d}</p>${it.bp ? `<span class="bp">${it.bp}</span>` : ""}</div></div>`).join("")}</div>
+      <div class="hint"><span class="kbd">→</span> próximo ponto <span class="kbd">←</span> voltar</div>
+    </div></div>`;
+  s.tour = T;
+});
+
+/* ---------- abas BI ---------- */
+const BI = [
+  { n: "Visão Geral", img: "img/13-bi-geral.jpg", h: "Visão Geral", p: "Mapa, ranking, gráficos e tabela juntos. Ideal para responder perguntas na hora.", li: ["KPIs na lateral", "Top municípios em rosca", "Apresentações por ciclo"] },
+  { n: "Temporal", img: "img/14-bi-temporal.jpg", h: "Temporal", p: "Quando acontecem as apresentações: mês a mês, ano a ano e por ciclo.", li: ["Sazonalidade mensal", "Série histórica anual", "Comparação de ciclos"] },
+  { n: "Territorial", img: "img/11-dash-mapa.jpg", h: "Territorial", p: "Onde o recurso chegou. Mapa de calor e ranking de municípios clicáveis.", li: ["Interiorização dos shows", "Zoom automático no município", "Legenda por faixas"] },
+  { n: "Artistas", img: "img/16-bi-artistas.jpg", h: "Artistas", p: "Quem mais se apresentou e quais credores mais aparecem.", li: ["Top artistas", "Top 5 credores", "Respostas diretas ao cidadão"] },
+  { n: "Tabela", img: "img/17-bi-tabela.jpg", h: "Tabela", p: "O histórico completo, com nº de empenho, credor, município, datas e valor liquidado.", li: ["Busca livre", "Exportar CSV / Excel", "Acesso à Base Bruta"] },
+];
+document.getElementById("biTabs").innerHTML = BI.map((b) => `<div class="tab">${b.n}<span class="pg"></span></div>`).join("");
+document.getElementById("biView").innerHTML = BI.map((b) => `<img src="${b.img}" alt="">`).join("");
+document.getElementById("biText").innerHTML = BI.map((b) => `<div class="t"><h3>${b.h}</h3><p>${b.p}</p><ul>${b.li.map((l) => `<li>${l}</li>`).join("")}</ul></div>`).join("");
+let biTimer = null, biIdx = 0;
+function biShow(i) {
+  biIdx = i;
+  ["#biTabs .tab", "#biView img", "#biText .t"].forEach((sel) => document.querySelectorAll(sel).forEach((el, k) => el.classList.toggle("on", k === i)));
+}
+function biStart() { biStop(); biShow(0); biTimer = setInterval(() => biShow((biIdx + 1) % BI.length), 3400); }
+function biStop() { clearInterval(biTimer); biTimer = null; }
+
+/* ---------- empenho Art. 6º ---------- */
+const NE = [
+  ["REFERENTE A CONTRATAÇÃO ARTÍSTICA PARA O EVENTO "], ["SÃO JOÃO DE CARUARU 2027", 3], [". ATRAÇÃO: "], ["BANDA EXEMPLO", 5], [". LOCAL: "], ["PÁTIO DO FORRÓ, CARUARU/PE", 2],
+  [". DATA: "], ["23/06/2027", 0], [". HORÁRIO: "], ["22:00", 1], [". DURAÇÃO: "], ["01:30", 4], [". CONTRATO "], ["12/2027", 7], [". PROCESSO "], ["345/2027", 6], ["."],
+];
+const FIELDS = [
+  ["I", "Data", "dd/mm/aaaa", "#22c3f3"], ["II", "Hora", "HH:MM", "#3b82f6"], ["III", "Local", "endereço preciso", "#22c55e"], ["IV", "Evento", "nome uniforme", "#f59e0b"],
+  ["V", "Duração", "HH:MM", "#14b8a6"], ["VI", "Atração", "nome artístico", "#ec4899"], ["VII", "Processo", "nº/ano", "#8b5cf6"], ["VIII", "Contrato", "nº/ano", "#ef4444"],
+];
+document.getElementById("fields").innerHTML = FIELDS.map((f) => `<div class="fld" style="--c:${f[3]}"><div class="k">${f[0]}</div><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join("");
+let typeRun = 0;
+async function typeNE() {
+  const run = ++typeRun, box = document.getElementById("typed"), flds = document.querySelectorAll("#fields .fld");
+  box.innerHTML = ""; flds.forEach((f) => f.classList.remove("hl"));
+  const caret = document.createElement("span"); caret.className = "caret";
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  await wait(900);
+  for (const [txt, fi] of NE) {
+    const span = document.createElement("span");
+    if (fi !== undefined) { span.className = "f"; span.style.setProperty("--c", FIELDS[fi][3]); }
+    box.appendChild(span); box.appendChild(caret);
+    for (const ch of txt) { if (run !== typeRun) return; span.textContent += ch; await wait(fi !== undefined ? 34 : 16); }
+    if (fi !== undefined) { span.classList.add("hl"); flds[fi].classList.add("hl"); await wait(260); }
+  }
+}
+
+/* ---------- confete final ---------- */
+const burst = document.getElementById("burst"), cols = ["#22c3f3", "#3b82f6", "#8b5cf6", "#ec4899", "#f59e0b", "#22c55e"];
+for (let i = 0; i < 46; i++) {
+  const a = (i / 46) * Math.PI * 2, r = 420 + Math.random() * 520, el = document.createElement("i");
+  el.style.cssText = `--c:${cols[i % cols.length]};--tx:${Math.cos(a) * r}px;--ty:${Math.sin(a) * r * .62}px;--d:${(Math.random() * 1.6).toFixed(2)}s`;
+  burst.appendChild(el);
+}
+
+/* ---------- motor da apresentação ---------- */
+const slides = [...document.querySelectorAll(".slide")];
+const stage = document.getElementById("stage");
+let cur = 0, step = 0;
+document.getElementById("tot").textContent = slides.length;
+
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%, -50%) scale(${s})`; }
+addEventListener("resize", fit); new ResizeObserver(fit).observe(document.documentElement); fit();
+
+function stepsOf(s) { return s.tour ? s.tour.items.length : s.querySelectorAll(".step").length; }
+
+function applyTour(s, i) {
+  const T = s.tour, cam = s.querySelector(".cam"), spot = s.querySelector(".spot");
+  const pins = s.querySelectorAll(".pin"), items = s.querySelectorAll(".item");
+  pins.forEach((p, k) => { p.classList.toggle("show", i > 0 && k < i); p.classList.toggle("cur", k === i - 1); });
+  items.forEach((it, k) => { it.classList.toggle("done", k < i - 1); it.classList.toggle("cur", k === i - 1); });
+  if (i === 0) { cam.style.transform = "none"; spot.style.setProperty("--r", "2000px"); return; }
+  const it = T.items[i - 1], z = it.z || 1.8, lim = 50 - 50 / z;
+  const tx = Math.max(-lim, Math.min(lim, 50 - it.x)), ty = Math.max(-lim, Math.min(lim, 50 - it.y));
+  cam.style.transform = `scale(${z}) translate(${tx}%, ${ty}%)`;
+  spot.style.setProperty("--x", it.x + "%"); spot.style.setProperty("--y", it.y + "%"); spot.style.setProperty("--r", (150 / z) + "px");
+  const cs = items[i - 1]; cs && cs.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+function applyStep(s, i) {
+  if (s.tour) return applyTour(s, i);
+  s.querySelectorAll(".step").forEach((el, k) => el.classList.toggle("on", k < i));
+}
+
+function countUp(s) {
+  s.querySelectorAll(".count").forEach((el, k) => {
+    const to = +el.dataset.to, t0 = performance.now() + 500 + k * 200, dur = 2000;
+    el.textContent = "0";
+    const f = (now) => { const p = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - Math.pow(1 - p, 4);
+      el.textContent = Math.round(to * e).toLocaleString("pt-BR"); if (p < 1 && slides[cur] === s) requestAnimationFrame(f); else if (p >= 1) el.textContent = to.toLocaleString("pt-BR"); };
+    requestAnimationFrame(f);
+  });
+}
+
+function go(n, st = 0, dir = 1) {
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  const changed = n !== cur || !slides[n].classList.contains("active");
+  if (changed) {
+    slides.forEach((s, k) => { s.classList.toggle("active", k === n); s.classList.toggle("prev", k < n); });
+    const w = document.getElementById("wipe"); w.className = ""; void w.offsetWidth; w.className = dir > 0 ? "go" : "back";
+    const s = slides[n];
+    if (s.querySelector("#biTabs")) biStart(); else biStop();
+    if (s.hasAttribute("data-res319")) typeNE(); else typeRun++;
+    if (s.querySelector(".count")) countUp(s);
+    cur = n;
+  }
+  stage.classList.toggle("first", n === 0);
+  step = st; applyStep(slides[n], step);
+  document.getElementById("cur").textContent = n + 1;
+  document.getElementById("progress").style.width = ((n + (stepsOf(slides[n]) ? step / (stepsOf(slides[n]) + 1) : 0)) / (slides.length - 1)) * 100 + "%";
+  document.getElementById("notesText").textContent = slides[n].dataset.notes || "";
+  history.replaceState(null, "", "#" + (n + 1));
+}
+function next() { if (step < stepsOf(slides[cur])) go(cur, step + 1); else if (cur < slides.length - 1) go(cur + 1, 0, 1); }
+function prev() { if (step > 0) go(cur, step - 1); else if (cur > 0) go(cur - 1, stepsOf(slides[cur - 1]), -1); }
+
+addEventListener("keydown", (e) => {
+  if (["ArrowRight", "PageDown", " ", "Enter", "ArrowDown"].includes(e.key)) { e.preventDefault(); next(); }
+  else if (["ArrowLeft", "PageUp", "Backspace", "ArrowUp"].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === "Home") go(0); else if (e.key === "End") go(slides.length - 1);
+  else if (e.key.toLowerCase() === "f") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  else if (e.key.toLowerCase() === "n") document.getElementById("notes").classList.toggle("on");
+});
+addEventListener("click", (e) => { if (e.clientX < innerWidth * 0.3) prev(); else next(); });
+setTimeout(() => document.getElementById("help").classList.add("hide"), 6000);
+
+const start = parseInt(location.hash.slice(1), 10);
+go(Number.isFinite(start) ? start - 1 : 0);
+</script>
+</body>
+</html>
