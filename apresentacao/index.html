@@ -637,6 +637,9 @@ if (location.protocol.startsWith("http")) {
   document.getElementById("pairMsg").textContent = "O controle pelo celular só funciona com a apresentação aberta pelo link publicado.";
 }
 
+// ?controle no link já abre o QR, para quem não tem teclado à mão
+if (new URLSearchParams(location.search).has("controle")) pair.classList.add("on");
+
 const start = parseInt(location.hash.slice(1), 10);
 go(Number.isFinite(start) ? start - 1 : 0);
 </script>
