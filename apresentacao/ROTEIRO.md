@@ -5,7 +5,7 @@ Tempo total: cerca de 10 minutos. Cada **[clique]** é um toque no passador (ou 
 ## Antes de começar
 
 1. No computador, abra o link da apresentação (projeto na Vercel, ver abaixo) e aperte **F** para tela cheia.
-2. Aperte **C**: aparece um QR code. Escaneie com o celular, que abre a tela com **Voltar** e **Avançar**. O celular pode estar no 4G; o computador precisa de internet (se a rede do local falhar, use o roteador do celular).
+2. Aperte **C** (ou abra o link com `?controle` no fim, ex.: `empeturpainel-apresentacao.vercel.app/?controle`): aparece um QR code. Escaneie com o celular, que abre a tela com **Voltar** e **Avançar**. O celular pode estar no 4G; o computador precisa de internet (se a rede do local falhar, use o roteador do celular).
 3. Quando o celular conecta, o QR some sozinho e aparece "📱 celular conectado" no canto da tela. O teclado e um passador comum continuam funcionando junto.
 
 Se o celular desconectar, ele tenta de novo sozinho. Se não voltar, aperte **C** de novo no computador e escaneie.
