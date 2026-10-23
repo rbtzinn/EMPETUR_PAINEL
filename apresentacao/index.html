@@ -266,6 +266,14 @@ h2.title { font-size: 66px; line-height: 1.06; font-weight: 800; margin-top: 22p
 #notes b { color: #7cc8f8; font: 700 13px/1 var(--mono); letter-spacing: .14em; display: block; margin-bottom: 8px; }
 #help { position: fixed; top: 16px; right: 16px; z-index: 50; font: 500 13px/1.5 var(--mono); color: #e6efff; background: rgba(11,31,58,.85); padding: 10px 14px; border-radius: 10px; transition: opacity 1s; }
 #help.hide { opacity: 0; pointer-events: none; }
+#rc { display: none; margin-right: 14px; color: var(--teal); }
+#rc.on { display: inline; }
+#pair { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; background: rgba(11,31,58,.55); backdrop-filter: blur(6px); }
+#pair.on { display: grid; }
+#pair .box { width: min(440px, 90vw); padding: 34px; border-radius: 28px; background: #fff; text-align: center; box-shadow: 0 40px 90px -30px rgba(2,8,23,.6); }
+#pair .box svg { width: 100%; height: auto; display: block; }
+#pair h3 { font: 800 26px/1.2 var(--display); margin-bottom: 22px; }
+#pair p { font: 500 16px/1.5 var(--text); color: var(--mute); margin-top: 20px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } #flood { display: none; } }
 </style>
 </head>
@@ -431,12 +439,13 @@ h2.title { font-size: 66px; line-height: 1.06; font-weight: 800; margin-top: 22p
 
   <div id="flood"><div class="band b1"></div><div class="band b2"></div></div>
   <div id="brand"><img src="img/empeturlogo.png" alt=""><span>Painel de Contratações Artísticas</span></div>
-  <div id="hud"><b id="cur">1</b> / <span id="tot">1</span></div>
+  <div id="hud"><span id="rc">📱 celular conectado</span><b id="cur">1</b> / <span id="tot">1</span></div>
   <div id="progress"></div>
 </div>
 </div>
 <div id="notes"><b>NOTAS DO APRESENTADOR</b><span id="notesText"></span></div>
-<div id="help">→ / espaço avançar · ← voltar · F tela cheia · N notas</div>
+<div id="help">→ / espaço avançar · ← voltar · F tela cheia · N notas · C controle pelo celular</div>
+<div id="pair"><div class="box"><h3>Controle pelo celular</h3><div id="pairQr"></div><p id="pairMsg">Conectando…</p></div></div>
 
 <script>
 /* ---------- conteúdo dos tours (x, y em % da captura) ---------- */
@@ -573,6 +582,7 @@ function go(n, st = 0, dir = 1) {
   document.getElementById("progress").style.width = ((n + (stepsOf(slides[n]) ? step / (stepsOf(slides[n]) + 1) : 0)) / (slides.length - 1)) * 100 + "%";
   document.getElementById("notesText").textContent = slides[n].dataset.notes || "";
   history.replaceState(null, "", "#" + (n + 1));
+  sendState();
 }
 function next() { if (step < stepsOf(slides[cur])) go(cur, step + 1); else if (cur < slides.length - 1) go(cur + 1, 0, 1); }
 function prev() { if (step > 0) go(cur, step - 1); else if (cur > 0) go(cur - 1, stepsOf(slides[cur - 1]), -1); }
@@ -583,9 +593,49 @@ addEventListener("keydown", (e) => {
   else if (e.key === "Home") go(0, 0, -1); else if (e.key === "End") go(slides.length - 1);
   else if (e.key.toLowerCase() === "f") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
   else if (e.key.toLowerCase() === "n") document.getElementById("notes").classList.toggle("on");
+  else if (e.key.toLowerCase() === "c" || (e.key === "Escape" && pair.classList.contains("on"))) pair.classList.toggle("on");
 });
-addEventListener("click", (e) => { if (e.clientX < innerWidth * 0.3) prev(); else next(); });
+addEventListener("click", (e) => { if (pair.contains(e.target)) { if (e.target === pair) pair.classList.remove("on"); return; } if (e.clientX < innerWidth * 0.3) prev(); else next(); });
 setTimeout(() => document.getElementById("help").classList.add("hide"), 6000);
+
+/* ---------- controle pelo celular (só com a página publicada) ---------- */
+// O celular abre controle.html#<id> pelo QR (tecla C) e manda "next"/"prev" via PeerJS.
+const pair = document.getElementById("pair");
+let remote = null;
+function sendState() { if (remote && remote.open) remote.send({ cur: cur + 1, tot: slides.length }); }
+function loadScript(src) { return new Promise((ok, fail) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); }); }
+function startRemote() {
+  let id = null;
+  try { id = sessionStorage.getItem("controle-id"); } catch {}
+  if (!id) { id = "empetur-" + Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem("controle-id", id); } catch {} }
+  const msg = document.getElementById("pairMsg"), peer = new Peer(id);
+  peer.on("open", () => {
+    const q = qrcode(0, "M"); q.addData(`${location.origin}/controle.html#${id}`); q.make();
+    document.getElementById("pairQr").innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+    msg.textContent = "Aponte a câmera do celular. Ele pode estar no 4G.";
+  });
+  peer.on("connection", (c) => {
+    c.on("open", () => {
+      if (remote && remote !== c) remote.close();
+      remote = c; pair.classList.remove("on"); document.getElementById("rc").classList.add("on"); sendState();
+    });
+    c.on("data", (m) => { if (m && m.a === "next") next(); else if (m && m.a === "prev") prev(); });
+    c.on("close", () => { if (remote === c) { remote = null; document.getElementById("rc").classList.remove("on"); } });
+  });
+  peer.on("disconnected", () => setTimeout(() => !peer.destroyed && peer.reconnect(), 1500));
+  peer.on("error", (e) => {
+    // id ainda preso no servidor (página recarregada): tenta de novo em instantes
+    if (e.type === "unavailable-id") { peer.destroy(); setTimeout(startRemote, 4000); }
+    else if (["network", "server-error", "socket-error"].includes(e.type)) msg.textContent = "Sem conexão com a internet. O passador e o teclado continuam funcionando.";
+  });
+}
+if (location.protocol.startsWith("http")) {
+  Promise.all([loadScript("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"), loadScript("https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js")])
+    .then(startRemote)
+    .catch(() => { document.getElementById("pairMsg").textContent = "Não foi possível carregar o controle. O passador e o teclado continuam funcionando."; });
+} else {
+  document.getElementById("pairMsg").textContent = "O controle pelo celular só funciona com a apresentação aberta pelo link publicado.";
+}
 
 const start = parseInt(location.hash.slice(1), 10);
 go(Number.isFinite(start) ? start - 1 : 0);

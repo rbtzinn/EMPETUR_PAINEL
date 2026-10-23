@@ -2,7 +2,21 @@
 
 Tempo total: cerca de 10 minutos. Cada **[clique]** é um toque no passador (ou → no teclado). Nos slides 2, 5 e 7 os cliques revelam partes do mesmo slide antes de passar para o próximo.
 
-Antes de começar: abra `apresentacao/index.html` no navegador, aperte **F** para tela cheia e clique uma vez na página para o passador funcionar.
+## Antes de começar
+
+1. No computador, abra o link da apresentação (projeto na Vercel, ver abaixo) e aperte **F** para tela cheia.
+2. Aperte **C**: aparece um QR code. Escaneie com o celular, que abre a tela com **Voltar** e **Avançar**. O celular pode estar no 4G; o computador precisa de internet (se a rede do local falhar, use o roteador do celular).
+3. Quando o celular conecta, o QR some sozinho e aparece "📱 celular conectado" no canto da tela. O teclado e um passador comum continuam funcionando junto.
+
+Se o celular desconectar, ele tenta de novo sozinho. Se não voltar, aperte **C** de novo no computador e escaneie.
+
+### Publicar na Vercel (uma vez só)
+
+1. Na Vercel, *Add New > Project* e importe o repositório `empetur_painel`.
+2. Em *Root Directory*, escolha `apresentacao`. Em *Framework Preset*, deixe *Other*, sem comando de build.
+3. Dê um nome ao projeto (ex.: `empetur-apresentacao`) e clique em *Deploy*. O link fica `https://empetur-apresentacao.vercel.app`.
+
+A Vercel publica o que está na `main`. Links de preview de outras branches pedem login na Vercel, então o celular não abre o controle por eles.
 
 ---
 

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b1f3a">
+<title>Controle da apresentação</title>
+<style>
+:root {
+  --bg: #0b1f3a;
+  --ink: #e6efff;
+  --mute: #8fa6c8;
+  --blue: #1d74d8;
+  --sky: #38bdf8;
+  --teal: #14b8a6;
+  --amber: #f59e0b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif; overscroll-behavior: none; user-select: none; }
+body { display: flex; flex-direction: column; gap: 14px; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+
+header { display: flex; justify-content: space-between; align-items: center; font-size: 15px; color: var(--mute); }
+.st { display: flex; align-items: center; gap: 8px; }
+.st i { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); }
+.st.ok i { background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+.count { font-size: 15px; } .count b { color: var(--ink); font-size: 20px; }
+
+button { border: 0; border-radius: 24px; color: #fff; font: 700 26px/1 system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 12px; touch-action: manipulation; transition: transform .08s, filter .2s; }
+button:active { transform: scale(.97); filter: brightness(1.15); }
+button:disabled { filter: grayscale(1) brightness(.6); }
+#prev { flex: 1; background: #1a3459; }
+#next { flex: 2.2; background: linear-gradient(160deg, var(--sky), var(--blue)); font-size: 34px; }
+button svg { width: 34px; height: 34px; stroke: currentColor; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.msg { text-align: center; font-size: 15px; line-height: 1.5; color: var(--mute); min-height: 22px; }
+</style>
+</head>
+<body>
+<header><span class="st" id="st"><i></i><span id="stText">Conectando…</span></span><span class="count" id="count"></span></header>
+<button id="prev" disabled><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Voltar</button>
+<button id="next" disabled>Avançar<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<p class="msg" id="msg"></p>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const target = location.hash.slice(1);
+const st = document.getElementById("st"), stText = document.getElementById("stText"), msg = document.getElementById("msg");
+const btns = [document.getElementById("prev"), document.getElementById("next")];
+let peer = null, conn = null, retry = null;
+
+function status(ok, text) {
+  st.classList.toggle("ok", ok); stText.textContent = text;
+  btns.forEach((b) => (b.disabled = !ok));
+}
+
+function connect() {
+  clearTimeout(retry);
+  if (!peer || peer.destroyed) return;
+  if (peer.disconnected) { peer.reconnect(); return; }
+  if (conn && conn.open) return;
+  status(false, "Conectando…");
+  conn = peer.connect(target, { reliable: true });
+  conn.on("open", () => { status(true, "Conectado"); msg.textContent = ""; });
+  conn.on("data", (m) => { if (m && m.cur) document.getElementById("count").innerHTML = `<b>${m.cur}</b> / ${m.tot}`; });
+  conn.on("close", () => { status(false, "Reconectando…"); retry = setTimeout(connect, 2000); });
+}
+
+function send(a) {
+  if (!conn || !conn.open) return connect();
+  conn.send({ a });
+  if (navigator.vibrate) navigator.vibrate(15);
+}
+
+if (!target) {
+  status(false, "Sem apresentação");
+  msg.textContent = "Abra esta página pelo QR code que aparece na apresentação (tecla C no computador).";
+} else if (typeof Peer === "undefined") {
+  status(false, "Sem internet");
+  msg.textContent = "Não foi possível carregar o controle. Confira a internet do celular.";
+} else {
+  peer = new Peer();
+  peer.on("open", connect);
+  peer.on("disconnected", () => { status(false, "Reconectando…"); retry = setTimeout(() => peer.reconnect(), 2000); });
+  peer.on("error", (e) => {
+    if (e.type === "peer-unavailable") msg.textContent = "A apresentação não está aberta ou o QR code é antigo. Aperte C no computador e escaneie de novo.";
+    else msg.textContent = "Falha na conexão. Tentando de novo…";
+    status(false, "Reconectando…"); retry = setTimeout(connect, 3000);
+  });
+}
+
+btns[0].addEventListener("click", () => send("prev"));
+btns[1].addEventListener("click", () => send("next"));
+
+// mantém a tela do celular acesa e reconecta ao voltar para a aba
+let lock = null;
+async function keepAwake() { try { lock = await navigator.wakeLock.request("screen"); } catch {} }
+keepAwake();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { keepAwake(); connect(); } });
+</script>
+</body>
+</html>
