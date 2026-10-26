@@ -290,10 +290,10 @@ export const en = {
     efisco: "e-Fisco PE Portal",
     copyright: "All rights reserved.",
     team: [
-      { name: "Karla Sabino", role: "AECI Head" },
+      { name: "Juliano Ferro", role: "AECI Head" },
       { name: "Monique Ferraz", role: "AECI Deputy" },
       { name: "Renan Santos", role: "AECI Member" },
-      { name: "Roberto Gabriel", role: "AECI Member" },
+      { name: "Gabriel Farias", role: "AECI Member" },
       { name: "Renata Borba", role: "AECI Member" },
     ],
   },

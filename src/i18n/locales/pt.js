@@ -296,10 +296,10 @@ export const pt = {
     efisco: "Portal e-Fisco PE",
     copyright: "Todos os direitos reservados.",
     team: [
-      { name: "Karla Sabino", role: "Titular AECI" },
+      { name: "Juliano Ferro", role: "Titular AECI" },
       { name: "Monique Ferraz", role: "Adjunta AECI" },
       { name: "Renan Santos", role: "Membro AECI" },
-      { name: "Roberto Gabriel", role: "Membro AECI" },
+      { name: "Gabriel Farias", role: "Membro AECI" },
       { name: "Renata Borba", role: "Membro AECI" },
     ],
   },
