@@ -15,6 +15,11 @@ DESTINO = ORIGEM / "otimizadas"
 LARGURAS = (800, 1600)
 QUALIDADE = 72
 
+# Fotos que ocupam a tela inteira (abertura da home): versão na largura
+# original, com qualidade maior, gravada como <slug>-tela.webp.
+TELA_CHEIA = {"brincantes-pesqueira-silla-cadengue-fundarpe-2"}
+QUALIDADE_TELA = 82
+
 
 def slug(nome: str) -> str:
     ascii_ = unicodedata.normalize("NFKD", nome).encode("ascii", "ignore").decode()
@@ -33,6 +38,10 @@ def main() -> None:
                     copia = copia.resize((largura, altura), Image.LANCZOS)
                 saida = DESTINO / f"{slug(foto.stem)}-{largura}.webp"
                 copia.save(saida, "WEBP", quality=QUALIDADE, method=6)
+                print(f"{saida.name}: {saida.stat().st_size // 1024} KB")
+            if slug(foto.stem) in TELA_CHEIA:
+                saida = DESTINO / f"{slug(foto.stem)}-tela.webp"
+                img.save(saida, "WEBP", quality=QUALIDADE_TELA, method=6)
                 print(f"{saida.name}: {saida.stat().st_size // 1024} KB")
 
 

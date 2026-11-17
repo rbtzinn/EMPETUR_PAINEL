@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLanguage } from "../../contexts/LanguageContext";
-import { fotoLeve } from "../../utils/fotos";
+import { fotoLeve, fotoTela } from "../../utils/fotos";
 import "./aberturaCena.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -19,10 +19,11 @@ gsap.registerPlugin(ScrollTrigger);
  * com movimento reduzido ou em alto contraste, a abertura é estática.
  */
 
+// Foto em 1800 px (a de Olinda tinha só 1024 px e borrava em tela cheia).
 const FOTO = {
-  src: "/images/Carnaval Olinda - Arquimedes Santos.jpg",
-  alt: "Carnaval de Olinda",
-  credito: "Arquimedes Santos",
+  src: "/images/Brincantes PESQUEIRA - Silla Cadengue - Fundarpe 2.jpg",
+  alt: "Brincantes de Pesqueira",
+  credito: "Silla Cadengue / Fundarpe",
 };
 
 function dividirTitulo(titulo) {
@@ -140,7 +141,7 @@ export default function AberturaCena({ apresentacoes, municipios, artistas }) {
         // Estado inicial das cenas (o HTML guarda o estado final).
         gsap.set(q("[data-zoom-letras]"), { scale: 1, svgOrigin: `${tela.w / 2} ${tela.h / 2}` });
         gsap.set(q("[data-janela-cheia]"), { opacity: 0 });
-        gsap.set(q("[data-foto-mascara]"), { scale: 1.25, svgOrigin: `${tela.w / 2} ${tela.h / 2}` });
+        gsap.set(q("[data-foto-mascara]"), { scale: 1.1, svgOrigin: `${tela.w / 2} ${tela.h / 2}` });
         gsap.set(q("[data-sombra-titulo]"), { opacity: 1 });
         gsap.set(q("[data-escurecer]"), { opacity: 0 });
         gsap.set(q("[data-quadro]"), { yPercent: 40, opacity: 0 });
@@ -278,8 +279,8 @@ export default function AberturaCena({ apresentacoes, municipios, artistas }) {
               {linhas.map((texto, i) => (
                 <text
                   key={texto}
-                  x="5"
-                  y={i * 0.92 * 100 + 5}
+                  x="3.5"
+                  y={i * 0.92 * 100 + 3.5}
                   className="abertura-letras abertura-sombra"
                   fontSize="100"
                 >
@@ -294,7 +295,7 @@ export default function AberturaCena({ apresentacoes, municipios, artistas }) {
             <image
               data-foto-mascara
               className="abertura-foto"
-              href={fotoLeve(FOTO.src, w > 900 ? 1600 : 800)}
+              href={w > 600 ? fotoTela(FOTO.src) : fotoLeve(FOTO.src, 1600)}
               x="0"
               y="0"
               width={w}

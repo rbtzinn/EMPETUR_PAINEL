@@ -29,7 +29,6 @@ const PARADAS = [
   { municipio: "Recife", festa: "PE Meu País no Carnaval", src: "/images/PE Meu País no carnaval RECIFE - Alyne Pinheiro - SecultPE.jpg", credito: "Alyne Pinheiro / SecultPE", foco: "50% 40%" },
   { municipio: "Nazaré da Mata", festa: "Maracatus de baque solto", src: "/images/Maracatus NAZARÉ DA MATA - Ray Evllyn - SecultPE 2.jpg", credito: "Ray Evllyn / SecultPE", foco: "50% 35%" },
   { municipio: "Caruaru", festa: "Alto do Moura", src: "/images/Alto do Moura - Jorge Pinho.jpg", credito: "Jorge Pinho", foco: "50% 50%" },
-  { municipio: "Brejo da Madre de Deus", festa: "Nova Jerusalém", src: "/images/nova Jerusalém - Jorge Pinho.jpg", credito: "Jorge Pinho", foco: "50% 50%" },
   { municipio: "Pesqueira", festa: "Brincantes de Pesqueira", src: "/images/Brincantes PESQUEIRA - Silla Cadengue - Fundarpe.jpg", credito: "Silla Cadengue / Fundarpe", foco: "50% 40%" },
   { municipio: "Petrolina", festa: "Festa em Petrolina", src: "/images/Petrolina - Emerson Leite.jpg", credito: "Emerson Leite", foco: "50% 50%" },
 ];
@@ -145,7 +144,7 @@ export default function RotaMapa({ porMunicipio }) {
         gsap.set(acesos, { opacity: 0 });
         gsap.set(cartoes, { autoAlpha: 0, y: 40 });
         // Câmera: começa perto do litoral e abre até o estado inteiro no Sertão.
-        const ZOOMS = [3.2, 2.6, 2.1, 1.7, 1.35, 1];
+        const ZOOMS = [3.2, 2.5, 1.9, 1.4, 1];
         const camera = mapa.paradas.map((p, i) => {
           const k = ZOOMS[i] ?? 1;
           if (k === 1) return { scale: 1, x: 0, y: 0 };

@@ -14,5 +14,8 @@ export function fotoLeve(src, largura = 800) {
   return `/images/otimizadas/${slug(arquivo)}-${largura}.webp`;
 }
 
+// Versão na largura original, para foto em tela cheia.
+export const fotoTela = (src) => fotoLeve(src, "tela");
+
 export const fotoSrcSet = (src) =>
   `${fotoLeve(src, 800)} 800w, ${fotoLeve(src, 1600)} 1600w`;
