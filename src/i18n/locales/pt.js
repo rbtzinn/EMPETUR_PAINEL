@@ -340,6 +340,10 @@ export const pt = {
     privacy: "Política de Privacidade",
     efisco: "Portal e-Fisco PE",
     copyright: "Todos os direitos reservados.",
+    credits: {
+      idea: "Idealização",
+      dev: "Desenvolvimento",
+    },
     team: [
       { name: "Juliano Ferro", role: "Titular AECI" },
       { name: "Monique Ferraz", role: "Adjunta AECI" },

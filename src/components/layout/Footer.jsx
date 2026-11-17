@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import PrivacidadeModal from "../ui/PrivacidadeModal";
 import { useLanguage } from "../../contexts/LanguageContext";
+import CreditosPainel from "../ui/CreditosPainel";
 
 export default function Footer() {
   const [isPrivacidadeOpen, setIsPrivacidadeOpen] = useState(false);
@@ -126,9 +127,12 @@ export default function Footer() {
         </div>
 
         <div className="relative z-10 mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-4 border-t-2 border-white/15 pt-6 md:flex-row">
-          <p className="text-center text-sm text-[#D6E8F4] md:text-left">
-            © {new Date().getFullYear()} EMPETUR. {t.footer.copyright}
-          </p>
+          <div className="flex flex-col items-center gap-1 md:items-start">
+            <p className="text-center text-sm text-[#D6E8F4] md:text-left">
+              © {new Date().getFullYear()} EMPETUR. {t.footer.copyright}
+            </p>
+            <CreditosPainel className="text-center text-xs text-[#B9D8EC] md:text-left [&_.creditos-nome]:font-semibold [&_.creditos-nome]:text-[#E6F1F8]" />
+          </div>
           <div className="flex flex-wrap justify-center gap-4 sm:gap-8">
             <button
               type="button"

@@ -27,9 +27,7 @@ const chave = (nome) => normalizarMunicipio(canonizarMunicipio(nome));
 
 const PARADAS = [
   { municipio: "Recife", festa: "PE Meu País no Carnaval", src: "/images/PE Meu País no carnaval RECIFE - Alyne Pinheiro - SecultPE.jpg", credito: "Alyne Pinheiro / SecultPE", foco: "50% 40%" },
-  { municipio: "Olinda", festa: "Carnaval de Olinda", src: "/images/Passista Olinda - Arquimedes Santos.jpg", credito: "Arquimedes Santos", foco: "50% 35%" },
   { municipio: "Nazaré da Mata", festa: "Maracatus de baque solto", src: "/images/Maracatus NAZARÉ DA MATA - Ray Evllyn - SecultPE 2.jpg", credito: "Ray Evllyn / SecultPE", foco: "50% 35%" },
-  { municipio: "Bezerros", festa: "Papangus de Bezerros", src: "/images/Papangus BEZERROS - Alyne Pinheiro - SecultPE.jpg", credito: "Alyne Pinheiro / SecultPE", foco: "50% 30%" },
   { municipio: "Caruaru", festa: "Alto do Moura", src: "/images/Alto do Moura - Jorge Pinho.jpg", credito: "Jorge Pinho", foco: "50% 50%" },
   { municipio: "Brejo da Madre de Deus", festa: "Nova Jerusalém", src: "/images/nova Jerusalém - Jorge Pinho.jpg", credito: "Jorge Pinho", foco: "50% 50%" },
   { municipio: "Pesqueira", festa: "Brincantes de Pesqueira", src: "/images/Brincantes PESQUEIRA - Silla Cadengue - Fundarpe.jpg", credito: "Silla Cadengue / Fundarpe", foco: "50% 40%" },
@@ -147,7 +145,7 @@ export default function RotaMapa({ porMunicipio }) {
         gsap.set(acesos, { opacity: 0 });
         gsap.set(cartoes, { autoAlpha: 0, y: 40 });
         // Câmera: começa perto do litoral e abre até o estado inteiro no Sertão.
-        const ZOOMS = [3.4, 3.2, 2.8, 2.3, 2, 1.7, 1.4, 1];
+        const ZOOMS = [3.2, 2.6, 2.1, 1.7, 1.35, 1];
         const camera = mapa.paradas.map((p, i) => {
           const k = ZOOMS[i] ?? 1;
           if (k === 1) return { scale: 1, x: 0, y: 0 };

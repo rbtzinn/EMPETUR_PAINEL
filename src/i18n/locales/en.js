@@ -334,6 +334,10 @@ export const en = {
     privacy: "Privacy Policy",
     efisco: "e-Fisco PE Portal",
     copyright: "All rights reserved.",
+    credits: {
+      idea: "Concept",
+      dev: "Development",
+    },
     team: [
       { name: "Juliano Ferro", role: "AECI Head" },
       { name: "Monique Ferraz", role: "AECI Deputy" },
