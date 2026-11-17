@@ -1,242 +1,207 @@
 import React from "react";
 import {
-  Calendar,
-  DollarSign,
-  Layers,
-  MapPin,
-  ShieldAlert,
-  User,
-} from "lucide-react";
-import {
   calculatePaymentDeadline,
   formatCurrency,
   maskDocument,
 } from "../../../utils/dashboardFormatters";
 import { INITIAL_QUICK_TABLE_ROWS } from "../../../constants/dashboard";
 
+// Tábua de pagamentos: cada linha lê "nome ..... valor", com o rastro
+// (empenho, contratado, município, ciclo, data) logo abaixo.
 export default function PanelRecordsTable({
   dadosExibidos,
   filtrados,
   filtros,
-  temFiltroAtivo,
   setFiltros,
   t,
   isEnglish,
   aindaTemMaisResultados,
   onShowMore,
 }) {
+  const toggle = (field, value) =>
+    setFiltros((current) => ({
+      ...current,
+      [field]: current[field] === value ? "" : value,
+    }));
+
   const headers = [
-    { field: "artista", icon: <User size={14} />, label: t.panelSection.table.artistHeader },
-    {
-      field: "nomeCredor",
-      icon: <ShieldAlert size={14} />,
-      label: t.panelSection.table.contractorHeader,
-      title: "Documento anonimizado (LGPD)",
-    },
-    { field: "municipio", icon: <MapPin size={14} />, label: t.panelSection.table.municipalityHeader },
-    { field: "ciclo", icon: <Layers size={14} />, label: t.panelSection.table.cycleHeader },
-    { field: "dataEvento", icon: <Calendar size={14} />, label: t.panelSection.table.dateHeader },
+    { field: "artista", label: t.panelSection.table.artistHeader },
+    { field: "nomeCredor", label: t.panelSection.table.contractorHeader, title: "Documento anonimizado (LGPD)" },
+    { field: "municipio", label: t.panelSection.table.municipalityHeader },
+    { field: "ciclo", label: t.panelSection.table.cycleHeader },
+    { field: "dataEvento", label: t.panelSection.table.dateHeader },
   ];
 
+  const deadline = (item) =>
+    calculatePaymentDeadline(item.dataEvento, {
+      pendingLabel: t.common.pendingDefinition,
+      fallbackLabel: t.common.consultCommitment,
+    });
+
+  const filterButton =
+    "text-left underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:decoration-[#00AEEF] focus-visible:decoration-[#00AEEF]";
+
   return (
-    <div className="hc-tabela-card flex flex-col overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_24px_60px_-48px_rgba(11,35,65,0.35)]">
+    <div className="hc-tabela-card tabua border-2 border-[#0B2341] bg-white">
       <style>{`
-        body.contraste-negativo .hc-filtered-column-header {
-          background-color: #ffea00 !important;
-          color: #000 !important;
-          box-shadow: inset 0 -3px 0 #000 !important;
-        }
-        body.contraste-negativo .hc-tabela-header .hc-filtered-column-header,
-        body.contraste-negativo .hc-tabela-header .hc-filtered-column-header.hc-tabela-header,
-        body.contraste-negativo .hc-filtered-column-header .lucide,
-        body.contraste-negativo .hc-filtered-column-header span {
-          color: #000 !important;
-        }
+        body.contraste-negativo .tabua-cabeca { background: #000 !important; border-bottom: 2px solid #ffea00 !important; }
+        body.contraste-negativo .hc-filtered-column-header { background-color: #ffea00 !important; color: #000 !important; }
+        body.contraste-negativo .hc-filtered-column-header * { color: #000 !important; }
       `}</style>
 
-      <div className="relative flex flex-col items-start justify-between gap-4 border-b border-slate-100/80 p-6 md:flex-row md:items-center md:p-8">
+      <div className="tabua-cabeca flex flex-col gap-3 bg-[#0B2341] px-5 py-5 text-white sm:flex-row sm:items-end sm:justify-between md:px-7">
         <div>
-          <h3 className="mb-1 text-2xl font-black tracking-tight text-[#0B2341] hc-text-destaque">
-            {t.panelSection.table.title}
-          </h3>
-          <p className="text-sm font-medium text-slate-400 hc-text-destaque">
+          <h3 className="letreiro text-3xl md:text-4xl">{t.panelSection.table.title}</h3>
+          <p className="mt-2 text-sm text-[#D6E8F4] hc-text-destaque">
             {t.panelSection.table.subtitle}
           </p>
         </div>
-        <div className="hc-tabela-card flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50/80 px-5 py-2.5 text-[#00AEEF]">
-          <span className="text-xs font-black uppercase tracking-widest hc-text-destaque">
-            {dadosExibidos.length}/{filtrados.length} {t.common.records}
+        <p className="numero-placa shrink-0 text-2xl text-[#00AEEF] hc-text-destaque" aria-live="polite">
+          {dadosExibidos.length}
+          <span className="text-[#D6E8F4]">/{filtrados.length}</span>{" "}
+          <span className="font-sans text-sm font-medium normal-case text-[#D6E8F4] [font-stretch:100%]">
+            {t.common.records}
           </span>
-        </div>
+        </p>
       </div>
 
       {filtrados.length > INITIAL_QUICK_TABLE_ROWS && (
-        <div className="border-b border-slate-100/80 bg-slate-50/80 px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-slate-400 md:px-8">
+        <p className="border-b border-[#0B2341]/15 px-5 py-3 text-sm text-[#42536b] md:px-7">
           {isEnglish
             ? `Showing ${dadosExibidos.length} of ${filtrados.length} records. Use Show more to load more results.`
             : `Exibindo ${dadosExibidos.length} de ${filtrados.length} registros. Use Mostrar mais para carregar mais resultados.`}
-        </div>
+        </p>
       )}
 
-      <div
-        className="h-[650px] overflow-x-auto overflow-y-auto bg-slate-50/30 scrollbar-moderna"
-        tabIndex={0}
-        role="region"
-        aria-label="Tabela de registros (role para ver mais)"
-      >
-        <table className="w-full min-w-[1050px] border-collapse text-left">
-          <thead className="hc-tabela-header sticky top-0 z-10 bg-white/95 shadow-sm shadow-slate-100 backdrop-blur-md">
-            <tr>
-              {headers.map((header) => (
-                <th
-                  key={header.label}
-                  className={`whitespace-nowrap px-6 py-5 text-[10px] font-black uppercase tracking-widest transition-colors hc-tabela-header ${
-                    filtros?.[header.field]
-                      ? "hc-filtered-column-header bg-sky-50 text-[#00AEEF] shadow-[inset_0_-3px_0_#00AEEF]"
-                      : "text-slate-400"
-                  }`}
-                  title={header.title}
-                  aria-sort={filtros?.[header.field] ? "other" : undefined}
-                >
-                  <div className="flex items-center gap-2">
-                    {header.icon}
-                    <span>{header.label}</span>
-                  </div>
-                </th>
-              ))}
-              <th className="whitespace-nowrap px-6 py-5 text-right text-[10px] font-black uppercase tracking-widest text-slate-400 hc-tabela-header">
-                <div className="flex items-center justify-end gap-2">
-                  <DollarSign size={14} />
-                  {t.panelSection.table.valueHeader}
+      {dadosExibidos.length === 0 ? (
+        <div className="px-5 py-24 text-center">
+          <p className="letreiro text-4xl text-[#0B2341]">—</p>
+          <p className="mt-3 text-lg font-semibold text-[#0B2341] hc-text-destaque">
+            {t.panelSection.table.empty}
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Celular: lista de placas */}
+          <ul className="divide-y-2 divide-dotted divide-[#0B2341]/25 md:hidden">
+            {dadosExibidos.map((item) => (
+              <li key={item.id} className="hc-tabela-linha px-5 py-4">
+                <div className="flex items-end gap-2">
+                  <button type="button" onClick={() => toggle("artista", item.artista)} className={`${filterButton} min-w-0 break-words text-base font-bold leading-snug text-[#0B2341]`}>
+                    {item.artista}
+                  </button>
+                  <span className="pontilhado text-[#0B2341]" aria-hidden="true" />
+                  <span className="hc-valor numero-placa shrink-0 text-xl text-[#0B2341]">
+                    {formatCurrency(item.valor, t.locale)}
+                  </span>
                 </div>
-              </th>
-            </tr>
-          </thead>
+                <p className="mt-1.5 flex flex-wrap gap-x-2 text-[13px] leading-relaxed text-[#42536b]">
+                  <button type="button" onClick={() => toggle("municipio", item.municipio)} className={`${filterButton} font-semibold text-[#0B2341]`}>
+                    {item.municipio}
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <button type="button" onClick={() => toggle("ciclo", item.ciclo)} className={filterButton}>
+                    {item.ciclo}
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <span>{item.dataEvento}</span>
+                </p>
+                <p className="mt-1 text-[12px] text-[#42536b]">
+                  {t.panelSection.table.ne} <span className="font-semibold tabular-nums text-[#0B2341]">{item.numeroEmpenho}</span>
+                  {" · "}
+                  {item.nomeCredor}
+                </p>
+              </li>
+            ))}
+          </ul>
 
-          <tbody>
-            {dadosExibidos.length > 0 ? (
-              dadosExibidos.map((item) => (
-                <tr
-                  key={item.id}
-                  className="group hc-tabela-linha border-b border-slate-100/60 bg-white transition-colors last:border-0 hover:bg-blue-50/40"
-                >
-                  <td
-                    className="max-w-[200px] cursor-pointer px-6 py-5"
-                    onClick={() =>
-                      setFiltros((current) => ({
-                        ...current,
-                        artista: current.artista === item.artista ? "" : item.artista,
-                      }))
-                    }
+          {/* Tela larga: tabela de verdade */}
+          <div
+            className="hidden max-h-[680px] overflow-auto scrollbar-moderna md:block"
+            tabIndex={0}
+            role="region"
+            aria-label={t.panelSection.table.regionAria}
+          >
+            <table className="w-full min-w-[980px] border-collapse text-left">
+              <thead className="hc-tabela-header sticky top-0 z-10 bg-white">
+                <tr className="border-b-2 border-[#0B2341]">
+                  {headers.map((header) => (
+                    <th
+                      key={header.label}
+                      scope="col"
+                      title={header.title}
+                      className={`whitespace-nowrap px-5 py-3.5 text-[13px] font-semibold text-[#0B2341] hc-tabela-header ${
+                        filtros?.[header.field] ? "hc-filtered-column-header bg-[#00AEEF]" : ""
+                      }`}
+                    >
+                      {header.label}
+                    </th>
+                  ))}
+                  <th scope="col" className="whitespace-nowrap px-5 py-3.5 text-right text-[13px] font-semibold text-[#0B2341] hc-tabela-header">
+                    {t.panelSection.table.valueHeader}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {dadosExibidos.map((item) => (
+                  <tr
+                    key={item.id}
+                    className="hc-tabela-linha border-b-2 border-dotted border-[#0B2341]/20 align-top transition-colors last:border-0 hover:bg-[#E6F7FD]"
                   >
-                    <div className="flex flex-col gap-1.5">
-                      <span className="truncate text-sm font-bold text-[#0B2341] transition-colors group-hover:text-[#00AEEF] hc-text-destaque">
+                    <td className="max-w-[260px] px-5 py-4">
+                      <button type="button" onClick={() => toggle("artista", item.artista)} className={`${filterButton} block max-w-full text-[15px] font-bold leading-snug text-[#0B2341] hc-text-destaque`}>
                         {item.artista}
+                      </button>
+                      <span className="mt-1 block text-[12px] text-[#42536b] hc-text-destaque">
+                        {t.panelSection.table.ne}{" "}
+                        <span className="font-semibold tabular-nums text-[#0B2341]">{item.numeroEmpenho}</span>
                       </span>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 hc-text-destaque">
-                          {t.panelSection.table.ne}
-                        </span>
-                        <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wide text-slate-600 hc-tabela-card">
-                          {item.numeroEmpenho}
-                        </span>
-                      </div>
-                    </div>
-                  </td>
-
-                  <td
-                    className="max-w-[220px] cursor-pointer px-6 py-5"
-                    onClick={() =>
-                      setFiltros((current) => ({
-                        ...current,
-                        nomeCredor:
-                          current.nomeCredor === item.nomeCredor ? "" : item.nomeCredor,
-                      }))
-                    }
-                  >
-                    <div className="flex flex-col items-start gap-1.5">
-                      <span className="w-full truncate text-xs font-bold text-slate-600 transition-colors group-hover:text-[#00AEEF] hc-text-destaque">
+                    </td>
+                    <td className="max-w-[230px] px-5 py-4">
+                      <button type="button" onClick={() => toggle("nomeCredor", item.nomeCredor)} className={`${filterButton} block max-w-full text-[13px] font-semibold leading-snug text-[#0B2341] hc-text-destaque`}>
                         {item.nomeCredor}
-                      </span>
-                      <span className="rounded border border-slate-200/60 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-slate-500 hc-tabela-card hc-text-destaque">
+                      </button>
+                      <span className="mt-1 block text-[12px] tabular-nums text-[#42536b] hc-text-destaque">
                         {maskDocument(item.documentoCredor)}
                       </span>
-                    </div>
-                  </td>
-
-                  <td
-                    className="cursor-pointer px-6 py-5"
-                    onClick={() =>
-                      setFiltros((current) => ({
-                        ...current,
-                        municipio: current.municipio === item.municipio ? "" : item.municipio,
-                      }))
-                    }
-                  >
-                    <span className="text-sm font-bold text-slate-600 transition-colors group-hover:text-[#0B2341] hc-text-destaque">
-                      {item.municipio}
-                    </span>
-                  </td>
-
-                  <td
-                    className="cursor-pointer px-6 py-5 align-middle"
-                    onClick={() =>
-                      setFiltros((current) => ({
-                        ...current,
-                        ciclo: current.ciclo === item.ciclo ? "" : item.ciclo,
-                      }))
-                    }
-                  >
-                    <span className="hc-pilula inline-flex max-w-[160px] items-center justify-center truncate rounded-lg bg-slate-100 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-[#0B2341] transition-all">
-                      {item.ciclo}
-                    </span>
-                  </td>
-
-                  <td className="px-6 py-5">
-                    <div className="flex flex-col gap-1">
-                      <span className="text-sm font-bold text-[#0B2341] hc-text-destaque">
+                    </td>
+                    <td className="px-5 py-4">
+                      <button type="button" onClick={() => toggle("municipio", item.municipio)} className={`${filterButton} text-[14px] font-semibold text-[#0B2341] hc-text-destaque`}>
+                        {item.municipio}
+                      </button>
+                    </td>
+                    <td className="px-5 py-4">
+                      <button type="button" onClick={() => toggle("ciclo", item.ciclo)} className={`hc-pilula ${filterButton} text-[14px] text-[#0B2341]`}>
+                        {item.ciclo}
+                      </button>
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className="block text-[14px] font-semibold tabular-nums text-[#0B2341] hc-text-destaque">
                         {item.dataEvento}
                       </span>
-                      <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 hc-text-destaque">
-                        {t.panelSection.table.deadline}
-                        <span className="ml-1 text-amber-600 hc-text-destaque">
-                          {calculatePaymentDeadline(item.dataEvento, {
-                            pendingLabel: t.common.pendingDefinition,
-                            fallbackLabel: t.common.consultCommitment,
-                          })}
-                        </span>
+                      <span className="mt-1 block text-[12px] text-[#42536b] hc-text-destaque">
+                        {t.panelSection.table.deadline} <span className="tabular-nums">{deadline(item)}</span>
                       </span>
-                    </div>
-                  </td>
-
-                  <td className="px-6 py-5 text-right">
-                    <span className="hc-valor font-mono text-[15px] font-black text-[#00AEEF]">
-                      {formatCurrency(item.valor, t.locale)}
-                    </span>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="6" className="py-32">
-                  <div className="flex flex-col items-center justify-center px-4 text-center">
-                    <h4 className="mb-2 text-lg font-bold text-[#0B2341] hc-text-destaque">
-                      {t.panelSection.table.empty}
-                    </h4>
-                  </div>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 text-right">
+                      <span className="hc-valor numero-placa text-2xl leading-none text-[#0B2341]">
+                        {formatCurrency(item.valor, t.locale)}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       {aindaTemMaisResultados && (
-        <div className="border-t border-slate-100/80 bg-white px-6 py-5 md:px-8">
+        <div className="border-t-2 border-[#0B2341] px-5 py-4 md:px-7">
           <button
             type="button"
             onClick={onShowMore}
-            className="hc-text-destaque inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-5 text-xs font-black uppercase tracking-[0.16em] text-[#0B2341] transition-all hover:border-[#00AEEF] hover:text-[#00AEEF] active:scale-[0.98] md:w-auto"
+            className="letreiro hc-text-destaque inline-flex min-h-12 w-full items-center justify-center rounded-[3px] border-2 border-[#0B2341] px-6 text-xl text-[#0B2341] transition-colors hover:bg-[#0B2341] hover:text-white md:w-auto"
           >
             {isEnglish ? "Show more" : "Mostrar mais"}
           </button>

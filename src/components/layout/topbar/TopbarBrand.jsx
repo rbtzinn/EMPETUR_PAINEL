@@ -6,7 +6,7 @@ export default function TopbarBrand({ scrolled, onOpenModal, transparency, offic
       <button
         type="button"
         onClick={onOpenModal}
-        className="flex items-center rounded-lg outline-none transition-transform hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#00AEEF]"
+        className="flex items-center rounded-[3px]"
       >
         <img
           src="/images/empeturlogobranca.png"
@@ -20,10 +20,10 @@ export default function TopbarBrand({ scrolled, onOpenModal, transparency, offic
       <div className="hidden h-8 w-[1px] bg-white/20 sm:block" />
 
       <div className="hidden flex-col xs:flex hc-topbar-text">
-        <span className="text-[10px] font-black uppercase leading-tight tracking-tight text-white hc-topbar-text sm:text-[11px]">
+        <span className="letreiro text-base leading-none text-white hc-topbar-text sm:text-lg">
           {transparency}
         </span>
-        <span className="text-[8px] font-bold uppercase leading-tight tracking-[0.2em] text-[#00AEEF] hc-topbar-text sm:text-[9px]">
+        <span className="mt-0.5 text-xs font-medium leading-tight text-[#00AEEF] hc-topbar-text">
           {officialPanel}
         </span>
       </div>

@@ -1,0 +1,213 @@
+/* ==========================================================================
+   ABERTURA: título que vira janela + quadro de números (split-flap)
+   O estado sem GSAP é o final: foto inteira, escurecida, com o quadro.
+========================================================================== */
+.abertura {
+  position: relative;
+  background: #071a30;
+  color: #fff;
+}
+
+.abertura-palco {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  background: #0b2341;
+}
+
+.abertura-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.abertura-letras {
+  font-family: var(--font-display);
+  font-stretch: 68%;
+  font-variation-settings: "wdth" 68;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  text-anchor: middle;
+}
+
+.abertura-sombra {
+  fill: #00aeef;
+}
+
+.abertura-fundo-letras {
+  fill: #00aeef;
+}
+
+.abertura-escurecer {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(7, 26, 48, 0.92) 0%, rgba(7, 26, 48, 0.72) 55%, rgba(7, 26, 48, 0.35) 100%);
+  pointer-events: none;
+}
+
+.abertura-credito {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  margin: 0;
+  background: #0b2341;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #e6f1f8;
+}
+
+/* ---------- quadro de números ---------- */
+.abertura-quadro {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 96px 16px 48px;
+}
+
+.abertura-tabua {
+  width: min(100%, 46rem);
+  margin: 0 auto 0 0;
+  border-top: 3px solid #00aeef;
+}
+
+@media (min-width: 768px) {
+  .abertura-quadro { padding: 112px 40px 64px; }
+}
+@media (min-width: 1280px) {
+  .abertura-quadro { padding-left: max(40px, calc((100vw - 1400px) / 2 + 40px)); }
+}
+
+.abertura-linha {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 18px 0;
+  border-bottom: 2px dotted rgba(214, 232, 244, 0.35);
+}
+
+.abertura-rotulo {
+  flex-shrink: 0;
+  max-width: 11ch;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #d6e8f4;
+}
+
+@media (min-width: 768px) {
+  .abertura-rotulo { max-width: none; font-size: 18px; }
+}
+
+.abertura-linha .pontilhado {
+  color: #d6e8f4;
+}
+
+.abertura-valor {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.abertura-plaquinhas {
+  display: flex;
+  gap: 3px;
+  perspective: 600px;
+}
+
+.plaquinha {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 0.62em;
+  height: 1.12em;
+  padding: 0 0.04em;
+  border-radius: 3px;
+  background: #fff;
+  color: #0b2341;
+  font-family: var(--font-display);
+  font-stretch: 72%;
+  font-variation-settings: "wdth" 72;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: clamp(2rem, 7.4vw, 4.6rem);
+  line-height: 1;
+  white-space: pre;
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.7);
+  transform-origin: 50% 50%;
+}
+
+/* vinco do meio, como a dobra da plaquinha */
+.plaquinha::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: rgba(11, 35, 65, 0.18);
+}
+
+.plaquinha-sinal {
+  min-width: 0.34em;
+  background: transparent;
+  color: #00aeef;
+  box-shadow: none;
+}
+.plaquinha-sinal::after { display: none; }
+
+.plaquinha.virando {
+  animation: plaquinha-vira 220ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+@keyframes plaquinha-vira {
+  0% { transform: rotateX(-82deg); filter: brightness(0.7); }
+  100% { transform: rotateX(0deg); filter: brightness(1); }
+}
+
+/* ---------- pular abertura (só aparece no foco do teclado) ---------- */
+.abertura-pular {
+  position: absolute;
+  left: 16px;
+  top: 88px;
+  z-index: 130;
+  padding: 10px 14px;
+  border-radius: 3px;
+  background: #00aeef;
+  color: #0b2341;
+  font-weight: 700;
+  font-size: 14px;
+  transform: translateY(-200%);
+  opacity: 0;
+}
+.abertura-pular:focus-visible {
+  transform: none;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plaquinha.virando { animation: none; }
+}
+
+/* ---------- alto contraste ---------- */
+body.contraste-negativo .abertura,
+body.contraste-negativo .abertura-palco { background: #000 !important; }
+body.contraste-negativo .abertura-svg,
+body.contraste-negativo .abertura-escurecer { display: none !important; }
+body.contraste-negativo .abertura-credito { display: none !important; }
+body.contraste-negativo .abertura-tabua { border-color: #ffea00 !important; }
+body.contraste-negativo .abertura-rotulo,
+body.contraste-negativo .abertura-linha .pontilhado { color: #ffea00 !important; }
+body.contraste-negativo .plaquinha {
+  background: #000 !important;
+  color: #ffea00 !important;
+  border: 2px solid #ffea00;
+  box-shadow: none !important;
+}

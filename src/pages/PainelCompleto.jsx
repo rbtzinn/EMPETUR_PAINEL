@@ -20,6 +20,7 @@ import PerguntasCidadaoCard from "../components/charts/PerguntasCidadaoCard";
 import MobileDashboardFilterBar from "../components/layout/painel/MobileDashboardFilterBar";
 import DashboardLoadingScreen from "../components/layout/painel/DashboardLoadingScreen";
 import DataLoadErrorScreen from "../components/layout/painel/DataLoadErrorScreen";
+import PainelShell from "../components/layout/painel/PainelShell";
 import PainelPadraoLayout from "../components/layout/painel/PainelPadraoLayout";
 import DashboardTutorialOverlay from "../components/ui/DashboardTutorialOverlay";
 
@@ -330,6 +331,50 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
   /* ══════════════════════════════════════════════
      MODO PADRÃO / MOBILE
   ══════════════════════════════════════════════ */
+  const propsLayoutPadrao = {
+    filtrados,
+    filtros,
+    setFiltros,
+    temFiltroAtivo,
+    registrosPorCiclo,
+    registrosPorMunicipio,
+    registrosPorAno,
+    registrosPorMes,
+    registrosPorCredor,
+    dataUltimaAtualizacao,
+  };
+
+  const tutorial = (
+    <DashboardTutorialOverlay
+      isOpen={isTutorialOpen && tutorialSteps.length > 0}
+      steps={tutorialSteps}
+      texts={tutorialTexts}
+      onClose={closeTutorial}
+    />
+  );
+
+  /* ══════════════════════════════════════════════
+     MODO PADRÃO NO DESKTOP — navbar + sidebar unidas por curva
+  ══════════════════════════════════════════════ */
+  if (!isMobile && !isBIMode) {
+    return (
+      <div className="hc-bg-painel">
+        <style>{`body.contraste-negativo .hc-bg-painel { background-color: #000 !important; }`}</style>
+        <PainelShell
+          filtros={filtros}
+          setFiltros={setFiltros}
+          getOpcoes={getOpcoes}
+          limparFiltros={limparFiltros}
+          temFiltroAtivo={temFiltroAtivo}
+          dataUltimaAtualizacao={dataUltimaAtualizacao}
+        >
+          <PainelPadraoLayout {...propsLayoutPadrao} variante="shell" />
+        </PainelShell>
+        {tutorial}
+      </div>
+    );
+  }
+
   if (isMobile || !isBIMode) {
     return (
       <div className="hc-bg-painel flex min-h-screen flex-col bg-[#F3F7FA]">

@@ -1,74 +1,75 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useLanguage } from "../../contexts/LanguageContext";
 import { useDraggableButton } from "./hooks/useDraggableButton";
 import { useAccessibilityConfig } from "./hooks/useAccessibilityConfig";
 import AccessibilityButton from "./AccessibilityButton";
 import AccessibilityPanel from "./AccessibilityPanel";
+import "./accessibility.css";
 
 export default function Acessibilidade() {
-  const [menuAberto, setMenuAberto] = useState(false);
-
-  const {
-    botaoPos,
-    ignorarCliqueRef,
-    iniciarArraste,
-    moverArraste,
-    finalizarArraste,
-  } = useDraggableButton();
-
-  const {
-    config,
-    carregando,
-    atualizarConfig,
-    ajustarNumero,
-    redefinirTudo,
-  } = useAccessibilityConfig();
+  const { t } = useLanguage();
+  const painel = useRef(null);
+  const { posicaoY, eventos, arrastou } = useDraggableButton();
+  const { config, atualizarConfig, ajustarNumero, redefinirTudo } =
+    useAccessibilityConfig();
 
   useEffect(() => {
-    document.documentElement.style.setProperty(
-      "--access-toolbar-y",
-      `${botaoPos.y}px`
-    );
-  }, [botaoPos.y]);
+    const estilo = document.documentElement.style;
+    if (posicaoY !== null) {
+      estilo.setProperty("--access-toolbar-y", `${posicaoY}px`);
+    }
+    return () => estilo.removeProperty("--access-toolbar-y");
+  }, [posicaoY]);
 
   useEffect(() => {
-    document.body.classList.toggle("accessibility-menu-open", menuAberto);
+    if (!window.VLibras) return undefined;
+
+    const html = document.documentElement;
+    let estilosVLibras;
+
+    const alinharVLibras = () => {
+      const raiz = window.VLibrasWidget?.initBtn?.getRootNode();
+      if (!(raiz instanceof ShadowRoot) || !raiz.getElementById("vlibras-access")) return;
+
+      // Move o contêiner inteiro para que a área do widget não cubra as preferências.
+      estilosVLibras = document.createElement("style");
+      estilosVLibras.textContent = `
+        #vlibras-access {
+          top: calc(var(--access-toolbar-top) + 2px) !important;
+          right: calc(var(--access-toolbar-right) + var(--access-toolbar-step)) !important;
+          pointer-events: none;
+        }
+        #vlibras-button {
+          pointer-events: auto;
+        }
+      `;
+      raiz.append(estilosVLibras);
+      html.classList.add("vlibras-alinhado");
+      observador.disconnect();
+    };
+
+    const observador = new MutationObserver(alinharVLibras);
+    observador.observe(document.body, { childList: true, subtree: true });
+    alinharVLibras();
 
     return () => {
-      document.body.classList.remove("accessibility-menu-open");
+      observador.disconnect();
+      estilosVLibras?.remove();
+      html.classList.remove("vlibras-alinhado");
     };
-  }, [menuAberto]);
+  }, []);
 
   return (
     <>
-      {carregando && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/35">
-          <div className="rounded-xl bg-white px-6 py-4 shadow-2xl">
-            <span className="text-xs font-black uppercase tracking-widest text-[#0B2341]">
-              Aplicando...
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* 🔴 AQUI ESTÁ A MÁGICA: O botão só renderiza se o menu estiver FECHADO */}
-      {!menuAberto && (
-        <AccessibilityButton
-          botaoPos={botaoPos}
-          menuAberto={menuAberto}
-          onPointerDown={iniciarArraste}
-          onPointerMove={moverArraste}
-          onPointerUp={finalizarArraste}
-          onPointerCancel={finalizarArraste}
-          onClick={() => {
-            if (ignorarCliqueRef.current) return;
-            setMenuAberto((prev) => !prev);
-          }}
-        />
-      )}
-
+      <AccessibilityButton
+        label={t.accessibility.title}
+        {...eventos}
+        onClick={(event) => {
+          if (event.detail === 0 || !arrastou.current) painel.current.showModal();
+        }}
+      />
       <AccessibilityPanel
-        menuAberto={menuAberto}
-        setMenuAberto={setMenuAberto}
+        painel={painel}
         config={config}
         atualizarConfig={atualizarConfig}
         ajustarNumero={ajustarNumero}

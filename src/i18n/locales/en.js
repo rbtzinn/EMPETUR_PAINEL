@@ -50,7 +50,7 @@ export const en = {
     confirm: "Continue",
   },
   hero: {
-    badge: "Active Transparency â€¢ State Law No. 16.790/2019",
+    badge: "Active Transparency • State Law No. 16.790/2019",
     titlePrefix: "Payments Panel",
     titleHighlight: "for Events and Artistic Performances",
     description:
@@ -62,6 +62,51 @@ export const en = {
     },
     cta: "Explore the Panel",
     backgroundAlt: "Institutional panel image",
+    search: {
+      label: "Search payments by artist or municipality",
+      placeholder: "Artist, band or municipality",
+      button: "Search payments",
+    },
+    photos: {
+      credit: "Photo",
+      pause: "Pause photos",
+      play: "Resume photos",
+      next: "Next photo",
+      previous: "Previous photo",
+    },
+  },
+  abertura: {
+    aria: "Panel opening",
+    skip: "Skip the opening and go to search",
+  },
+  rota: {
+    kicker: "Festival route",
+    title: "From the coast to the Sertão",
+    note: "Amounts liquidated by EMPETUR in each municipality, across all years in the database.",
+    mapAria: "Map of Pernambuco with the route through the highlighted municipalities",
+    stop: "Stop",
+    paid: "Liquidated amount",
+    presentations: "Presentations",
+    cta: "See payments in",
+  },
+  filme: {
+    title: "The festivals of Pernambuco",
+  },
+  accessibility: {
+    title: "Accessibility preferences",
+    display: "Display",
+    typography: "Text and spacing",
+    altoContraste: "High contrast",
+    fonteLegivel: "Readable font",
+    escalaCinza: "Grayscale",
+    destacarLinks: "Highlight links",
+    ocultarImagens: "Hide images",
+    tamanhoFonte: "Font size",
+    espacamento: "Letter spacing",
+    alturaLinha: "Line height",
+    increase: "Increase",
+    decrease: "Decrease",
+    reset: "Restore defaults",
   },
   banner: {
     title: "Simple and\nfast lookup.",
@@ -99,6 +144,7 @@ export const en = {
       municipalityHeader: "Municipality",
       cycleHeader: "Cycle",
       dateHeader: "Date / Deadline",
+      regionAria: "Payments table",
       valueHeader: "Settled Amount",
       empty: "No results",
       ne: "Commitment:",
@@ -289,6 +335,10 @@ export const en = {
     privacy: "Privacy Policy",
     efisco: "e-Fisco PE Portal",
     copyright: "All rights reserved.",
+    credits: {
+      idea: "Concept",
+      dev: "Development",
+    },
     team: [
       { name: "Juliano Ferro", role: "AECI Head" },
       { name: "Monique Ferraz", role: "AECI Deputy" },
@@ -386,6 +436,24 @@ export const en = {
   dashboard: {
     loading: "Loading Official Dashboard...",
     mobileFilterButton: "Filter Results",
+    shell: {
+      navTitle: "Payments Panel",
+      skipToContent: "Skip to the panel",
+      sidebarAria: "Panel filters and sections",
+      activeCount: "{n} active",
+      onThisPage: "On this page",
+      sections: {
+        summary: "Summary",
+        map: "Map by municipality",
+        ranking: "Municipality ranking",
+        month: "By month",
+        year: "By year",
+        cycle: "By cycle",
+        creditor: "Creditors",
+        artists: "Artists",
+        table: "Payments table",
+      },
+    },
     backToSite: "Back to Site",
     tour: {
       dialogAriaLabel: "Guided dashboard tutorial",
@@ -422,9 +490,9 @@ export const en = {
         },
         default: {
           filters: {
-            title: "The filters stay pinned at the top",
+            title: "The filters live in the sidebar",
             description:
-              "Use this bar to refine the dashboard by municipality, cycle, year, creditor, artist, and event date. It is the starting point of the navigation.",
+              "Use the sidebar to refine the dashboard by municipality, cycle, year, creditor, artist, and event date. It is the starting point of the navigation.",
           },
           viewMode: {
             title: "You can switch the visualization mode",

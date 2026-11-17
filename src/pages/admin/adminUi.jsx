@@ -2,7 +2,7 @@ import React from "react";
 import { AlertTriangle, CheckCircle2, Info, Loader2, XCircle } from "lucide-react";
 
 // Vocabulário visual da área /admin. Superfície de operação: controles
-// padrão, uma família tipográfica (IBM Plex Sans, a do site), números
+// padrão, uma família tipográfica (Archivo, a do site), números
 // tabulares e cor só onde carrega estado ou dado.
 
 export const numero = (valor) => Number(valor || 0).toLocaleString("pt-BR");
@@ -12,7 +12,7 @@ export const moeda = (valor) =>
 export const ESTILO_ADMIN = `
   .adm { --adm-ink:#0B2341; --adm-ink-2:#43546D; --adm-ink-3:#5F6F86; --adm-line:#DCE3EC;
          --adm-ground:#F2F5F9; --adm-panel:#FFFFFF; --adm-accent:#00AEEF; --adm-accent-ink:#0074A3;
-         color: var(--adm-ink); background: var(--adm-ground); font-family: "IBM Plex Sans", sans-serif; }
+         color: var(--adm-ink); background: var(--adm-ground); font-family: var(--font-body); }
   .adm ::selection { background: rgba(0,174,239,.22); color: #0B2341; }
   .adm .num { font-variant-numeric: tabular-nums; }
   .adm :focus-visible { outline: 2px solid var(--adm-accent); outline-offset: 2px; border-radius: 6px; }

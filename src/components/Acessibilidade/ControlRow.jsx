@@ -1,30 +1,35 @@
-import React from "react";
 import { Minus, Plus } from "lucide-react";
 
-export default function ControlRow({ label, value, onDecrease, onIncrease }) {
+export default function ControlRow({
+  label,
+  increaseLabel,
+  decreaseLabel,
+  value,
+  min,
+  max,
+  onDecrease,
+  onIncrease,
+}) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm transition-colors hover:border-slate-300 sm:flex-row sm:items-center sm:justify-between">
-      <span className="max-w-[11rem] text-xs font-black uppercase tracking-widest leading-5 text-[#0B2341] sm:max-w-none">
-        {label}
-      </span>
-
-      <div className="ml-auto flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-1">
+    <div className="access-row">
+      <span>{label}</span>
+      <div className="access-stepper">
         <button
+          type="button"
           onClick={onDecrease}
-          className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition-all hover:bg-slate-200 hover:text-[#0B2341] active:scale-95"
-          aria-label={`Diminuir ${label}`}
+          disabled={value <= min}
+          aria-label={`${decreaseLabel}: ${label}`}
         >
-          <Minus size={16} strokeWidth={3} />
+          <Minus size={17} aria-hidden="true" />
         </button>
-
-        <span className="w-14 text-center text-sm font-black text-[#0B2341]">{value}%</span>
-
+        <output aria-label={label}>{value}%</output>
         <button
+          type="button"
           onClick={onIncrease}
-          className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#00AEEF]/10 text-[#00AEEF] transition-all hover:bg-[#00AEEF] hover:text-white active:scale-95"
-          aria-label={`Aumentar ${label}`}
+          disabled={value >= max}
+          aria-label={`${increaseLabel}: ${label}`}
         >
-          <Plus size={16} strokeWidth={3} />
+          <Plus size={17} aria-hidden="true" />
         </button>
       </div>
     </div>

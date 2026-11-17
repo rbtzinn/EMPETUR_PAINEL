@@ -9,7 +9,12 @@ import ModalSugestao from "./components/ui/ModalSugestao";
 import BotaoSugestaoFlutuante from "./components/ui/BotaoSugestaoFlutuante";
 
 import Hero from "./components/sections/Hero";
+import AberturaCena from "./components/sections/AberturaCena";
+import RotaMapa from "./components/sections/RotaMapa";
 import Banner from "./components/sections/Banner";
+import FilmeFestas from "./components/sections/FilmeFestas";
+import FaixaMunicipios from "./components/sections/FaixaMunicipios";
+import { useLetreiroMotion } from "./components/motion/useLetreiroMotion";
 import PanelSection from "./components/sections/PanelSection";
 import InternalControlSection from "./components/sections/InternalControlSection";
 import AboutSection from "./components/sections/AboutSection";
@@ -33,6 +38,38 @@ function Home({ csvUrls }) {
   const { data, loading, error } = useProcessedData(csvUrls);
 
   // Mesma regra de exibição do dashboard, para os números da capa baterem com ele.
+  const { t } = useLanguage();
+  useLetreiroMotion(!loading, t.locale);
+
+  // Municípios com mais apresentações, para a faixa pintada.
+  const municipiosFaixa = useMemo(() => {
+    if (loading || error) return [];
+    const contagem = new Map();
+    data.filter(isDisplayableCulturalRow).forEach((item) => {
+      if (!item.municipio) return;
+      contagem.set(item.municipio, (contagem.get(item.municipio) || 0) + 1);
+    });
+    return [...contagem.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 24)
+      .map(([nome]) => nome);
+  }, [data, loading, error]);
+
+  // Soma liquidada e quantidade de apresentações por município, para a rota.
+  const porMunicipio = useMemo(() => {
+    const mapa = new Map();
+    if (loading || error) return mapa;
+    data.filter(isDisplayableCulturalRow).forEach((item) => {
+      const chave = item.municipioNormalizado;
+      if (!chave) return;
+      const atual = mapa.get(chave) || { total: 0, qtd: 0 };
+      atual.total += Number(item.valorLiquidado) || 0;
+      atual.qtd += 1;
+      mapa.set(chave, atual);
+    });
+    return mapa;
+  }, [data, loading, error]);
+
   const stats = useMemo(() => {
     if (loading || error) {
       return { apresentacoes: null, municipios: null, artistas: null };
@@ -47,20 +84,29 @@ function Home({ csvUrls }) {
   }, [data, loading, error]);
 
   return (
-    <div className="app min-h-screen bg-[#F8FAFC]">
+    <div className="app min-h-screen bg-white">
       <Topbar lookerShareUrl="/dashboard" />
       <main>
-        <Hero
+        <AberturaCena
           apresentacoes={stats.apresentacoes}
           municipios={stats.municipios}
           artistas={stats.artistas}
         />
-        <Banner image="/images/bannerImage.jpg" />
+        <Hero
+          mostrarPlaca={false}
+          apresentacoes={stats.apresentacoes}
+          municipios={stats.municipios}
+          artistas={stats.artistas}
+        />
+        <RotaMapa porMunicipio={porMunicipio} />
+        <FilmeFestas />
+        <Banner image="/images/otimizadas/bannerimage-1600.webp" />
         <PanelSection
           id="painel"
           csvUrls={csvUrls}
           lookerShareUrl="/dashboard"
         />
+        <FaixaMunicipios municipios={municipiosFaixa} />
         <InternalControlSection />
         <AboutSection id="sobre" />
         <GlossarySection id="glossario" />
@@ -87,7 +133,9 @@ function App() {
   if (MODO_MANUTENCAO) {
     return (
       <>
-        <MaintenanceScreen />
+        <div id="conteudo-site">
+          <MaintenanceScreen />
+        </div>
         <Acessibilidade />
       </>
     );

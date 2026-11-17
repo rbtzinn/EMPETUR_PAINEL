@@ -17,7 +17,7 @@ const TEXT_SELECTOR =
 const limparAjustesTexto = (conteudo) => {
   if (!conteudo) return;
 
-  conteudo.querySelectorAll(TEXT_SELECTOR).forEach((el) => {
+  conteudo.querySelectorAll("[data-base-font-size]").forEach((el) => {
     el.style.fontSize = "";
     el.style.lineHeight = "";
     el.style.letterSpacing = "";
@@ -26,40 +26,21 @@ const limparAjustesTexto = (conteudo) => {
 };
 
 export function useAccessibilityConfig() {
-  const [carregando, setCarregando] = useState(false);
   const [config, setConfig] = useState(configInicial);
 
-  const executarComLoading = (acao) => {
-    setCarregando(true);
-
-    setTimeout(() => {
-      acao();
-      setTimeout(() => setCarregando(false), 250);
-    }, 50);
-  };
-
   const atualizarConfig = (chave, valor) => {
-    executarComLoading(() =>
-      setConfig((prev) => ({ ...prev, [chave]: valor }))
-    );
+    setConfig((prev) => ({ ...prev, [chave]: valor }));
   };
 
   const ajustarNumero = (chave, delta, min, max) => {
-    executarComLoading(() =>
-      setConfig((prev) => ({
-        ...prev,
-        [chave]: Math.max(min, Math.min(max, prev[chave] + delta)),
-      }))
-    );
+    setConfig((prev) => ({
+      ...prev,
+      [chave]: Math.max(min, Math.min(max, prev[chave] + delta)),
+    }));
   };
 
   const redefinirTudo = () => {
-    executarComLoading(() => {
-      setConfig(configInicial);
-
-      const conteudo = document.getElementById("conteudo-site");
-      limparAjustesTexto(conteudo);
-    });
+    setConfig(configInicial);
   };
 
   useEffect(() => {
@@ -90,7 +71,9 @@ export function useAccessibilityConfig() {
       if (!el.dataset.baseFontSize) {
         el.dataset.baseFontSize = window.getComputedStyle(el).fontSize;
       }
+    });
 
+    elementosTexto.forEach((el) => {
       const baseFontSize = parseFloat(el.dataset.baseFontSize);
       const escalaFonte = config.tamanhoFonte / 100;
 
@@ -110,7 +93,6 @@ export function useAccessibilityConfig() {
 
   return {
     config,
-    carregando,
     atualizarConfig,
     ajustarNumero,
     redefinirTudo,

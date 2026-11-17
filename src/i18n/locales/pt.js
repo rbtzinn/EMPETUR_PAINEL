@@ -62,6 +62,51 @@ export const pt = {
     },
     cta: "Explorar o Painel",
     backgroundAlt: "Imagem institucional do painel",
+    search: {
+      label: "Buscar pagamento por artista ou município",
+      placeholder: "Artista, banda ou município",
+      button: "Buscar pagamento",
+    },
+    photos: {
+      credit: "Foto",
+      pause: "Pausar fotos",
+      play: "Retomar fotos",
+      next: "Próxima foto",
+      previous: "Foto anterior",
+    },
+  },
+  abertura: {
+    aria: "Abertura do painel",
+    skip: "Pular abertura e ir para a busca",
+  },
+  rota: {
+    kicker: "Rota das festas",
+    title: "Do litoral ao Sertão",
+    note: "Valores liquidados pela EMPETUR em cada município, somando todos os anos da base.",
+    mapAria: "Mapa de Pernambuco com a rota pelos municípios em destaque",
+    stop: "Parada",
+    paid: "Valor liquidado",
+    presentations: "Apresentações",
+    cta: "Ver pagamentos em",
+  },
+  filme: {
+    title: "As festas de Pernambuco",
+  },
+  accessibility: {
+    title: "Preferências de acessibilidade",
+    display: "Exibição",
+    typography: "Texto e espaçamento",
+    altoContraste: "Alto contraste",
+    fonteLegivel: "Fonte legível",
+    escalaCinza: "Escala de cinza",
+    destacarLinks: "Destacar links",
+    ocultarImagens: "Ocultar imagens",
+    tamanhoFonte: "Tamanho da fonte",
+    espacamento: "Espaçamento entre letras",
+    alturaLinha: "Altura da linha",
+    increase: "Aumentar",
+    decrease: "Diminuir",
+    reset: "Restaurar padrões",
   },
   banner: {
     title: "Consulta simples\ne rápida.",
@@ -100,6 +145,7 @@ export const pt = {
       municipalityHeader: "Município",
       cycleHeader: "Ciclo",
       dateHeader: "Data / Prazo",
+      regionAria: "Tabela de pagamentos",
       valueHeader: "Valor Liquidado",
       empty: "Nenhum resultado",
       ne: "NE:",
@@ -295,6 +341,10 @@ export const pt = {
     privacy: "Política de Privacidade",
     efisco: "Portal e-Fisco PE",
     copyright: "Todos os direitos reservados.",
+    credits: {
+      idea: "Idealização",
+      dev: "Desenvolvimento",
+    },
     team: [
       { name: "Juliano Ferro", role: "Titular AECI" },
       { name: "Monique Ferraz", role: "Adjunta AECI" },
@@ -393,6 +443,24 @@ export const pt = {
   dashboard: {
     loading: "Carregando Dashboard Oficial...",
     mobileFilterButton: "Filtrar Resultados",
+    shell: {
+      navTitle: "Painel de Pagamentos",
+      skipToContent: "Pular para o painel",
+      sidebarAria: "Filtros e seções do painel",
+      activeCount: "{n} ativo(s)",
+      onThisPage: "Nesta página",
+      sections: {
+        summary: "Resumo",
+        map: "Mapa por município",
+        ranking: "Ranking de municípios",
+        month: "Por mês",
+        year: "Por ano",
+        cycle: "Por ciclo",
+        creditor: "Credores",
+        artists: "Artistas",
+        table: "Tabela de pagamentos",
+      },
+    },
     backToSite: "Voltar ao Site",
     tour: {
       dialogAriaLabel: "Tutorial guiado do painel",
@@ -429,9 +497,9 @@ export const pt = {
         },
         default: {
           filters: {
-            title: "Os filtros ficam sempre no topo",
+            title: "Os filtros ficam na barra lateral",
             description:
-              "Use esta barra para refinar o painel por município, ciclo, ano, credor, artista e data do evento. É o ponto de partida da navegação.",
+              "Use a barra lateral para refinar o painel por município, ciclo, ano, credor, artista e data do evento. É o ponto de partida da navegação.",
           },
           viewMode: {
             title: "Você pode trocar o modo de visualização",
