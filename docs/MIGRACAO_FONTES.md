@@ -47,3 +47,19 @@ Se a planilha for substituída por outra, por exemplo uma cópia:
 - O site é estático (`npm run build` gera a pasta `dist/`) e roda em qualquer servidor, desde que toda rota seja redirecionada para `index.html`:
   - Nginx: `location / { try_files $uri /index.html; }`
   - Apache (`.htaccess`): `FallbackResource /index.html`
+
+### Cabeçalhos de segurança na hospedagem da ATI
+
+Na Vercel eles vêm do `vercel.json`. Em outro servidor, configure os mesmos cabeçalhos em todas as respostas. Exemplo para Nginx:
+
+```nginx
+add_header X-Content-Type-Options "nosniff" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header X-Frame-Options "DENY" always;
+add_header Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" always;
+add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
+add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+add_header Cross-Origin-Opener-Policy "same-origin" always;
+```
+
+Na rota `/admin`, acrescente também `X-Robots-Tag: noindex, nofollow` e `Cache-Control: no-store`. Depois de mudar o domínio, troque o endereço no workflow `.github/workflows/monitor.yml`.

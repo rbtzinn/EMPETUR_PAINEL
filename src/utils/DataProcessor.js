@@ -114,7 +114,14 @@ export const resolverBases = async (fonte) => {
           LINK_DE_ABA.test(base.url) &&
           (!prefixo || base.url.startsWith(prefixo))
       )
-      .map(({ ano, url }) => ({ ano, url }));
+      .map(({ ano, url }) => ({
+        ano,
+        url,
+        // Anos da lista fixa são obrigatórios; um ano novo do índice que
+        // falhar (ex.: aba ainda não publicada) é ignorado em vez de
+        // derrubar o painel.
+        obrigatorio: reserva.some((r) => String(r.ano) === String(ano)),
+      }));
     if (bases.length > 0) return bases;
   } catch (error) {
     console.warn("Índice de anos indisponível; usando a lista de reserva.", error);
@@ -125,12 +132,22 @@ export const resolverBases = async (fonte) => {
 // Carrega todas as bases. Se qualquer uma falhar, rejeita: é preferível
 // mostrar um aviso de indisponibilidade a publicar totais incompletos.
 export const loadDashboardData = async (fonte) => {
-  const urls = (await resolverBases(fonte)).map((base) => base.url);
-  if (urls.length === 0) return [];
+  const bases = await resolverBases(fonte);
+  if (bases.length === 0) return [];
 
-  const results = await Promise.all(
-    urls.map((url, sourceIndex) => fetchAndProcessData(url, sourceIndex))
+  const resultados = await Promise.allSettled(
+    bases.map((base, sourceIndex) => fetchAndProcessData(base.url, sourceIndex))
   );
 
-  return dedupeAcrossSources(results.flat().filter(Boolean));
+  const registros = [];
+  resultados.forEach((resultado, i) => {
+    if (resultado.status === "fulfilled") {
+      registros.push(...resultado.value);
+      return;
+    }
+    if (bases[i].obrigatorio !== false) throw resultado.reason;
+    console.warn(`Ano ${bases[i].ano} ignorado: base indisponível.`, resultado.reason);
+  });
+
+  return dedupeAcrossSources(registros.filter(Boolean));
 };

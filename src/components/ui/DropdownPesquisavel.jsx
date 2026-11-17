@@ -199,6 +199,10 @@ function DropdownPesquisavel({ label, value, onChange, options, compact = false,
 
         <input
           type="text"
+          role="combobox"
+          aria-label={label}
+          aria-expanded={isOpen}
+          aria-autocomplete="list"
           className={`w-full cursor-text truncate bg-transparent text-[#0B2341] outline-none hc-text-destaque ${placa ? "font-semibold placeholder:text-[#4E5F77]" : "font-bold capitalize placeholder-slate-400"} ${
             compact
               ? "h-[48px] pt-4 pl-9 pr-16 pb-1 text-[11px]"
@@ -238,6 +242,7 @@ function DropdownPesquisavel({ label, value, onChange, options, compact = false,
               }}
               className={`text-slate-400 transition-colors hover:text-red-500 hc-text-destaque ${compact ? 'p-0.5' : 'rounded-full p-1.5 hover:bg-red-50'}`}
               title={t.common.clear}
+              aria-label={`${t.common.clear}: ${label}`}
             >
               <X strokeWidth={2.5} className={compact ? 'h-3 w-3' : 'h-4 w-4'} />
             </button>
@@ -255,6 +260,8 @@ function DropdownPesquisavel({ label, value, onChange, options, compact = false,
                   }`
             }`}
             onClick={() => setIsOpen((open) => !open)}
+            aria-label={label}
+            aria-expanded={isOpen}
           >
             <ChevronDown
               strokeWidth={2.5}

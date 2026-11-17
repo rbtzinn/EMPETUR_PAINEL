@@ -145,6 +145,7 @@ export const pt = {
       municipalityHeader: "Município",
       cycleHeader: "Ciclo",
       dateHeader: "Data / Prazo",
+      regionAria: "Tabela de pagamentos",
       valueHeader: "Valor Liquidado",
       empty: "Nenhum resultado",
       ne: "NE:",

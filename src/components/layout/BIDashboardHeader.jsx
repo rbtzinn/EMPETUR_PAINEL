@@ -154,7 +154,7 @@ export default function BIDashboardHeader({ dataUltimaAtualizacao }) {
         </h1>
 
         <div
-          className="hc-bi-meta flex shrink-0 items-center gap-3 text-[9px] font-bold uppercase tracking-widest text-white/40"
+          className="hc-bi-meta flex shrink-0 items-center gap-3 text-[9px] font-bold uppercase tracking-widest text-white/70"
           aria-label="Metadados da fonte de dados"
         >
           <span className="hidden items-center gap-1 md:flex">

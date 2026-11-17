@@ -144,6 +144,7 @@ export const en = {
       municipalityHeader: "Municipality",
       cycleHeader: "Cycle",
       dateHeader: "Date / Deadline",
+      regionAria: "Payments table",
       valueHeader: "Settled Amount",
       empty: "No results",
       ne: "Commitment:",

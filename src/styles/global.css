@@ -328,3 +328,62 @@ body.ocultar-imagens #conteudo-site :is(img, svg, canvas) {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ───────────── Camada de acessibilidade (WCAG 2.1 AA, contraste 4.5:1) ─────────────
+   O cinza claro (slate-400/500) e o ciano da marca (#00AEEF) não atingem 4.5:1
+   sobre fundo branco. Aqui eles ficam mais escuros em superfícies claras e
+   voltam ao tom original dentro de superfícies escuras (azul-marinho), onde já
+   passam. Botões ciano passam a usar texto azul-marinho (8:1) em vez de branco
+   (2,5:1). Auditoria: axe-core, regras wcag2aa. */
+:root {
+  --a11y-cinza: #56657a;      /* slate-400/500 em fundo claro: 5.9:1 no branco */
+  --a11y-ciano: #00739f;      /* ciano como texto em fundo claro: 5.2:1 no branco */
+  --a11y-ambar: #a35200;      /* âmbar como texto: 5.6:1 no branco */
+  --a11y-vermelho: #c81e1e;   /* vermelho como texto: 5.9:1 no branco */
+}
+
+.text-slate-400,
+.text-slate-500,
+.placeholder-slate-400::placeholder,
+.placeholder\:text-slate-400::placeholder {
+  color: var(--a11y-cinza);
+}
+
+.text-\[\#00AEEF\] { color: var(--a11y-ciano); }
+.text-amber-500, .text-amber-600, .text-\[\#fe9a00\] { color: var(--a11y-ambar); }
+.text-red-500 { color: var(--a11y-vermelho); }
+
+/* Só no estado normal: no hover os botões trocam de fundo (ex.: azul-marinho)
+   e voltam ao texto branco do próprio componente. */
+.bg-\[\#00AEEF\].text-white:not(:hover):not(:focus-visible),
+.bg-\[\#00AEEF\]:not(:hover) > .text-white,
+.hero-button:not(:hover) {
+  color: #0b2341;
+}
+
+/* Dentro de superfícies escuras, os tons originais já têm contraste. */
+:is(.bg-\[\#0B2341\], .bg-\[\#071a30\], .bg-\[\#081A31\], .bg-\[\#071B34\], .bg-\[\#051831\],
+    .bg-slate-900, .bg-black, .from-\[\#0B2341\], .from-\[\#071a30\], .hc-dark-surface, .hc-topbar)
+  :is(.text-slate-400, .text-slate-500) {
+  color: #a9b8cc;
+}
+:is(.bg-\[\#0B2341\], .bg-\[\#071a30\], .bg-\[\#081A31\], .bg-\[\#071B34\], .bg-\[\#051831\],
+    .bg-slate-900, .bg-black, .from-\[\#0B2341\], .from-\[\#071a30\], .hc-dark-surface, .hc-topbar)
+  .text-\[\#00AEEF\] {
+  color: #33c3f5;
+}
+
+/* Cartões claros dentro de superfícies escuras (ex.: números da capa) voltam
+   às cores de fundo claro. */
+:is(.bg-\[\#0B2341\], .bg-\[\#071a30\], .bg-slate-900, .bg-black, .from-\[\#0B2341\], .hc-dark-surface, .hc-topbar)
+  :is(.bg-white, .bg-white\/90, .bg-white\/95, .bg-slate-50)
+  :is(.text-slate-400, .text-slate-500),
+:is(.bg-\[\#0B2341\], .bg-\[\#071a30\], .bg-slate-900, .bg-black, .from-\[\#0B2341\], .hc-dark-surface, .hc-topbar)
+  :is(.bg-white, .bg-white\/90, .bg-white\/95, .bg-slate-50):is(.text-slate-400, .text-slate-500) {
+  color: var(--a11y-cinza);
+}
+:is(.bg-\[\#0B2341\], .bg-\[\#071a30\], .bg-slate-900, .bg-black, .from-\[\#0B2341\], .hc-dark-surface, .hc-topbar)
+  :is(.bg-white, .bg-white\/90, .bg-white\/95, .bg-slate-50)
+  .text-\[\#00AEEF\] {
+  color: var(--a11y-ciano);
+}

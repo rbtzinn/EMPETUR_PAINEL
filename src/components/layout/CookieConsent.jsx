@@ -55,6 +55,7 @@ export default function CookieConsent() {
             <button
               type="button"
               onClick={recusarCookies}
+              aria-label="Fechar e recusar cookies de análise"
               className="absolute right-4 top-4 rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-800"
             >
               <X strokeWidth={2.5} size={18} />
@@ -65,9 +66,9 @@ export default function CookieConsent() {
             </div>
 
             <div>
-              <h4 className="mb-2 text-xl font-black tracking-tight text-[#0B2341]">
+              <h2 className="mb-2 text-xl font-black tracking-tight text-[#0B2341]">
                 {t.cookie.title}
-              </h4>
+              </h2>
               <p className="text-sm font-medium leading-relaxed text-slate-500">
                 {t.cookie.description}
               </p>

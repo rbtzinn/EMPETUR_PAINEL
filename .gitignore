@@ -13,3 +13,4 @@ build
 # Gerados pela publicação automática do Apps Script
 .clasp.json
 .clasprc.json
+/video-manual/

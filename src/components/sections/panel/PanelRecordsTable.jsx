@@ -116,7 +116,12 @@ export default function PanelRecordsTable({
           </ul>
 
           {/* Tela larga: tabela de verdade */}
-          <div className="hidden max-h-[680px] overflow-auto scrollbar-moderna md:block">
+          <div
+            className="hidden max-h-[680px] overflow-auto scrollbar-moderna md:block"
+            tabIndex={0}
+            role="region"
+            aria-label={t.panelSection.table.regionAria}
+          >
             <table className="w-full min-w-[980px] border-collapse text-left">
               <thead className="hc-tabela-header sticky top-0 z-10 bg-white">
                 <tr className="border-b-2 border-[#0B2341]">

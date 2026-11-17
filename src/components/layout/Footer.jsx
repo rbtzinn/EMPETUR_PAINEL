@@ -44,6 +44,7 @@ export default function Footer() {
                 aria-label="Instagram da EMPETUR"
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Instagram da EMPETUR (abre em nova aba)"
                 className="flex h-11 w-11 items-center justify-center rounded-[3px] border-2 border-white/25 text-white transition-colors hover:border-[#00AEEF] hover:bg-[#00AEEF] hover:text-[#0B2341]"
               >
                 <Instagram size={18} strokeWidth={2} />
@@ -53,6 +54,7 @@ export default function Footer() {
                 aria-label="YouTube da EMPETUR"
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="YouTube da EMPETUR (abre em nova aba)"
                 className="flex h-11 w-11 items-center justify-center rounded-[3px] border-2 border-white/25 text-white transition-colors hover:border-[#00AEEF] hover:bg-[#00AEEF] hover:text-[#0B2341]"
               >
                 <Youtube size={18} strokeWidth={2} />
@@ -61,9 +63,9 @@ export default function Footer() {
           </div>
 
           <div className="md:col-span-6 lg:col-span-3">
-            <h4 className="letreiro mb-5 text-2xl text-white">
+            <h2 className="letreiro mb-5 text-2xl text-white">
               {t.footer.serviceTitle}
-            </h4>
+            </h2>
             <ul className="space-y-4">
               <li>
                 <a
@@ -89,9 +91,9 @@ export default function Footer() {
           </div>
 
           <div className="md:col-span-6 lg:col-span-4">
-            <h4 className="letreiro mb-5 text-2xl text-white">
+            <h2 className="letreiro mb-5 text-2xl text-white">
               {t.footer.locationTitle}
-            </h4>
+            </h2>
             <div className="flex items-start gap-3 text-[#E6F1F8]">
               <MapPin size={16} className="mt-1 shrink-0 text-[#00AEEF]" />
               <p className="text-sm leading-relaxed">
@@ -108,9 +110,9 @@ export default function Footer() {
         </div>
 
         <div className="relative z-10 mx-auto mb-12 max-w-[1400px] border-t-2 border-white/15 pt-8">
-          <h4 className="letreiro mb-6 text-2xl text-white">
+          <h2 className="letreiro mb-6 text-2xl text-white">
             {t.footer.teamTitle}
-          </h4>
+          </h2>
           <ul className="grid grid-cols-1 gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
             {t.footer.team.map((member) => (
               <li key={member.name} className="flex items-end gap-3 border-b-2 border-dotted border-white/20 py-3">
