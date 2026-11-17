@@ -14,12 +14,13 @@ export default function PanelFiltersCard({
   advancedPanelLabel,
 }) {
   return (
-    <div className="hc-tabela-card rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_24px_60px_-48px_rgba(11,35,65,0.35)]">
+    <div className="hc-tabela-card border-2 border-[#0B2341] bg-[#F1F9FD] p-5 md:p-7">
       <PainelFilterFields
         fields={fields}
         filtros={filtros}
         setFiltros={setFiltros}
         getOpcoes={getOpcoes}
+        variant="placa"
         className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
       />
 
@@ -27,14 +28,14 @@ export default function PanelFiltersCard({
         <button
           type="button"
           onClick={onClear}
-          className="hc-text-destaque inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-100 px-6 py-3 text-sm font-bold uppercase tracking-wider text-[#0B2341] transition-all hover:bg-slate-200 active:scale-95"
+          className="hc-text-destaque inline-flex min-h-11 items-center justify-center gap-2 rounded-[3px] border-2 border-[#0B2341] bg-white px-5 text-sm font-semibold text-[#0B2341] transition-colors hover:bg-[#0B2341] hover:text-white"
         >
           <RefreshCw strokeWidth={2.5} size={16} /> {clearLabel}
         </button>
 
         <Link
           to={lookerShareUrl}
-          className="hc-botao-destaque inline-flex items-center justify-center gap-3 rounded-2xl bg-[#0B2341] px-6 py-3 text-sm font-black uppercase tracking-widest text-white transition-all duration-300 hover:bg-[#00AEEF] active:scale-95"
+          className="hc-botao-destaque letreiro inline-flex min-h-11 items-center justify-center gap-3 rounded-[3px] bg-[#0B2341] px-6 text-xl text-white transition-colors hover:bg-[#00AEEF] hover:text-[#0B2341]"
         >
           {advancedPanelLabel}
           <ExternalLink strokeWidth={2.5} size={18} />

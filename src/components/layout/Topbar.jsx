@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink, Menu, X } from "lucide-react";
-import { motion } from "framer-motion";
 import ConfirmModal from "../ui/ConfirmModal";
 import LanguageSwitcher from "../ui/LanguageSwitcher";
 import { useLanguage } from "../../contexts/LanguageContext";
@@ -77,18 +76,14 @@ export default function Topbar({ lookerShareUrl }) {
         ${topbarContrastStyles}
       `}</style>
 
-      <div className="pointer-events-none fixed left-0 right-0 top-0 z-[120] flex justify-center px-4 pt-4 sm:pt-6">
-        <div className="relative w-full max-w-7xl">
-          <motion.header
-            initial={{ y: -100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            className={`hc-topbar pointer-events-auto w-full rounded-[1.75rem] border border-white/10 transition-all duration-500 ease-in-out ${
-              scrolled
-                ? "bg-[#071a30]/88 px-4 py-2.5 shadow-[0_10px_30px_rgba(2,12,27,0.22)] backdrop-blur-xl sm:px-6"
-                : "bg-[#0B2341]/96 px-4 py-3.5 shadow-[0_10px_30px_rgba(2,12,27,0.18)] sm:px-6"
+      <div className="fixed left-0 right-0 top-0 z-[120]">
+        <div className="relative w-full">
+          <header
+            className={`hc-topbar w-full border-b-[3px] border-[#00AEEF] bg-[#0B2341] transition-[padding] duration-300 ${
+              scrolled ? "py-2" : "py-3 sm:py-4"
             }`}
           >
+            <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
             <div className="flex items-center justify-between gap-2">
               <TopbarBrand
                 scrolled={scrolled}
@@ -108,16 +103,18 @@ export default function Topbar({ lookerShareUrl }) {
 
                 <Link
                   to={lookerShareUrl}
-                  className="hc-topbar-btn hidden items-center gap-2 rounded-full bg-[#00AEEF] px-6 py-2.5 text-[10px] font-black uppercase tracking-widest text-white shadow-[0_4px_14px_0_rgba(0,174,239,0.39)] transition-all duration-300 hover:bg-white hover:text-[#0B2341] active:scale-95 sm:flex sm:py-3 sm:text-xs"
+                  className="hc-topbar-btn letreiro hidden items-center gap-2 rounded-[3px] bg-[#00AEEF] px-5 py-2.5 text-lg text-[#0B2341] transition-colors hover:bg-white sm:flex"
                 >
                   {t.topbar.accessData}
-                  <ExternalLink size={14} strokeWidth={2.5} />
+                  <ExternalLink size={16} strokeWidth={2.5} />
                 </Link>
 
                 <button
                   type="button"
                   onClick={() => setIsMenuOpen((open) => !open)}
-                  className="hc-topbar-btn flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white outline-none transition-all hover:bg-[#00AEEF] active:scale-95 focus-visible:ring-2 focus-visible:ring-[#00AEEF]"
+                  aria-label={isMenuOpen ? t.common.close : "Menu"}
+                  aria-expanded={isMenuOpen}
+                  className="hc-topbar-btn flex h-11 w-11 items-center justify-center rounded-[3px] border-2 border-white/25 text-white transition-colors hover:border-[#00AEEF] hover:bg-[#00AEEF] hover:text-[#0B2341]"
                 >
                   {isMenuOpen ? (
                     <X size={20} strokeWidth={2.5} />
@@ -128,7 +125,8 @@ export default function Topbar({ lookerShareUrl }) {
               </div>
             </div>
 
-          </motion.header>
+            </div>
+          </header>
 
           <TopbarMenuDropdown
             isOpen={isMenuOpen}

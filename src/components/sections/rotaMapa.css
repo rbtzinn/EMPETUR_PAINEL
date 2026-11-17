@@ -1,0 +1,283 @@
+/* ==========================================================================
+   ROTA DAS FESTAS: mapa de Pernambuco com a rota desenhada pela rolagem
+   Sem a classe .rota--cena (sem movimento) tudo fica em fluxo normal.
+========================================================================== */
+.rota {
+  position: relative;
+  background: #071a30;
+  color: #fff;
+}
+
+.rota-palco {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 72px 16px;
+  display: grid;
+  gap: 28px;
+}
+
+@media (min-width: 768px) {
+  .rota-palco { padding: 96px 40px; }
+}
+
+.rota-kicker {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #00aeef;
+}
+
+.rota-titulo {
+  margin: 0;
+  font-size: clamp(2.4rem, 6vw, 5rem);
+}
+
+.rota-nota {
+  margin: 12px 0 0;
+  max-width: 52ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #d6e8f4;
+}
+
+/* ---------- mapa ---------- */
+.rota-mapa-area {
+  position: relative;
+  min-height: 0;
+}
+
+.rota-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.rota-svg-vazio {
+  aspect-ratio: 1000 / 470;
+}
+
+.rota-municipios path {
+  fill: #0f2c4f;
+  stroke: #2f5b88;
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+
+.rota-acesos path {
+  fill: #00aeef;
+  stroke: #00aeef;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.rota-trechos path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 0;
+}
+
+.rota-ponto {
+  fill: #fff;
+  stroke: #0b2341;
+  stroke-width: 2;
+}
+
+.rota-ponto { vector-effect: non-scaling-stroke; }
+
+.rota-mapa-area { overflow: hidden; }
+
+.rota-ponto-halo {
+  fill: rgba(0, 174, 239, 0.35);
+}
+
+/* ---------- cartões (lista sem movimento) ---------- */
+.rota-cartoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.rota-cartao {
+  display: flex;
+  flex-direction: column;
+  background: #0b2341;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 3px solid #00aeef;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.rota-foto {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 16 / 10;
+  background: #071a30;
+}
+
+.rota-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rota-foto figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: #0b2341;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: #e6f1f8;
+}
+
+.rota-cartao-corpo {
+  padding: 18px 20px 20px;
+}
+
+.rota-parada {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #b9d8ec;
+}
+
+.rota-municipio {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.4vw, 2.8rem);
+}
+
+.rota-numeros {
+  margin: 16px 0 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  border-top: 2px dotted rgba(214, 232, 244, 0.35);
+  padding-top: 14px;
+}
+
+.rota-numeros dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: #d6e8f4;
+}
+
+.rota-numeros dd {
+  margin: 4px 0 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  line-height: 1;
+  color: #fff;
+}
+
+.rota-botao {
+  margin-top: 18px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 3px;
+  background: #00aeef;
+  color: #0b2341;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.rota-botao:hover {
+  background: #fff;
+}
+
+/* ---------- modo cena (tela travada) ---------- */
+.rota--cena .rota-palco {
+  height: 100vh;
+  height: 100svh;
+  max-width: none;
+  padding: 88px 16px 20px;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 12px;
+  overflow: hidden;
+}
+
+.rota--cena .rota-nota { display: none; }
+
+.rota--cena .rota-cartoes {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 0;
+}
+
+.rota--cena .rota-cartao {
+  grid-area: 1 / 1;
+  min-height: 0;
+  flex-direction: row;
+}
+
+.rota--cena .rota-foto {
+  aspect-ratio: auto;
+  flex: 0 0 42%;
+}
+
+.rota--cena .rota-cartao-corpo {
+  padding: 14px 16px;
+  overflow: hidden;
+}
+
+.rota--cena .rota-numeros {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+}
+
+@media (min-width: 900px) {
+  .rota--cena .rota-palco {
+    padding: 104px 40px 40px;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 48px;
+  }
+
+  .rota--cena .rota-nota { display: block; }
+
+  .rota--cena .rota-cabecalho { grid-column: 1; grid-row: 1; }
+  .rota--cena .rota-mapa-area { grid-column: 1; grid-row: 2; }
+  .rota--cena .rota-cartoes { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+
+  .rota--cena .rota-cartao { flex-direction: column; }
+  .rota--cena .rota-foto { flex: none; aspect-ratio: 4 / 3; }
+  .rota--cena .rota-cartao-corpo { padding: 18px 20px 20px; }
+  .rota--cena .rota-numeros {
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .rota--cena .rota-palco {
+    padding-left: calc((100vw - 1400px) / 2 + 40px);
+    padding-right: calc((100vw - 1400px) / 2 + 40px);
+  }
+}
+
+/* ---------- alto contraste ---------- */
+body.contraste-negativo .rota,
+body.contraste-negativo .rota-cartao { background: #000 !important; }
+body.contraste-negativo .rota * { color: #ffea00 !important; }
+body.contraste-negativo .rota-cartao { border-color: #ffea00 !important; }
+body.contraste-negativo .rota-municipios path { fill: #000; stroke: #ffea00; }
+body.contraste-negativo .rota-acesos path { fill: #ffea00; }
+body.contraste-negativo .rota-trechos path { stroke: #ffea00; }
+body.contraste-negativo .rota-botao { background: #ffea00 !important; color: #000 !important; }

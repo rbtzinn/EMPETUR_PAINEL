@@ -9,6 +9,7 @@ export default function PainelFilterFields({
   getOpcoes,
   className = "",
   compact = false,
+  variant,
 }) {
   const { t } = useLanguage();
 
@@ -33,6 +34,7 @@ export default function PainelFilterFields({
             }
             options={translatedOptions}
             compact={compact}
+            variant={variant}
           />
         );
       })}

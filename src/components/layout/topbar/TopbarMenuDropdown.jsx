@@ -17,11 +17,11 @@ export default function TopbarMenuDropdown({
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          initial={{ opacity: 0, y: -20, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -20, scale: 0.95 }}
-          transition={{ duration: 0.2 }}
-          className="hc-topbar-dropdown pointer-events-auto absolute right-0 top-[calc(100%+1rem)] w-[280px] overflow-hidden rounded-[2rem] border border-white/10 bg-[#0B2341]/95 p-4 shadow-2xl backdrop-blur-2xl"
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          className="hc-topbar-dropdown absolute right-4 top-full w-[300px] border-x-[3px] border-b-[3px] border-[#00AEEF] bg-[#0B2341] px-5 pb-5 pt-2 sm:right-6 lg:right-10"
         >
           <div className="flex flex-col gap-1">
             <TopbarMenuLinks
@@ -30,13 +30,13 @@ export default function TopbarMenuDropdown({
               onNavigate={onNavigate}
             />
 
-            <div className="my-2 h-px bg-white/10" />
+            <div className="my-3" />
 
             <LanguageSwitcher className="justify-center" />
 
             <Link
               to={lookerShareUrl}
-              className="hc-topbar-btn flex items-center justify-center gap-2 rounded-xl bg-[#00AEEF] px-5 py-4 text-xs font-black uppercase tracking-widest text-white transition-transform active:scale-95 sm:hidden"
+              className="hc-topbar-btn letreiro mt-3 flex items-center justify-center gap-2 rounded-[3px] bg-[#00AEEF] px-5 py-3.5 text-xl text-[#0B2341] transition-colors hover:bg-white sm:hidden"
             >
               {accessPanelLabel}
               <ExternalLink size={14} strokeWidth={2.5} />

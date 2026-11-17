@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import {
-} from "lucide-react";
+import { X } from "lucide-react";
 import FadeIn from "../ui/FadeIn";
 import {
   createDefaultFilters,
@@ -17,22 +16,42 @@ import PanelFiltersCard from "./panel/PanelFiltersCard";
 import PanelRecordsTable from "./panel/PanelRecordsTable";
 import DataLoadErrorScreen from "../layout/painel/DataLoadErrorScreen";
 
+const normalizar = (valor) =>
+  String(valor || "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .trim();
+
 export default function PanelSection({ id, csvUrls, lookerShareUrl }) {
   const { data: dados, loading, error, retry } = useProcessedData(csvUrls);
   const [filtros, setFiltros] = useState(createDefaultFilters);
   const [visibleRows, setVisibleRows] = useState(INITIAL_QUICK_TABLE_ROWS);
+  const [busca, setBusca] = useState("");
+
+  // A busca do topo da página chega por evento (ver Hero).
+  useEffect(() => {
+    const onBusca = (event) => setBusca(String(event.detail || ""));
+    window.addEventListener("painel:busca", onBusca);
+    return () => window.removeEventListener("painel:busca", onBusca);
+  }, []);
   const { t } = useLanguage();
   const isEnglish = t.locale === "en-US";
 
-  const filtrados = useMemo(
-    () =>
-      filterRows(dados, filtros, {
-        allowMacroCycle: false,
-        useNormalizedMunicipio: false,
-        excludeBlockedTerms: true,
-      }),
-    [dados, filtros]
-  );
+  const filtrados = useMemo(() => {
+    const porFiltro = filterRows(dados, filtros, {
+      allowMacroCycle: false,
+      useNormalizedMunicipio: false,
+      excludeBlockedTerms: true,
+    });
+    const termo = normalizar(busca);
+    if (!termo) return porFiltro;
+    return porFiltro.filter((item) =>
+      [item.artista, item.municipio, item.nomeCredor].some((campo) =>
+        normalizar(campo).includes(termo)
+      )
+    );
+  }, [dados, filtros, busca]);
 
   const opcoes = useMemo(
     () =>
@@ -44,7 +63,10 @@ export default function PanelSection({ id, csvUrls, lookerShareUrl }) {
     [dados, filtros]
   );
 
-  const temFiltroAtivo = useMemo(() => hasActiveFilters(filtros), [filtros]);
+  const temFiltroAtivo = useMemo(
+    () => hasActiveFilters(filtros) || Boolean(busca),
+    [filtros, busca]
+  );
 
   useEffect(() => {
     setVisibleRows(INITIAL_QUICK_TABLE_ROWS);
@@ -58,9 +80,9 @@ export default function PanelSection({ id, csvUrls, lookerShareUrl }) {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center bg-[#F8FAFC] py-32">
-        <div className="mb-6 h-16 w-16 animate-spin rounded-full border-4 border-[#00AEEF]/20 border-t-[#00AEEF]" />
-        <p className="hc-text-destaque animate-pulse text-sm font-bold uppercase tracking-widest text-[#0B2341]">
+      <div className="flex flex-col items-center justify-center bg-white py-32">
+        <div className="mb-5 h-10 w-10 animate-spin rounded-full border-[3px] border-[#00AEEF]/20 border-t-[#00AEEF]" />
+        <p className="hc-text-destaque text-sm font-medium text-[#0B2341]">
           {t.panelSection.loading}
         </p>
       </div>
@@ -76,7 +98,7 @@ export default function PanelSection({ id, csvUrls, lookerShareUrl }) {
   }
 
   return (
-    <section id={id} className="relative bg-transparent py-16 md:py-20">
+    <section id={id} className="relative bg-white py-16 md:py-24">
       <style>{`
         body.contraste-negativo .hc-tabela-card { background-color: #000 !important; border: 2px solid #ffea00 !important; box-shadow: none !important; }
         body.contraste-negativo .hc-tabela-header th { background-color: #111 !important; color: #ffea00 !important; border-bottom: 2px solid #ffea00 !important; }
@@ -90,18 +112,32 @@ export default function PanelSection({ id, csvUrls, lookerShareUrl }) {
         }
       `}</style>
 
-      <div className="mx-auto w-full max-w-7xl px-4 md:px-10">
-        <FadeIn className="mb-8 rounded-[2rem] border border-slate-200 bg-white p-7 shadow-[0_24px_60px_-48px_rgba(11,35,65,0.35)] md:p-9">
-          <div className="max-w-3xl">
-            <div className="mb-5 h-1.5 w-14 rounded-full bg-[#00AEEF]" />
-            <h2 className="mb-4 max-w-full text-3xl font-black tracking-tight text-[#0B2341] hc-text-destaque [overflow-wrap:anywhere] md:text-5xl">
-              {t.panelSection.title}
-            </h2>
-            <p className="max-w-xl text-base font-medium leading-relaxed text-slate-500 hc-text-destaque md:text-lg">
-              {t.panelSection.description}
-            </p>
-          </div>
+      <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10">
+        <FadeIn className="mb-8 grid gap-4 md:mb-10 md:grid-cols-12 md:items-end">
+          <h2 data-pincel className="letreiro letreiro-sombra text-[clamp(2.6rem,7vw,5.5rem)] text-[#0B2341] hc-text-destaque md:col-span-7">
+            {t.panelSection.title}
+          </h2>
+          <p className="max-w-[46ch] text-base leading-relaxed text-[#42536b] hc-text-destaque md:col-span-5 md:pb-2 md:text-lg">
+            {t.panelSection.description}
+          </p>
         </FadeIn>
+
+        {busca && (
+          <div className="mb-4 flex flex-wrap items-center gap-3 border-l-0 bg-[#0B2341] px-4 py-3 text-white">
+            <span className="text-sm text-[#D6E8F4]">
+              {t.hero.search.label}:
+            </span>
+            <span className="font-semibold">“{busca}”</span>
+            <button
+              type="button"
+              onClick={() => setBusca("")}
+              className="ml-auto inline-flex items-center gap-1.5 rounded-[3px] border-2 border-white/30 px-3 py-1.5 text-sm font-semibold hover:border-[#00AEEF] hover:bg-[#00AEEF] hover:text-[#0B2341]"
+            >
+              <X size={16} strokeWidth={2.5} aria-hidden="true" />
+              {t.common.clear}
+            </button>
+          </div>
+        )}
 
         <FadeIn delay={0.08} className="relative z-30 mb-6">
           <PanelFiltersCard
@@ -109,7 +145,10 @@ export default function PanelSection({ id, csvUrls, lookerShareUrl }) {
             filtros={filtros}
             setFiltros={setFiltros}
             getOpcoes={(field) => opcoes[field] || []}
-            onClear={() => setFiltros(createDefaultFilters())}
+            onClear={() => {
+              setFiltros(createDefaultFilters());
+              setBusca("");
+            }}
             lookerShareUrl={lookerShareUrl}
             clearLabel={t.panelSection.clear}
             advancedPanelLabel={t.panelSection.advancedPanel}
