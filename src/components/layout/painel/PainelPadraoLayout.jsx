@@ -85,6 +85,7 @@ export default function PainelPadraoLayout({
   registrosPorMes,
   registrosPorCredor,
   dataUltimaAtualizacao,
+  variante = "padrao",
 }) {
   const { t } = useLanguage();
   const { isMobile } = useViewMode();
@@ -155,6 +156,26 @@ export default function PainelPadraoLayout({
 
     return ativos.length === 0 ? t.dashboard.filters.none : ativos.join(" | ");
   }, [filtros, t]);
+
+  const emMoldura = variante === "shell";
+
+  const kpis = [
+    { label: t.dashboard.kpi.presentations, valor: totalApresentacoes.toLocaleString(numberLocale), accent: false },
+    { label: t.dashboard.kpi.artists, valor: totalArtistas.toLocaleString(numberLocale), accent: false },
+    { label: t.dashboard.kpi.municipalities, valor: totalMunicipios.toLocaleString(numberLocale), accent: false },
+    { label: t.dashboard.kpi.topDestinationCard, valor: topMunicipio.nome, accent: true },
+  ];
+
+  const limparTodos = () =>
+    setFiltros((current) => ({
+      ...current,
+      municipio: "",
+      ciclo: "",
+      ano: "",
+      artista: "",
+      dataEvento: "",
+      nomeCredor: "",
+    }));
 
   return (
     <div
@@ -253,8 +274,50 @@ export default function PainelPadraoLayout({
         }
       `}</style>
 
-      <div className="hc-padrao-page mx-auto max-w-[1440px] space-y-4 px-4 pb-10 pt-4 sm:px-5 sm:pt-6 lg:pt-4">
+      <div
+        className={`hc-padrao-page mx-auto max-w-[1440px] space-y-4 px-4 pb-10 pt-4 sm:px-5 sm:pt-6 lg:pt-4 ${
+          emMoldura ? "painel-pagina-moldura" : ""
+        }`}
+      >
+        {emMoldura ? (
+          <section
+            id="painel-resumo"
+            tabIndex={-1}
+            data-tour="hero-summary"
+            className="painel-cabecalho"
+            aria-labelledby="painel-cabecalho-titulo"
+          >
+            <h1 id="painel-cabecalho-titulo" className="letreiro painel-cabecalho-titulo">
+              {t.dashboard.header.title}
+            </h1>
+            <p className="painel-cabecalho-texto">{t.dashboard.header.description}</p>
+
+            <dl className="painel-quadro">
+              {kpis.map(({ label, valor, accent }) => (
+                <div key={label} className="painel-quadro-item">
+                  <dt>{label}</dt>
+                  <dd className={accent ? "painel-quadro-destaque" : undefined} title={valor}>
+                    {valor}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="painel-cabecalho-filtros">
+              <Filter aria-hidden="true" className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+              <span className="painel-cabecalho-filtros-rotulo">{t.dashboard.filters.active}</span>
+              <span className="painel-cabecalho-filtros-valor">{filtrosAtivosTexto}</span>
+              {temFiltroAtivo && (
+                <button type="button" onClick={limparTodos} className="painel-cabecalho-limpar">
+                  <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.5} />
+                  {t.common.clearFilters}
+                </button>
+              )}
+            </div>
+          </section>
+        ) : (
         <div
+          id="painel-resumo"
           data-tour="hero-summary"
           className="hc-padrao-hero relative overflow-hidden rounded-[1.75rem] px-5 py-6 sm:px-7 sm:py-7"
           style={{
@@ -361,16 +424,21 @@ export default function PainelPadraoLayout({
           </div>
         </div>
 
-        <div className={`grid grid-cols-1 gap-4 ${isMobile ? "" : "lg:grid-cols-[1fr_320px]"}`}>
+        )}
+
+        <div
+          className={`grid grid-cols-1 gap-4 ${
+            isMobile ? "" : emMoldura ? "xl:grid-cols-[1fr_320px]" : "lg:grid-cols-[1fr_320px]"
+          }`}
+        >
           <Card
+            id="painel-mapa"
+            tabIndex={-1}
             data-tour="map-card"
             className={`overflow-hidden p-0 ${isMobile ? "hidden" : ""}`}
           >
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
               <div>
-                <p className="hc-padrao-card-kicker text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  {t.dashboard.standardLayout.mapKicker}
-                </p>
                 <h2 className="hc-padrao-card-title text-lg font-black text-[#0B2341]">
                   {t.dashboard.standardLayout.mapTitle}
                 </h2>
@@ -404,11 +472,10 @@ export default function PainelPadraoLayout({
             </div>
           </Card>
 
-          <Card data-tour="ranking-card" className="flex flex-col overflow-hidden p-0">
+          <Card id="painel-ranking"
+            tabIndex={-1}
+            data-tour="ranking-card" className="flex flex-col overflow-hidden p-0">
             <div className="border-b border-slate-100 px-4 py-3">
-              <p className="hc-padrao-card-kicker text-[10px] font-black uppercase tracking-widest text-slate-400">
-                {t.dashboard.standardLayout.rankingKicker}
-              </p>
               <h2 className="hc-padrao-card-title text-lg font-black text-[#0B2341]">
                 {t.dashboard.standardLayout.rankingTitle}
               </h2>
@@ -435,11 +502,10 @@ export default function PainelPadraoLayout({
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Sazonalidade Mensal (Linha) */}
-          <Card data-tour="month-card" className="flex h-[320px] flex-col overflow-hidden p-0">
+          <Card id="painel-mes"
+            tabIndex={-1}
+            data-tour="month-card" className="flex h-[320px] flex-col overflow-hidden p-0">
             <div className="border-b border-slate-100 px-5 py-3">
-              <p className="hc-padrao-card-kicker text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Distribuição Temporal
-              </p>
               <h2 className="hc-padrao-card-title text-lg font-black text-[#0B2341]">
                 {t?.dashboard?.charts?.monthTitle || "Sazonalidade Mensal"}
               </h2>
@@ -459,11 +525,10 @@ export default function PainelPadraoLayout({
           </Card>
 
           {/* Histórico Anual (Linha) */}
-          <Card data-tour="year-card" className="flex h-[320px] flex-col overflow-hidden p-0">
+          <Card id="painel-ano"
+            tabIndex={-1}
+            data-tour="year-card" className="flex h-[320px] flex-col overflow-hidden p-0">
             <div className="border-b border-slate-100 px-5 py-3">
-              <p className="hc-padrao-card-kicker text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Série Histórica
-              </p>
               <h2 className="hc-padrao-card-title text-lg font-black text-[#0B2341]">
                 {t?.dashboard?.charts?.yearTitle || "Histórico Anual"}
               </h2>
@@ -484,11 +549,10 @@ export default function PainelPadraoLayout({
           </Card>
 
           {/* Ciclos (Barras) */}
-          <Card data-tour="cycle-card" className="flex h-[320px] flex-col overflow-hidden p-0">
+          <Card id="painel-ciclo"
+            tabIndex={-1}
+            data-tour="cycle-card" className="flex h-[320px] flex-col overflow-hidden p-0">
             <div className="border-b border-slate-100 px-5 py-3">
-              <p className="hc-padrao-card-kicker text-[10px] font-black uppercase tracking-widest text-slate-400">
-                {t.dashboard.standardLayout.cycleKicker}
-              </p>
               <h2 className="hc-padrao-card-title text-lg font-black text-[#0B2341]">
                 {t.dashboard.charts.cycleTitle}
               </h2>
@@ -508,11 +572,10 @@ export default function PainelPadraoLayout({
           </Card>
 
           {/* Top Credores (Barras) */}
-          <Card data-tour="creditor-card" className="flex h-[320px] flex-col overflow-hidden p-0">
+          <Card id="painel-credor"
+            tabIndex={-1}
+            data-tour="creditor-card" className="flex h-[320px] flex-col overflow-hidden p-0">
             <div className="border-b border-slate-100 px-5 py-3">
-              <p className="hc-padrao-card-kicker text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Rede de Contratação
-              </p>
               <h2 className="hc-padrao-card-title text-lg font-black text-[#0B2341]">
                 {t?.dashboard?.charts?.creditorTitle || "Top 5 Credores (Volume)"}
               </h2>
@@ -532,7 +595,9 @@ export default function PainelPadraoLayout({
           </Card>
 
           {/* Top Artistas (Card Nativo) */}
-          <div data-tour="artists-card" className="hc-padrao-card h-[320px] overflow-hidden rounded-2xl bg-white flex flex-col lg:col-span-2" style={{ boxShadow: shadow }}>
+          <div id="painel-artistas"
+            tabIndex={-1}
+            data-tour="artists-card" className="hc-padrao-card h-[320px] overflow-hidden rounded-2xl bg-white flex flex-col lg:col-span-2" style={{ boxShadow: shadow }}>
             <TopArtistasCard
               filtrados={filtrados}
               comfortable
@@ -543,7 +608,9 @@ export default function PainelPadraoLayout({
         </div>
 
         <Card
-          data-tour="history-table"
+          id="painel-tabela"
+            tabIndex={-1}
+            data-tour="history-table"
           className="overflow-hidden p-0"
           style={{
             maxHeight: isMobile ? "920px" : "500px",

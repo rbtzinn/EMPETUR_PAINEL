@@ -5,7 +5,9 @@ import { useLanguage } from "../../contexts/LanguageContext";
 
 function DropdownPesquisavel({ label, value, onChange, options, compact = false, variant }) {
   // "placa": versão da home (letreiro), cantos retos e rótulo legível. O /dashboard não usa.
-  const placa = variant === "placa" && !compact;
+  // "lateral": mesma placa, com rótulo claro para a sidebar azul do /dashboard.
+  const lateral = variant === "lateral" && !compact;
+  const placa = (variant === "placa" || lateral) && !compact;
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const wrapperRef = useRef(null);
@@ -143,7 +145,7 @@ function DropdownPesquisavel({ label, value, onChange, options, compact = false,
         ref={wrapperRef}
       >
       {!compact && (
-        <label className={placa ? "mb-2 block text-[13px] font-semibold text-[#0B2341] hc-text-destaque" : "block px-1 text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 hc-text-destaque"}>
+        <label className={placa ? `mb-2 block text-[13px] font-semibold hc-text-destaque ${lateral ? "text-[#D6E8F4]" : "text-[#0B2341]"}` : "block px-1 text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 hc-text-destaque"}>
           {label}
         </label>
       )}
@@ -200,7 +202,9 @@ function DropdownPesquisavel({ label, value, onChange, options, compact = false,
           className={`w-full cursor-text truncate bg-transparent text-[#0B2341] outline-none hc-text-destaque ${placa ? "font-semibold placeholder:text-[#4E5F77]" : "font-bold capitalize placeholder-slate-400"} ${
             compact
               ? "h-[48px] pt-4 pl-9 pr-16 pb-1 text-[11px]"
-              : "py-3.5 pl-12 pr-14 text-sm"
+              : lateral
+                ? "py-3 pl-10 pr-10 text-sm"
+                : "py-3.5 pl-12 pr-14 text-sm"
           }`}
           placeholder={compact ? (isOpen ? t.common.searchOrSelect : "") : (value || t.common.searchOrSelect)}
           value={compact ? (isOpen ? searchTerm : "") : (isOpen ? searchTerm : value || "")}

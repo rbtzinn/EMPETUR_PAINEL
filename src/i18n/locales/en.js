@@ -435,6 +435,24 @@ export const en = {
   dashboard: {
     loading: "Loading Official Dashboard...",
     mobileFilterButton: "Filter Results",
+    shell: {
+      navTitle: "Payments Panel",
+      skipToContent: "Skip to the panel",
+      sidebarAria: "Panel filters and sections",
+      activeCount: "{n} active",
+      onThisPage: "On this page",
+      sections: {
+        summary: "Summary",
+        map: "Map by municipality",
+        ranking: "Municipality ranking",
+        month: "By month",
+        year: "By year",
+        cycle: "By cycle",
+        creditor: "Creditors",
+        artists: "Artists",
+        table: "Payments table",
+      },
+    },
     backToSite: "Back to Site",
     tour: {
       dialogAriaLabel: "Guided dashboard tutorial",
@@ -471,9 +489,9 @@ export const en = {
         },
         default: {
           filters: {
-            title: "The filters stay pinned at the top",
+            title: "The filters live in the sidebar",
             description:
-              "Use this bar to refine the dashboard by municipality, cycle, year, creditor, artist, and event date. It is the starting point of the navigation.",
+              "Use the sidebar to refine the dashboard by municipality, cycle, year, creditor, artist, and event date. It is the starting point of the navigation.",
           },
           viewMode: {
             title: "You can switch the visualization mode",

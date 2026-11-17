@@ -442,6 +442,24 @@ export const pt = {
   dashboard: {
     loading: "Carregando Dashboard Oficial...",
     mobileFilterButton: "Filtrar Resultados",
+    shell: {
+      navTitle: "Painel de Pagamentos",
+      skipToContent: "Pular para o painel",
+      sidebarAria: "Filtros e seções do painel",
+      activeCount: "{n} ativo(s)",
+      onThisPage: "Nesta página",
+      sections: {
+        summary: "Resumo",
+        map: "Mapa por município",
+        ranking: "Ranking de municípios",
+        month: "Por mês",
+        year: "Por ano",
+        cycle: "Por ciclo",
+        creditor: "Credores",
+        artists: "Artistas",
+        table: "Tabela de pagamentos",
+      },
+    },
     backToSite: "Voltar ao Site",
     tour: {
       dialogAriaLabel: "Tutorial guiado do painel",
@@ -478,9 +496,9 @@ export const pt = {
         },
         default: {
           filters: {
-            title: "Os filtros ficam sempre no topo",
+            title: "Os filtros ficam na barra lateral",
             description:
-              "Use esta barra para refinar o painel por município, ciclo, ano, credor, artista e data do evento. É o ponto de partida da navegação.",
+              "Use a barra lateral para refinar o painel por município, ciclo, ano, credor, artista e data do evento. É o ponto de partida da navegação.",
           },
           viewMode: {
             title: "Você pode trocar o modo de visualização",
