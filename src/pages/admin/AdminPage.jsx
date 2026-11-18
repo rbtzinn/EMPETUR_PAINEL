@@ -82,10 +82,10 @@ function Concha({ operador, visao, onVisao, onSair, children }) {
     );
   }
   return (
-    <div className="adm min-h-screen lg:grid lg:grid-cols-[224px_minmax(0,1fr)]">
+    <div className="adm adm-operacao min-h-screen">
 
       {/* Barra lateral (desktop) */}
-      <aside className="adm-lateral hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between">
+      <aside className="adm-lateral hidden lg:flex lg:flex-col lg:justify-between">
         <div className="space-y-8">
           <div className="px-2"><Marca /></div>
           {operador && <Navegacao visao={visao} onVisao={onVisao} vertical />}

@@ -24,6 +24,16 @@
 .adm-marca span { padding-left: 14px; border-left: 1px solid #557188; font-size: .94rem; font-weight: 650; line-height: 1.15; }
 .adm-lateral, .adm-topo-movel, .adm-capa { background: #0b2341; color: white; }
 .adm-lateral { padding: 22px 14px; border-top: 5px solid var(--adm-accent); }
+@media (min-width: 64rem) {
+  .adm-operacao { --adm-largura-menu: 224px; padding-inline-start: var(--adm-largura-menu); }
+  .adm-lateral {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--adm-largura-menu);
+    overflow-y: auto;
+  }
+}
 .adm-nav { display: flex; gap: 4px; }
 .adm-nav-lateral { flex-direction: column; }
 .adm-nav-movel { overflow-x: auto; }
