@@ -25,7 +25,7 @@ const carregarAbaPublicada = async (ano) => {
 
 function SeletorAno({ anos, valor, onChange, desabilitado }) {
   return (
-    <div role="radiogroup" aria-label="Exercício" className="inline-flex flex-wrap gap-1 rounded-lg bg-[#E8EEF5] p-1">
+    <div role="radiogroup" aria-label="Exercício" className="adm-anos">
       {anos.map((a) => {
         const ativo = a.ano === valor;
         return (
@@ -36,11 +36,7 @@ function SeletorAno({ anos, valor, onChange, desabilitado }) {
             aria-checked={ativo}
             disabled={desabilitado}
             onClick={() => onChange(a.ano)}
-            className={`num h-8 min-w-[72px] rounded-md px-3 text-[13px] font-semibold transition-colors duration-150 ${
-              ativo
-                ? "bg-white text-[var(--adm-ink)] shadow-[0_1px_2px_rgba(11,35,65,0.12),0_2px_6px_-2px_rgba(11,35,65,0.12)]"
-                : "text-[var(--adm-ink-2)] hover:text-[var(--adm-ink)]"
-            }`}
+            className="num"
           >
             {a.ano}
           </button>
@@ -155,7 +151,7 @@ export default function AdminAtualizarBase({ sessao, anos, onConcluido, onSessao
   const escolhendo = etapa === "escolher" || etapa === "lendo";
 
   return (
-    <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="adm-colunas">
       <Painel
         titulo="Atualizar categoria"
         descricao="Troca, na aba do exercício, só as linhas da categoria que vier no arquivo do e-Fisco."
@@ -186,7 +182,7 @@ export default function AdminAtualizarBase({ sessao, anos, onConcluido, onSessao
                 setArrastando(false);
                 lerArquivo(e.dataTransfer.files?.[0]);
               }}
-              className={`flex cursor-pointer items-center gap-4 rounded-lg border border-dashed px-5 py-6 transition-colors duration-150 ${
+              className={`adm-upload flex cursor-pointer items-center gap-4 border border-dashed px-5 py-6 transition-colors duration-150 ${
                 arrastando ? "border-[var(--adm-accent)] bg-[#EAF6FC]" : "border-[#B9C6D6] bg-[#F7F9FC] hover:border-[var(--adm-accent)]"
               }`}
             >

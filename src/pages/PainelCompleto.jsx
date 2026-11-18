@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import React, { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useDashboardData } from "../hooks/useDashboardData";
 import {
   canonizarMunicipio,
@@ -18,7 +18,6 @@ import GraficoLinhaNativo from "../components/charts/GraficoLinhaNativo";
 import TopArtistasCard from "../components/charts/TopArtistasCard";
 import PerguntasCidadaoCard from "../components/charts/PerguntasCidadaoCard";
 import MobileDashboardFilterBar from "../components/layout/painel/MobileDashboardFilterBar";
-import DashboardLoadingScreen from "../components/layout/painel/DashboardLoadingScreen";
 import DataLoadErrorScreen from "../components/layout/painel/DataLoadErrorScreen";
 import PainelShell from "../components/layout/painel/PainelShell";
 import PainelPadraoLayout from "../components/layout/painel/PainelPadraoLayout";
@@ -74,7 +73,7 @@ const tabPanelVariants = {
   exit: { opacity: 0, y: -4, transition: { duration: 0.15 } },
 };
 
-export default function PainelCompleto({ csvUrls, updateDateUrl }) {
+export default function PainelCompleto({ csvUrls, updateDateUrl, emAbertura, onLoadingChange }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isTutorialOpen, setIsTutorialOpen] = useState(false);
@@ -96,6 +95,7 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
     dataUltimaAtualizacao: dataAtualizacaoFonte,
     getOpcoes,
   } = useDashboardData(csvUrls, updateDateUrl);
+  useLayoutEffect(() => onLoadingChange(loading), [loading, onLoadingChange]);
   const dataUltimaAtualizacao =
     dataAtualizacaoFonte && dataAtualizacaoFonte !== "---"
       ? dataAtualizacaoFonte
@@ -171,7 +171,7 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
   };
 
   useEffect(() => {
-    if (loading || typeof window === "undefined") return undefined;
+    if (emAbertura || loading || error || typeof window === "undefined") return undefined;
     const searchParams = new URLSearchParams(window.location.search);
     const shouldForceTutorial = searchParams.get(DASHBOARD_TUTORIAL_FORCE_PARAM) === "1";
     
@@ -191,7 +191,7 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
 
     const timeoutId = window.setTimeout(() => setIsTutorialOpen(true), 350);
     return () => window.clearTimeout(timeoutId);
-  }, [loading, isBIMode]);
+  }, [emAbertura, loading, error, isBIMode]);
 
   const closeTutorial = () => {
     if (typeof window !== "undefined") {
@@ -303,7 +303,7 @@ export default function PainelCompleto({ csvUrls, updateDateUrl }) {
     <div className="h-full min-h-[220px] rounded-xl border border-slate-200 bg-white/70" />
   );
 
-  if (loading) return <DashboardLoadingScreen label={t.dashboard.loading} />;
+  if (loading) return null;
   if (error) return <DataLoadErrorScreen onRetry={retry} />;
 
   /* ─── Shared header ──────────────────────────── */

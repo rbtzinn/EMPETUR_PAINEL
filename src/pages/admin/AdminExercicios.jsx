@@ -31,7 +31,7 @@ function DataExibida({ sessao, atual, onAlterada, onSessaoExpirada }) {
       descricao="Muda sozinha a cada atualização de categoria. Use só para corrigir."
     >
       <form onSubmit={salvar} className="max-w-md space-y-3">
-        <p className="text-[13px] text-[var(--adm-ink-2)]">
+        <p className="adm-data-atual text-[13px] text-[var(--adm-ink-2)]">
           No ar: <strong className="num text-[var(--adm-ink)]">{atual || "não informada"}</strong>
         </p>
         <div className="flex gap-2">
@@ -100,7 +100,7 @@ export default function AdminExercicios({ sessao, status, onAlterada, onSessaoEx
   };
 
   return (
-    <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="adm-colunas">
       <Painel
         titulo="Exercícios"
         descricao="Uma aba por ano na planilha. O painel mostra os anos marcados como publicados."
@@ -137,12 +137,12 @@ export default function AdminExercicios({ sessao, status, onAlterada, onSessaoEx
               <tbody>
                 {status.anos.map((a) => (
                   <tr key={a.ano} className="border-b border-[#EDF1F6] last:border-b-0">
-                    <td className="num py-3 pr-4 text-[15px] font-semibold">{a.ano}</td>
+                    <td className="num adm-exercicio py-3 pr-4">{a.ano}</td>
                     <td className="num py-3 pr-4">{numero(a.linhas)}</td>
                     <td className="py-3 pr-4"><Composicao categorias={a.categorias} /></td>
                     <td className="py-3 pr-4">
                       {a.publicado ? (
-                        <span className="text-[#155C3A]">Publicado</span>
+                        <span className="adm-publicado">Publicado</span>
                       ) : (
                         <span className="inline-flex flex-wrap items-center gap-2">
                           <span className="text-[#6B4A00]">Fora do painel</span>

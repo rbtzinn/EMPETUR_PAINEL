@@ -8,7 +8,8 @@ import {
 } from "../../utils/admin/adminApi";
 import AdminAtualizarBase from "./AdminAtualizarBase";
 import AdminExercicios from "./AdminExercicios";
-import { Aviso, Botao, ESTILO_ADMIN, Painel, Skeleton } from "./adminUi";
+import { Aviso, Botao, Painel, Skeleton } from "./adminUi";
+import "./admin.css";
 
 // Área interna da AECI. Só português: não é página pública.
 // A senha é conferida no Apps Script da planilha; o site não guarda senha.
@@ -30,11 +31,11 @@ function useSemIndexacao() {
   }, []);
 }
 
-function Marca({ compacta = false }) {
+function Marca() {
   return (
-    <div className="flex items-center gap-3">
-      <img src="/images/empeturlogobranca.png" alt="EMPETUR" className={compacta ? "h-7 w-auto" : "h-8 w-auto"} />
-      <span className="border-l border-white/20 pl-3 text-[13px] font-medium leading-tight text-[#C9D6E6]">
+    <div className="adm-marca">
+      <img src="/images/empeturlogobranca.png" alt="EMPETUR" />
+      <span>
         Painel de
         <br />
         Contratações
@@ -45,7 +46,7 @@ function Marca({ compacta = false }) {
 
 function Navegacao({ visao, onVisao, vertical }) {
   return (
-    <nav aria-label="Seções" className={vertical ? "space-y-1" : "flex gap-1 overflow-x-auto"}>
+    <nav aria-label="Seções" className={vertical ? "adm-nav adm-nav-lateral" : "adm-nav adm-nav-movel"}>
       {VISOES.map(({ id, rotulo, Icone }) => {
         const ativa = visao === id;
         return (
@@ -54,11 +55,9 @@ function Navegacao({ visao, onVisao, vertical }) {
             type="button"
             aria-current={ativa ? "page" : undefined}
             onClick={() => onVisao(id)}
-            className={`flex h-9 shrink-0 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium transition-colors duration-150 ${
-              vertical ? "w-full" : ""
-            } ${ativa ? "bg-white/12 text-white" : "text-[#AFC1D6] hover:bg-white/6 hover:text-white"}`}
+            className="adm-nav-item"
           >
-            <Icone className={`h-4 w-4 ${ativa ? "text-[#4CC9F5]" : ""}`} />
+            <Icone aria-hidden="true" size={18} />
             {rotulo}
           </button>
         );
@@ -68,12 +67,25 @@ function Navegacao({ visao, onVisao, vertical }) {
 }
 
 function Concha({ operador, visao, onVisao, onSair, children }) {
+  if (!visao) {
+    return (
+      <div className="adm adm-acesso">
+        <div className="adm-capa">
+          <div className="adm-capa-marca"><Marca /></div>
+          <figure>
+            <img src="/images/otimizadas/passista-olinda-arquimedes-santos-800.webp" alt="Passista de frevo em Olinda" />
+            <figcaption>Passista em Olinda · Foto de Arquimedes Santos</figcaption>
+          </figure>
+        </div>
+        <main>{children}</main>
+      </div>
+    );
+  }
   return (
-    <div className="adm min-h-screen lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
-      <style>{ESTILO_ADMIN}</style>
+    <div className="adm min-h-screen lg:grid lg:grid-cols-[224px_minmax(0,1fr)]">
 
       {/* Barra lateral (desktop) */}
-      <aside className="hidden bg-[#0B2341] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between lg:px-4 lg:py-6">
+      <aside className="adm-lateral hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between">
         <div className="space-y-8">
           <div className="px-2"><Marca /></div>
           {operador && <Navegacao visao={visao} onVisao={onVisao} vertical />}
@@ -93,9 +105,9 @@ function Concha({ operador, visao, onVisao, onSair, children }) {
       </aside>
 
       {/* Topo (celular e tablet) */}
-      <header className="bg-[#0B2341] px-4 pb-2 pt-4 lg:hidden">
+      <header className="adm-topo-movel px-4 pb-2 pt-4 lg:hidden">
         <div className="mb-3 flex items-center justify-between">
-          <Marca compacta />
+          <Marca />
           {operador && (
             <button type="button" onClick={onSair} className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#AFC1D6]">
               <LogOut className="h-4 w-4" /> Sair
@@ -105,21 +117,21 @@ function Concha({ operador, visao, onVisao, onSair, children }) {
         {operador && <Navegacao visao={visao} onVisao={onVisao} />}
       </header>
 
-      <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">{children}</main>
+      <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">{children}</main>
     </div>
   );
 }
 
 function Cabecalho({ titulo, descricao, status }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="adm-cabecalho">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-[-0.01em]">{titulo}</h1>
+        <h1>{titulo}</h1>
         <p className="mt-1 text-[14px] text-[var(--adm-ink-2)]">{descricao}</p>
       </div>
       {status && (
-        <p className="text-[13px] text-[var(--adm-ink-2)]">
-          Última atualização no painel:{" "}
+        <p className="adm-data">
+          Última atualização no painel
           <strong className="num text-[var(--adm-ink)]">{status.ultimaAtualizacao || "não informada"}</strong>
         </p>
       )}
@@ -152,12 +164,12 @@ function Login({ onEntrar, aviso }) {
     "h-10 w-full rounded-lg border border-[var(--adm-line)] bg-white px-3 text-[14px] outline-none transition-colors focus:border-[var(--adm-accent)]";
 
   return (
-    <div className="mx-auto mt-6 max-w-sm lg:mt-20">
-      <h1 className="text-[22px] font-semibold tracking-[-0.01em]">Entrar na administração</h1>
+    <div className="adm-acesso-conteudo">
+      <h1>Entrar na administração</h1>
       <p className="mb-6 mt-1 text-[14px] text-[var(--adm-ink-2)]">
         Área da equipe da AECI para alimentar o painel.
       </p>
-      <form onSubmit={entrar} className="space-y-4 rounded-xl border border-[var(--adm-line)] bg-white p-6">
+      <form onSubmit={entrar} className="adm-login space-y-4">
         {aviso && <Aviso tipo="alerta">{aviso}</Aviso>}
         <label className="block">
           <span className="mb-1.5 block text-[13px] font-medium text-[var(--adm-ink-2)]">Seu nome</span>
@@ -220,7 +232,7 @@ function Historico({ itens }) {
 
 function Carregando() {
   return (
-    <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_360px]" aria-busy="true">
+    <div className="adm-colunas" aria-busy="true">
       <div className="space-y-3 rounded-xl border border-[var(--adm-line)] bg-white p-5">
         <Skeleton className="h-4 w-40" />
         <Skeleton className="h-8 w-72" />
@@ -277,8 +289,8 @@ export default function AdminPage() {
   if (!adminConfigurado()) {
     return (
       <Concha>
-        <div className="mx-auto mt-20 max-w-md">
-          <h1 className="sr-only">Administração do Painel</h1>
+        <div className="adm-acesso-conteudo">
+          <h1>Administração do Painel</h1>
           <Aviso tipo="alerta">A área administrativa ainda não foi configurada. Veja docs/ADMIN.md.</Aviso>
         </div>
       </Concha>

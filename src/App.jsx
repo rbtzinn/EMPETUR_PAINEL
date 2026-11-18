@@ -1,5 +1,5 @@
-import React, { Suspense, lazy, useMemo, useState } from "react";
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import React, { Suspense, lazy, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { BrowserRouter as Router, Route, Routes, useLocation } from "react-router-dom";
 
 import Topbar from "./components/layout/Topbar";
 import Footer from "./components/layout/Footer";
@@ -28,11 +28,53 @@ import { ViewModeProvider } from "./contexts/ViewModeContext";
 
 import { FONTE_PADRAO, UPDATE_DATE_URL } from "./config/dataSources";
 import MaintenanceScreen from "./components/layout/MaintenanceScreen";
+import DashboardLoadingScreen from "./components/layout/painel/DashboardLoadingScreen";
 
 const MODO_MANUTENCAO = import.meta.env.VITE_MODO_MANUTENCAO === "true";
 
 const PainelCompleto = lazy(() => import("./pages/PainelCompleto"));
 const AdminPage = lazy(() => import("./pages/admin/AdminPage"));
+
+function ScrollAoVoltarDoPainel() {
+  const { pathname, hash } = useLocation();
+  const anterior = useRef(pathname);
+  useLayoutEffect(() => {
+    if (anterior.current.replace(/\/$/, "") === "/dashboard" && pathname === "/" && !hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+    anterior.current = pathname;
+  }, [pathname, hash]);
+  return null;
+}
+
+function EntradaPainel() {
+  const { t } = useLanguage();
+  const [carregando, setCarregando] = useState(true);
+  const [emAbertura, setEmAbertura] = useState(true);
+
+  return (
+    <>
+      {(carregando || emAbertura) && (
+        <DashboardLoadingScreen
+          label={t.dashboard.loading}
+          pronto={!carregando}
+          animar={emAbertura}
+          onFim={() => setEmAbertura(false)}
+        />
+      )}
+      <div inert={emAbertura ? "" : undefined}>
+        <Suspense fallback={null}>
+          <PainelCompleto
+            csvUrls={FONTE_PADRAO}
+            updateDateUrl={UPDATE_DATE_URL}
+            emAbertura={emAbertura}
+            onLoadingChange={setCarregando}
+          />
+        </Suspense>
+      </div>
+    </>
+  );
+}
 
 function Home({ csvUrls }) {
   const { data, loading, error } = useProcessedData(csvUrls);
@@ -119,7 +161,6 @@ function Home({ csvUrls }) {
 
 function App() {
   const [isSugestaoOpen, setIsSugestaoOpen] = useState(false);
-  const { t } = useLanguage();
 
   // Área interna: fora do layout público e disponível mesmo em manutenção.
   if (typeof window !== "undefined" && window.location.pathname.startsWith("/admin")) {
@@ -145,28 +186,11 @@ function App() {
     <ViewModeProvider>
       <Router>
         <div id="conteudo-site">
-          <Suspense
-            fallback={
-              <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
-                <span className="text-lg font-black text-[#0B2341]">
-                  {t.dashboard.loading}
-                </span>
-              </div>
-            }
-          >
-            <Routes>
-              <Route path="/" element={<Home csvUrls={FONTE_PADRAO} />} />
-              <Route
-                path="/dashboard"
-                element={
-                  <PainelCompleto
-                    csvUrls={FONTE_PADRAO}
-                    updateDateUrl={UPDATE_DATE_URL}
-                  />
-                }
-              />
-            </Routes>
-          </Suspense>
+          <ScrollAoVoltarDoPainel />
+          <Routes>
+            <Route path="/" element={<Home csvUrls={FONTE_PADRAO} />} />
+            <Route path="/dashboard" element={<EntradaPainel />} />
+          </Routes>
         </div>
 
         <Acessibilidade />

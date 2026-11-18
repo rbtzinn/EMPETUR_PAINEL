@@ -1,0 +1,107 @@
+.filme-festa {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff4db;
+  background: #0b2341;
+}
+
+.filme-quadro {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 112vh);
+  width: max(100%, 112svh);
+  height: 100%;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+}
+
+.filme-letra {
+  font: italic 900 148px/1 "Archivo Variable", Archivo, sans-serif;
+  font-variation-settings: "wdth" 78;
+  letter-spacing: -.055em;
+  paint-order: stroke fill;
+  stroke: #fff4db;
+  stroke-width: 1.4px;
+}
+
+.filme-letra-junina { stroke: #0b2341; }
+.filme-rodape {
+  position: absolute;
+  inset: auto max(5vw, 20px) max(5vh, env(safe-area-inset-bottom), 24px);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.25rem;
+  padding-top: .65rem;
+  border-top: 1px solid #7697a8;
+  font-family: "Archivo Variable", Archivo, sans-serif;
+}
+.filme-rodape b { font-weight: 900; letter-spacing: -.04em; }
+.filme-rodape span { font-size: clamp(.75rem, 1.1vw, .94rem); text-align: right; }
+
+@media (max-aspect-ratio: 4/5) {
+  .filme-letra { font-size: 96px; }
+  .filme-letra-junina { font-size: 83px; }
+}
+
+/* O casario, o horizonte e o varal atravessam a tela em velocidades diferentes. */
+@media (prefers-reduced-motion: no-preference) {
+  .filme-animado { --viagem: 3.5s; }
+  .filme-animado .filme-camera { animation: filme-travessia var(--viagem) both; }
+  .filme-animado .filme-distancia { animation: filme-horizonte var(--viagem) both; }
+  .filme-animado .filme-primeiro-plano { animation: filme-varal var(--viagem) both; }
+  .filme-animado .filme-salto { animation: filme-frevo 1.55s both; transform-origin: 0 34px; }
+  .filme-animado .filme-chute { animation: filme-chute 1.4s both; transform-origin: 10px 27px; }
+  .filme-animado .filme-braco { animation: filme-braco 1.4s ease-in-out both; transform-origin: 9px -50px; }
+  .filme-animado .filme-sombrinha { animation: filme-giro 1.4s both; transform-origin: 0 0; }
+  .filme-animado .filme-fita { stroke-dasharray: 1; animation: filme-serpentina 1.4s ease-out both; }
+  .filme-animado .filme-pano { animation: filme-brisa 1.2s ease-in-out 4 alternate both; }
+  .filme-animado .filme-xote { animation: filme-xote .62s ease-in-out 1.65s 4 alternate both; transform-origin: 0 108px; }
+  .filme-animado .filme-fole { animation: filme-fole .62s ease-in-out 1.65s 4 alternate both; transform-origin: -40px 0; }
+  .filme-animado .filme-mao { animation: filme-mao .62s ease-in-out 1.65s 4 alternate both; }
+  .filme-animado.filme-saindo { animation: filme-revelar .52s cubic-bezier(.62,.04,.3,1) both; }
+}
+
+@keyframes filme-travessia {
+  0% { transform: translate(34px, 6px); animation-timing-function: ease-out; }
+  34% { transform: translate(-8px, 0); animation-timing-function: cubic-bezier(.5,.02,.24,.98); }
+  76% { transform: translate(-982px, -3px); animation-timing-function: ease-out; }
+  100% { transform: translate(-1012px, 0); }
+}
+@keyframes filme-horizonte {
+  0% { transform: translateX(12px); }
+  34% { transform: translateX(-3px); animation-timing-function: cubic-bezier(.5,.02,.24,.98); }
+  76% { transform: translateX(-730px); }
+  100% { transform: translateX(-747px); }
+}
+@keyframes filme-varal {
+  0% { transform: translate(83px,-3px); }
+  34% { transform: translate(-19px,1px); animation-timing-function: cubic-bezier(.5,.02,.24,.98); }
+  76% { transform: translate(-1234px,-6px); }
+  100% { transform: translate(-1278px,-3px); }
+}
+@keyframes filme-frevo {
+  0% { transform: translate(-39px,23px) rotate(-12deg) scale(.94,1.02); }
+  19% { transform: translate(-24px,28px) rotate(-9deg) scale(1.04,.92); }
+  48% { transform: translate(1px,-18px) rotate(5deg) scale(.98,1.04); }
+  71% { transform: translate(12px,-12px) rotate(8deg); }
+  90% { transform: translate(23px,12px) rotate(1deg) scale(1.03,.97); }
+  100% { transform: translate(25px,5px) rotate(-1deg); }
+}
+@keyframes filme-chute { 0%, 16% { transform: rotate(32deg); } 62% { transform: rotate(-19deg); } 100% { transform: rotate(12deg); } }
+@keyframes filme-braco { 0% { transform: rotate(-24deg); } 52% { transform: rotate(10deg); } 100% { transform: rotate(-6deg); } }
+@keyframes filme-giro { 0% { transform: rotate(-42deg); } 47% { transform: rotate(19deg); } 79% { transform: rotate(-10deg); } 100% { transform: rotate(2deg); } }
+@keyframes filme-serpentina { 0% { stroke-dashoffset: 1; } 66% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -.09; } }
+@keyframes filme-brisa { from { transform: skewX(-8deg) scaleY(.93); } to { transform: skewX(10deg); } }
+@keyframes filme-xote { from { transform: rotate(-3deg); } to { transform: rotate(3deg) translateY(3px); } }
+@keyframes filme-fole { to { transform: scaleX(1.39); } }
+@keyframes filme-mao { to { transform: translateX(28px); } }
+@keyframes filme-revelar {
+  from { clip-path: polygon(0 0, 116% 0, 100% 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 0 0, -16% 100%, 0 100%); }
+}
+body.contraste-negativo .filme-rodape { color: #ffea00; background: #000; border-color: currentColor; }

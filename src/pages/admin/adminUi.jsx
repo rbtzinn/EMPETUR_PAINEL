@@ -9,34 +9,19 @@ export const numero = (valor) => Number(valor || 0).toLocaleString("pt-BR");
 export const moeda = (valor) =>
   Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-export const ESTILO_ADMIN = `
-  .adm { --adm-ink:#0B2341; --adm-ink-2:#43546D; --adm-ink-3:#5F6F86; --adm-line:#DCE3EC;
-         --adm-ground:#F2F5F9; --adm-panel:#FFFFFF; --adm-accent:#00AEEF; --adm-accent-ink:#0074A3;
-         color: var(--adm-ink); background: var(--adm-ground); font-family: var(--font-body); }
-  .adm ::selection { background: rgba(0,174,239,.22); color: #0B2341; }
-  .adm .num { font-variant-numeric: tabular-nums; }
-  .adm :focus-visible { outline: 2px solid var(--adm-accent); outline-offset: 2px; border-radius: 6px; }
-  .adm input::placeholder { color: #66768C; }
-  .adm .adm-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
-  .adm .adm-scroll::-webkit-scrollbar-thumb { background: #C7D2DF; border-radius: 8px; }
-  @keyframes adm-pulse { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
-  .adm .adm-skeleton { background: #E6ECF3; border-radius: 6px; animation: adm-pulse 1.4s ease-in-out infinite; }
-  @media (prefers-reduced-motion: reduce) { .adm .adm-skeleton { animation: none } }
-`;
-
 export function Painel({ titulo, descricao, acao, children, className = "" }) {
   return (
-    <section className={`min-w-0 rounded-xl border border-[var(--adm-line)] bg-[var(--adm-panel)] ${className}`}>
+    <section className={`adm-painel ${className}`}>
       {(titulo || acao) && (
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--adm-line)] px-5 py-4">
+        <header className="adm-painel-topo">
           <div>
-            <h2 className="text-[15px] font-semibold text-[var(--adm-ink)]">{titulo}</h2>
-            {descricao && <p className="mt-0.5 text-[13px] text-[var(--adm-ink-3)]">{descricao}</p>}
+            <h2>{titulo}</h2>
+            {descricao && <p>{descricao}</p>}
           </div>
           {acao}
         </header>
       )}
-      <div className="p-5">{children}</div>
+      <div className="adm-painel-corpo">{children}</div>
     </section>
   );
 }
@@ -56,7 +41,7 @@ export function Botao({ variante = "secundario", carregando = false, className =
       type="button"
       {...props}
       disabled={props.disabled || carregando}
-      className={`inline-flex h-9 items-center justify-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed ${BOTAO[variante]} ${className}`}
+      className={`adm-botao inline-flex h-9 items-center justify-center gap-2 px-3.5 text-[13px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed ${BOTAO[variante]} ${className}`}
     >
       {carregando && <Loader2 className="h-4 w-4 animate-spin" />}
       {children}
@@ -74,7 +59,7 @@ const AVISO = {
 export function Aviso({ tipo = "info", children }) {
   const { classe, Icone } = AVISO[tipo];
   return (
-    <div role={tipo === "erro" ? "alert" : undefined} className={`flex gap-2.5 rounded-lg px-3.5 py-3 text-[13px] leading-relaxed ${classe}`}>
+    <div role={tipo === "erro" ? "alert" : undefined} className={`adm-aviso flex gap-2.5 px-3.5 py-3 text-[13px] leading-relaxed ${classe}`}>
       <Icone className="mt-0.5 h-4 w-4 shrink-0" />
       <div className="min-w-0 space-y-1">{children}</div>
     </div>
