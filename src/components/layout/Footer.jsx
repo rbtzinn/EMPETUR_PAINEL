@@ -22,7 +22,7 @@ export default function Footer() {
         onClose={() => setIsPrivacidadeOpen(false)}
       />
 
-      <footer className="relative overflow-hidden border-t-[3px] border-[#00AEEF] bg-[#0B2341] px-4 pb-8 pt-16 sm:px-6 md:pt-20 lg:px-10">
+      <footer className="relative overflow-hidden bg-[#0B2341] px-4 pb-8 pt-16 sm:px-6 md:pt-20 lg:px-10">
         <div className="relative z-10 mx-auto mb-14 grid max-w-[1400px] gap-10 md:grid-cols-12 lg:gap-14">
           <div className="md:col-span-12 lg:col-span-5">
             <img
@@ -31,7 +31,7 @@ export default function Footer() {
               className="mb-6 h-16 w-auto opacity-90"
             />
             <div className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-white">
-              <ShieldCheck size={14} className="text-[#00AEEF]" />
+              <ShieldCheck size={14} className="text-[#FFC20E]" />
               {t.footer.badge}
             </div>
             <p className="mb-8 max-w-md text-[15px] leading-7 text-[#D6E8F4]">
@@ -45,7 +45,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram da EMPETUR (abre em nova aba)"
-                className="flex h-11 w-11 items-center justify-center rounded-[3px] border-2 border-white/25 text-white transition-colors hover:border-[#00AEEF] hover:bg-[#00AEEF] hover:text-[#0B2341]"
+                className="flex h-11 w-11 items-center justify-center rounded-[3px] border-2 border-white/25 text-white transition-colors hover:border-[#FFC20E] hover:bg-[#FFC20E] hover:text-[#0B2341]"
               >
                 <Instagram size={18} strokeWidth={2} />
               </a>
@@ -55,7 +55,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube da EMPETUR (abre em nova aba)"
-                className="flex h-11 w-11 items-center justify-center rounded-[3px] border-2 border-white/25 text-white transition-colors hover:border-[#00AEEF] hover:bg-[#00AEEF] hover:text-[#0B2341]"
+                className="flex h-11 w-11 items-center justify-center rounded-[3px] border-2 border-white/25 text-white transition-colors hover:border-[#FFC20E] hover:bg-[#FFC20E] hover:text-[#0B2341]"
               >
                 <Youtube size={18} strokeWidth={2} />
               </a>
@@ -70,9 +70,9 @@ export default function Footer() {
               <li>
                 <a
                   href="mailto:empetur@empetur.pe.gov.br"
-                  className="group flex items-start gap-3 text-[#E6F1F8] transition-colors hover:text-[#00AEEF]"
+                  className="group flex items-start gap-3 text-[#E6F1F8] transition-colors hover:text-[#FFC20E]"
                 >
-                  <Mail size={16} className="mt-0.5 group-hover:text-[#00AEEF]" />
+                  <Mail size={16} className="mt-0.5 group-hover:text-[#FFC20E]" />
                   <span className="text-sm">empetur@empetur.pe.gov.br</span>
                 </a>
               </li>
@@ -95,7 +95,7 @@ export default function Footer() {
               {t.footer.locationTitle}
             </h2>
             <div className="flex items-start gap-3 text-[#E6F1F8]">
-              <MapPin size={16} className="mt-1 shrink-0 text-[#00AEEF]" />
+              <MapPin size={16} className="mt-1 shrink-0 text-[#FFC20E]" />
               <p className="text-sm leading-relaxed">
                 Centro de Convenções de PE
                 <br />
@@ -139,7 +139,7 @@ export default function Footer() {
             <button
               type="button"
               onClick={() => setIsPrivacidadeOpen(true)}
-              className="text-sm font-semibold text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-[#00AEEF]"
+              className="text-sm font-semibold text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-[#FFC20E]"
             >
               {t.footer.privacy}
             </button>
@@ -147,7 +147,7 @@ export default function Footer() {
               href="https://efisco.sefaz.pe.gov.br/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm font-semibold text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-[#00AEEF]"
+              className="text-sm font-semibold text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-[#FFC20E]"
             >
               {t.footer.efisco}
             </a>

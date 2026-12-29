@@ -1,0 +1,193 @@
+/* ==========================================================================
+   ABERTURA: a sombrinha de frevo
+   Sem .ab--cena (sem movimento) tudo fica em fluxo normal e visível.
+========================================================================== */
+.ab {
+  position: relative;
+  background: var(--l-marinho);
+  color: #fff;
+}
+
+.ab-palco {
+  position: relative;
+  overflow: hidden;
+  background: var(--l-marinho);
+}
+
+.ab-tela {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  min-height: 600px;
+  pointer-events: none;
+}
+.ab-tela canvas { display: block; width: 100%; height: 100%; }
+.ab-reserva { position: absolute; right: -12%; top: 6%; width: 62%; opacity: 0.95; }
+
+.ab-copia {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: max(100svh, 600px);
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 88px 20px 72px;
+}
+
+.ab-trilha { font-size: 14px; color: var(--l-gelo); }
+.ab-trilha ol { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; padding: 0; list-style: none; }
+.ab-trilha li + li::before { content: "/"; margin-right: 10px; color: var(--l-sol); }
+.ab-trilha a { text-decoration: underline; text-underline-offset: 4px; }
+.ab-trilha [aria-current] { color: #fff; font-weight: 600; }
+
+.ab-titulo {
+  margin: 14px 0 0;
+  font-size: clamp(3rem, 16.4vw, 6rem);
+  line-height: 0.84;
+  letter-spacing: -0.02em;
+}
+.ab-titulo > span { display: block; }
+.ab-subtitulo {
+  margin-top: 0.42em;
+  max-width: 17em;
+  font-size: 0.36em;
+  line-height: 0.98;
+  letter-spacing: 0;
+}
+
+.ab-texto {
+  margin: 16px 0 0;
+  max-width: 50ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--l-gelo);
+}
+
+.ab-busca {
+  display: flex;
+  margin-top: 20px;
+  max-width: 600px;
+  background: #fff;
+  border-radius: 3px;
+}
+.ab-busca input {
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  padding: 0 18px;
+  border-radius: 3px 0 0 3px;
+  background: #fff;
+  color: var(--l-marinho);
+  font-size: 17px;
+}
+.ab-busca button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  height: 60px;
+  padding: 0 20px;
+  border-radius: 0 3px 3px 0;
+  background: var(--l-sol);
+  color: var(--l-marinho);
+  font-size: 1.35rem;
+  transition: background-color 160ms ease;
+}
+.ab-busca button:hover { background: #fff; }
+.ab-busca button span { display: none; }
+
+.ab-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 18px 0 0;
+  font-size: 14px;
+  color: var(--l-gelo);
+}
+.ab-rodape a {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--l-sol);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+/* ---------- números ---------- */
+.ab-numeros {
+  position: relative;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 40px 20px 72px;
+  display: grid;
+  gap: 24px;
+}
+.ab-numero { display: flex; flex-direction: column; }
+.ab-numero dd {
+  margin: 0;
+  font-size: clamp(4.6rem, 24vw, 8rem);
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+}
+.ab-numero dt { margin-top: 10px; font-size: 17px; font-weight: 600; color: var(--l-gelo); }
+
+.ab-credito {
+  position: absolute;
+  right: 20px;
+  bottom: 14px;
+  left: 84px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--l-gelo);
+}
+
+@media (min-width: 560px) {
+  .ab-busca button { padding: 0 26px; }
+  .ab-busca button span { display: inline; }
+}
+
+@media (min-width: 900px) {
+  .ab-copia { justify-content: center; padding: 96px 48px 56px; }
+  .ab-titulo { max-width: 5.9em; font-size: clamp(4.4rem, min(10.4vw, 16.8vh), 11.5rem); }
+  .ab-subtitulo { font-size: 0.29em; }
+  .ab-texto { margin-top: 24px; font-size: 18px; }
+  .ab-busca { margin-top: 30px; }
+  .ab-busca input, .ab-busca button { height: 66px; }
+  .ab-numeros { padding: 40px 48px 88px; justify-content: end; }
+  .ab-numero dd { font-size: clamp(6rem, min(14vw, 24vh), 15rem); }
+  .ab-numero dt { font-size: 20px; }
+  .ab-credito { left: auto; right: 0; bottom: 0; padding: 7px 14px; background: var(--l-marinho); }
+}
+
+@media (min-width: 900px) and (max-height: 720px) {
+  .ab-copia { padding: 84px 48px 28px; }
+  .ab-texto { margin-top: 16px; font-size: 16px; }
+  .ab-busca { margin-top: 18px; }
+  .ab-busca input, .ab-busca button { height: 56px; }
+  .ab-rodape { margin-top: 12px; padding-left: 0; }
+  .ab-numero dd { font-size: min(14vw, 21vh); }
+}
+
+/* ---------- cena (tela travada) ---------- */
+/* A rota sobe sobre o amarelo que acabou de tomar a tela. */
+.ab--cena + .rota { margin-top: -32svh; z-index: 1; }
+.ab--cena .ab-palco { height: 100svh; min-height: 600px; }
+.ab--cena .ab-copia { height: 100%; min-height: 0; }
+.ab--cena .ab-numeros {
+  position: absolute;
+  inset: 0;
+  align-content: end;
+  padding-bottom: 64px;
+}
+@media (min-width: 900px) {
+  .ab--cena .ab-numeros { align-content: center; padding: 72px 6vw 24px 52vw; max-width: none; justify-content: start; }
+}
+
+/* ---------- alto contraste ---------- */
+body.contraste-negativo .ab-tela,
+body.contraste-negativo .ab-credito { display: none !important; }
+body.contraste-negativo .ab-palco { background: #000; }
+body.contraste-negativo .ab-copia { min-height: 0; padding-top: 140px; }
+body.contraste-negativo .ab-busca { border: 2px solid #ffea00; }

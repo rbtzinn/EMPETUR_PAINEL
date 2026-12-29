@@ -8,13 +8,12 @@ import Acessibilidade from "./components/Acessibilidade/Acessibilidade";
 import ModalSugestao from "./components/ui/ModalSugestao";
 import BotaoSugestaoFlutuante from "./components/ui/BotaoSugestaoFlutuante";
 
-import Hero from "./components/sections/Hero";
-import AberturaCena from "./components/sections/AberturaCena";
+import Abertura from "./components/sections/Abertura";
 import RotaMapa from "./components/sections/RotaMapa";
-import Banner from "./components/sections/Banner";
 import FilmeFestas from "./components/sections/FilmeFestas";
 import FaixaMunicipios from "./components/sections/FaixaMunicipios";
-import { useLetreiroMotion } from "./components/motion/useLetreiroMotion";
+import "./styles/landing.css";
+import { useLandingMotion } from "./components/motion/useLandingMotion";
 import PanelSection from "./components/sections/PanelSection";
 import InternalControlSection from "./components/sections/InternalControlSection";
 import AboutSection from "./components/sections/AboutSection";
@@ -81,7 +80,7 @@ function Home({ csvUrls }) {
 
   // Mesma regra de exibição do dashboard, para os números da capa baterem com ele.
   const { t } = useLanguage();
-  useLetreiroMotion(!loading, t.locale);
+  useLandingMotion(!loading);
 
   // Municípios com mais apresentações, para a faixa pintada.
   const municipiosFaixa = useMemo(() => {
@@ -126,29 +125,22 @@ function Home({ csvUrls }) {
   }, [data, loading, error]);
 
   return (
-    <div className="app min-h-screen bg-white">
+    <div className="app landing min-h-screen bg-white">
       <Topbar lookerShareUrl="/dashboard" />
       <main>
-        <AberturaCena
-          apresentacoes={stats.apresentacoes}
-          municipios={stats.municipios}
-          artistas={stats.artistas}
-        />
-        <Hero
-          mostrarPlaca={false}
+        <Abertura
           apresentacoes={stats.apresentacoes}
           municipios={stats.municipios}
           artistas={stats.artistas}
         />
         <RotaMapa porMunicipio={porMunicipio} />
-        <FilmeFestas />
-        <Banner image="/images/otimizadas/bannerimage-1600.webp" />
         <PanelSection
           id="painel"
           csvUrls={csvUrls}
           lookerShareUrl="/dashboard"
         />
         <FaixaMunicipios municipios={municipiosFaixa} />
+        <FilmeFestas />
         <InternalControlSection />
         <AboutSection id="sobre" />
         <GlossarySection id="glossario" />

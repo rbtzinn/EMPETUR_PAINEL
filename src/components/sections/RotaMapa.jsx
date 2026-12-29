@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { canonizarMunicipio, normalizarMunicipio } from "../../utils/pernambucoUtils";
 import { fotoLeve } from "../../utils/fotos";
+import { irParaPainel } from "../../utils/irParaPainel";
 import "./rotaMapa.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -50,36 +51,16 @@ export default function RotaMapa({ porMunicipio }) {
   const palco = useRef(null);
   const [geo, setGeo] = useState(null);
 
-  // Só baixa o mapa quando a cena se aproxima da tela.
+  // Baixa o mapa logo depois da abertura (37 KB). Se esperasse a rolagem, a
+  // cena montaria no meio de um salto até a consulta e mudaria a posição dela.
   useEffect(() => {
-    const el = secao.current;
-    if (!el) return undefined;
     let ativo = true;
-    const carregar = () =>
-      fetch(GEO_URL)
-        .then((resposta) => resposta.json())
-        .then((json) => ativo && setGeo(json))
-        .catch(() => ativo && setGeo(false));
-
-    if (!("IntersectionObserver" in window)) {
-      carregar();
-      return () => {
-        ativo = false;
-      };
-    }
-    const observador = new IntersectionObserver(
-      (entradas) => {
-        if (entradas.some((e) => e.isIntersecting)) {
-          observador.disconnect();
-          carregar();
-        }
-      },
-      { rootMargin: "150% 0px" }
-    );
-    observador.observe(el);
+    fetch(GEO_URL)
+      .then((resposta) => resposta.json())
+      .then((json) => ativo && setGeo(json))
+      .catch(() => ativo && setGeo(false));
     return () => {
       ativo = false;
-      observador.disconnect();
     };
   }, []);
 
@@ -144,13 +125,13 @@ export default function RotaMapa({ porMunicipio }) {
         gsap.set(acesos, { opacity: 0 });
         gsap.set(cartoes, { autoAlpha: 0, y: 40 });
         // Câmera: começa perto do litoral e abre até o estado inteiro no Sertão.
-        const ZOOMS = [3.2, 2.5, 1.9, 1.4, 1];
+        const ZOOMS = [1.7, 1.7, 1.5, 1.25, 1];
         const camera = mapa.paradas.map((p, i) => {
           const k = ZOOMS[i] ?? 1;
           if (k === 1) return { scale: 1, x: 0, y: 0 };
           const x = gsap.utils.clamp(LARGURA * (1 - k), 0, LARGURA / 2 - k * p.x);
-          const y = gsap.utils.clamp(ALTURA * (1 - k), 0, ALTURA / 2 - k * p.y);
-          return { scale: k, x, y };
+          // Cresce para baixo e para a esquerda, sem subir sobre o título.
+          return { scale: k, x, y: 0 };
         });
         gsap.set(q("[data-mapa]"), { svgOrigin: "0 0", ...camera[0] });
 
@@ -197,22 +178,12 @@ export default function RotaMapa({ porMunicipio }) {
     return () => mm.revert();
   }, [mapa, t.locale]);
 
-  const buscarMunicipio = (municipio) => {
-    window.dispatchEvent(new CustomEvent("painel:busca", { detail: municipio }));
-    const alvo = document.getElementById("painel");
-    if (alvo) {
-      const topo = alvo.getBoundingClientRect().top + window.scrollY - 72;
-      window.scrollTo({ top: topo, behavior: "smooth" });
-    }
-  };
-
   const total = PARADAS.length;
 
   return (
     <section ref={secao} className="rota" aria-labelledby="rota-titulo">
       <div ref={palco} className="rota-palco">
         <header className="rota-cabecalho">
-          <p className="rota-kicker">{t.rota.kicker}</p>
           <h2 id="rota-titulo" className="letreiro rota-titulo">
             {t.rota.title}
           </h2>
@@ -301,7 +272,7 @@ export default function RotaMapa({ porMunicipio }) {
                   <button
                     type="button"
                     className="rota-botao"
-                    onClick={() => buscarMunicipio(parada.municipio)}
+                    onClick={() => irParaPainel(parada.municipio)}
                   >
                     {t.rota.cta} {parada.municipio}
                   </button>

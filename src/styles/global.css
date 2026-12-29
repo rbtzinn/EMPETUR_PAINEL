@@ -95,19 +95,6 @@ section[id] {
   transform: translateY(-0.3em);
 }
 
-/* pincelada única no título principal */
-@keyframes pincelada {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(-20% -20% -20% -20%); }
-}
-.pincelada {
-  animation: pincelada 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.pincelada-2 { animation-delay: 220ms; }
-@media (prefers-reduced-motion: reduce) {
-  .pincelada { animation: none; }
-}
-
 :focus-visible {
   /* anel duplo: ciano por dentro, azul-marinho por fora; legível no branco e no muro */
   outline: 3px solid #00aeef;

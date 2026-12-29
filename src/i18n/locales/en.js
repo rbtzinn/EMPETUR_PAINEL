@@ -295,7 +295,7 @@ export const en = {
       {
         id: "hours",
         label: "Hours",
-        value: "Monday to Friday â€¢ 8 AM to 5 PM",
+        value: "Monday to Friday • 8 AM to 5 PM",
         subValue: "Weekends: Closed",
       },
       {
@@ -329,7 +329,7 @@ export const en = {
     description:
       "Official artistic contracts panel. Active transparency reinforcing Pernambuco's commitment to culture and tourism.",
     serviceTitle: "Support",
-    hours: "Monday to Friday â€¢ 8 AM to 5 PM",
+    hours: "Monday to Friday • 8 AM to 5 PM",
     locationTitle: "Location",
     teamTitle: "Development and Control Team",
     privacy: "Privacy Policy",

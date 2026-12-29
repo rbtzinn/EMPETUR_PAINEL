@@ -79,11 +79,11 @@ export default function Topbar({ lookerShareUrl }) {
       <div className="fixed left-0 right-0 top-0 z-[120]">
         <div className="relative w-full">
           <header
-            className={`hc-topbar w-full border-b-[3px] border-[#00AEEF] bg-[#0B2341] transition-[padding] duration-300 ${
+            className={`hc-topbar w-full bg-[#0B2341] transition-[padding] duration-300 ${
               scrolled ? "py-2" : "py-3 sm:py-4"
             }`}
           >
-            <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
+            <div className="mx-auto max-w-[1480px] px-5 lg:px-12">
             <div className="flex items-center justify-between gap-2">
               <TopbarBrand
                 scrolled={scrolled}
@@ -103,7 +103,7 @@ export default function Topbar({ lookerShareUrl }) {
 
                 <Link
                   to={lookerShareUrl}
-                  className="hc-topbar-btn letreiro hidden items-center gap-2 rounded-[3px] bg-[#00AEEF] px-5 py-2.5 text-lg text-[#0B2341] transition-colors hover:bg-white sm:flex"
+                  className="hc-topbar-btn letreiro hidden items-center gap-2 rounded-[3px] bg-[#FFC20E] px-5 py-2.5 text-lg text-[#0B2341] transition-colors hover:bg-white sm:flex"
                 >
                   {t.topbar.accessData}
                   <ExternalLink size={16} strokeWidth={2.5} />
@@ -114,7 +114,7 @@ export default function Topbar({ lookerShareUrl }) {
                   onClick={() => setIsMenuOpen((open) => !open)}
                   aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
                   aria-expanded={isMenuOpen}
-                  className="hc-topbar-btn flex h-11 w-11 items-center justify-center rounded-[3px] border-2 border-white/25 text-white transition-colors hover:border-[#00AEEF] hover:bg-[#00AEEF] hover:text-[#0B2341]"
+                  className="hc-topbar-btn flex h-11 w-11 items-center justify-center rounded-[3px] border-2 border-white/25 text-white transition-colors hover:border-[#FFC20E] hover:bg-[#FFC20E] hover:text-[#0B2341]"
                 >
                   {isMenuOpen ? (
                     <X size={20} strokeWidth={2.5} />

@@ -39,7 +39,7 @@ export default function PanelRecordsTable({
     });
 
   const filterButton =
-    "text-left underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:decoration-[#00AEEF] focus-visible:decoration-[#00AEEF]";
+    "text-left underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:decoration-[#FFC20E] focus-visible:decoration-[#FFC20E]";
 
   return (
     <div className="hc-tabela-card tabua border-2 border-[#0B2341] bg-white">
@@ -56,7 +56,7 @@ export default function PanelRecordsTable({
             {t.panelSection.table.subtitle}
           </p>
         </div>
-        <p className="numero-placa shrink-0 text-2xl text-[#00AEEF] hc-text-destaque" aria-live="polite">
+        <p className="numero-placa shrink-0 text-2xl text-[#FFC20E] hc-text-destaque" aria-live="polite">
           {dadosExibidos.length}
           <span className="text-[#D6E8F4]">/{filtrados.length}</span>{" "}
           <span className="font-sans text-sm font-medium normal-case text-[#D6E8F4] [font-stretch:100%]">
@@ -131,7 +131,7 @@ export default function PanelRecordsTable({
                       scope="col"
                       title={header.title}
                       className={`whitespace-nowrap px-5 py-3.5 text-[13px] font-semibold text-[#0B2341] hc-tabela-header ${
-                        filtros?.[header.field] ? "hc-filtered-column-header bg-[#00AEEF]" : ""
+                        filtros?.[header.field] ? "hc-filtered-column-header bg-[#FFC20E]" : ""
                       }`}
                     >
                       {header.label}

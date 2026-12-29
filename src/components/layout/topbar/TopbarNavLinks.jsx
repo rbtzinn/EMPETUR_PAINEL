@@ -14,7 +14,7 @@ export function TopbarDesktopNav({ links, activeSection, onNavigate }) {
             aria-current={isActive ? "location" : undefined}
             className={`hc-topbar-link border-b-2 px-3 py-1.5 text-[15px] font-semibold transition-colors ${
               isActive
-                ? "hc-topbar-link-active border-[#00AEEF] text-white"
+                ? "hc-topbar-link-active border-[#FFC20E] text-white"
                 : "border-transparent text-[#D6E8F4] hover:border-white/40 hover:text-white"
             }`}
           >
@@ -40,8 +40,8 @@ export function TopbarMenuLinks({ links, activeSection, onNavigate }) {
             aria-current={isActive ? "location" : undefined}
             className={`hc-topbar-link letreiro flex items-center justify-between border-b border-white/10 px-1 py-3.5 text-2xl transition-colors ${
               isActive
-                ? "hc-topbar-link-active text-[#00AEEF]"
-                : "text-white hover:text-[#00AEEF]"
+                ? "hc-topbar-link-active text-[#FFC20E]"
+                : "text-white hover:text-[#FFC20E]"
             }`}
           >
             {link.label}

@@ -1,0 +1,218 @@
+/* ==========================================================================
+   LANDING (/): marinho e branco da EMPETUR, com amarelo-sol de destaque.
+   Só vale dentro de .landing; /dashboard e /admin não usam.
+========================================================================== */
+.landing {
+  --l-marinho: #0b2341;
+  --l-fundo: #071a30;
+  --l-ciano: #00aeef;
+  --l-sol: #ffc20e;
+  --l-gelo: #d6e8f4;
+  --l-ardosia: #42536b;
+}
+
+/* `clip` em vez de `hidden`: o body deixa de ser contêiner de rolagem e o
+   `position: sticky` da landing funciona. */
+body:has(.landing),
+body:has(.landing) #root { overflow-x: clip; }
+
+.l-caixa { width: 100%; max-width: 1480px; margin: 0 auto; padding-inline: 20px; }
+.l-secao { padding-block: 88px; }
+
+.l-titulo {
+  margin: 0;
+  font-size: clamp(3.2rem, 14vw, 6rem);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.l-apoio { margin: 0; max-width: 48ch; font-size: 17px; line-height: 1.55; color: var(--l-ardosia); }
+
+.l-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 26px;
+  border-radius: 3px;
+  background: var(--l-sol);
+  color: var(--l-marinho);
+  font-size: 1.4rem;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.l-botao:hover { background: #fff; }
+.l-botao--marinho { background: var(--l-marinho); color: #fff; }
+.l-botao--marinho:hover { background: #fff; color: var(--l-marinho); }
+
+@media (min-width: 900px) {
+  .l-caixa { padding-inline: 48px; }
+  .l-secao { padding-block: 152px; }
+  .l-titulo { font-size: clamp(6rem, 9.6vw, 10.5rem); }
+  .l-apoio { font-size: 20px; }
+}
+
+/* ---------- consulta ---------- */
+.l-consulta { background: #fff; color: var(--l-marinho); }
+.l-consulta .l-titulo { white-space: pre-line; }
+.l-consulta-topo { display: grid; gap: 24px; }
+.l-consulta-guia { margin: 56px 0 20px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; }
+.l-consulta-guia h3 { margin: 0; font-size: 2.2rem; }
+.l-consulta-guia p { margin: 0; color: var(--l-ardosia); }
+@media (min-width: 900px) {
+  .l-consulta-topo { grid-template-columns: 1fr minmax(0, 24rem); align-items: end; gap: 48px; }
+  .l-consulta-guia { margin-top: 88px; }
+}
+
+/* ---------- faixa de municípios ---------- */
+.l-faixa { overflow: hidden; padding: 72px 0 0; background: var(--l-marinho); color: #fff; }
+.l-faixa > div { display: flex; width: max-content; white-space: nowrap; font-size: clamp(3rem, 9vw, 8rem); line-height: 1; }
+.l-faixa > div + div { color: transparent; -webkit-text-stroke: 2px rgba(214, 232, 244, 0.6); }
+.l-faixa span { padding-right: 0.42em; }
+
+/* ---------- festas ---------- */
+.l-festas { padding: 72px 0 88px; background: var(--l-marinho); color: #fff; }
+.l-gomos {
+  display: flex;
+  gap: 8px;
+  margin: 36px 0 0;
+  padding: 0 20px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 20px;
+  scrollbar-width: none;
+}
+.l-gomo { flex: 0 0 80vw; scroll-snap-align: start; }
+.l-gomo button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 118vw;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--l-fundo);
+  text-align: left;
+}
+.l-gomo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.l-gomo-legenda {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 16px 18px;
+  background: var(--l-marinho);
+  color: #fff;
+}
+.l-gomo-legenda .letreiro { display: block; font-size: 2.6rem; white-space: nowrap; }
+.l-gomo-credito { display: block; margin-top: 8px; font-size: 13px; color: var(--l-gelo); white-space: nowrap; }
+
+@media (min-width: 900px) {
+  .l-festas { padding: 120px 0 0; }
+  .l-gomos { gap: 0; padding: 0; margin-top: 56px; overflow: hidden; }
+  .l-gomo { flex: 1 1 0; min-width: 0; transition: flex-grow 620ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .l-gomo--aberto { flex-grow: 7; }
+  .l-gomo button { height: min(78vh, 820px); border-radius: 0; }
+  .l-gomo img { filter: brightness(0.62); transition: filter 420ms ease; }
+  .l-gomo--aberto img { filter: none; }
+  .l-gomo button:focus-visible { outline-offset: -6px; box-shadow: none; }
+  .l-gomo-legenda { inset: auto auto 0 0; padding: 0 0 32px 24px; background: none; transform-origin: 0 100%; }
+  .l-gomo-legenda .letreiro { writing-mode: vertical-rl; transform: rotate(180deg); font-size: clamp(2.4rem, 4vw, 4rem); }
+  .l-gomo-credito { display: none; }
+  .l-gomo--aberto .l-gomo-legenda { padding: 24px 32px 28px 48px; background: var(--l-sol); color: var(--l-marinho); }
+  .l-gomo--aberto .l-gomo-legenda .letreiro { writing-mode: horizontal-tb; transform: none; font-size: clamp(3.4rem, 6vw, 6.4rem); }
+  .l-gomo--aberto .l-gomo-credito { display: block; font-size: 14px; color: var(--l-marinho); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .l-gomo, .l-gomo img { transition: none; }
+}
+
+/* ---------- controle interno ---------- */
+.l-gestao { background: #fff; color: var(--l-marinho); }
+.l-gestao-topo { display: grid; gap: 28px; }
+.l-gestao-topo img { height: 72px; width: auto; }
+.l-gestao-topo p { margin: 18px 0 0; max-width: 42ch; line-height: 1.55; color: var(--l-ardosia); }
+.l-frentes { margin: 56px 0 0; padding: 0; list-style: none; display: grid; gap: 40px; }
+.l-frentes li { border-top: 6px solid var(--l-marinho); padding-top: 20px; }
+.l-frentes h3 { margin: 0; font-size: clamp(2.3rem, 3.3vw, 3.4rem); }
+.l-frentes p { margin: 16px 0 0; max-width: 46ch; font-size: 16px; line-height: 1.6; color: var(--l-ardosia); }
+@media (min-width: 900px) {
+  .l-gestao-topo { grid-template-columns: 1fr minmax(0, 26rem); align-items: end; }
+  .l-gestao-topo img { height: 96px; }
+  .l-frentes { margin-top: 112px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+  .l-frentes li:nth-child(2) { margin-top: 72px; }
+  .l-frentes li:nth-child(3) { margin-top: 144px; }
+}
+
+/* ---------- sobre ---------- */
+.l-sobre { background: var(--l-marinho); color: #fff; }
+.l-sobre-grade { display: grid; gap: 36px; }
+.l-sobre-frase { margin: 0; font-size: clamp(1.5rem, 2.5vw, 2.4rem); line-height: 1.28; font-weight: 500; text-wrap: pretty; }
+.l-sobre-notas { display: grid; gap: 32px; }
+.l-sobre-notas h3, .l-sobre-destaque h3 { margin: 0; font-size: clamp(2.1rem, 3vw, 3rem); }
+.l-sobre-notas p { margin: 12px 0 0; max-width: 52ch; line-height: 1.6; color: var(--l-gelo); }
+.l-sobre-destaque { padding: 32px 24px; border-radius: 3px; background: var(--l-sol); color: var(--l-marinho); }
+.l-sobre-destaque p { margin: 16px 0 28px; max-width: 46ch; font-size: 18px; line-height: 1.5; }
+@media (min-width: 900px) {
+  .l-sobre-grade { grid-template-columns: 7fr 5fr; gap: 96px 72px; }
+  .l-sobre .l-titulo { font-size: clamp(5rem, 8.6vw, 10rem); }
+  .l-sobre-frase { align-self: end; }
+  .l-sobre-destaque { order: 3; padding: 56px; }
+  .l-sobre-destaque h3 { font-size: clamp(3.4rem, 5.4vw, 5.6rem); }
+  .l-sobre-destaque p { font-size: 21px; }
+  .l-sobre-notas { order: 4; align-content: space-between; }
+}
+
+/* ---------- glossário ---------- */
+.l-glossario { background: #fff; color: var(--l-marinho); }
+.l-glossario-grade { display: grid; gap: 48px; }
+.l-glossario .l-apoio { margin-top: 24px; }
+.l-dicionario { margin-top: 40px; padding: 28px 24px; border-radius: 3px; background: var(--l-marinho); color: #fff; }
+.l-dicionario h3 { margin: 0; font-size: 2.2rem; }
+.l-dicionario p { margin: 12px 0 24px; line-height: 1.55; color: var(--l-gelo); }
+.l-termo { border-bottom: 2px solid rgba(11, 35, 65, 0.16); }
+.l-termo-seta { flex-shrink: 0; transition: transform 300ms ease; }
+.l-termo-seta--aberta { transform: rotate(180deg); }
+@media (min-width: 900px) {
+  .l-glossario-grade { grid-template-columns: 5fr 7fr; gap: 88px; }
+  .l-glossario .l-titulo { font-size: clamp(5rem, 7.4vw, 8rem); }
+  .l-glossario-lado { position: sticky; top: 112px; align-self: start; }
+}
+
+/* ---------- contato ---------- */
+.l-contato { position: relative; overflow: hidden; padding-bottom: 0; background: #edf6fb; color: var(--l-marinho); }
+.l-contato-topo { display: grid; gap: 24px; }
+.l-canais { margin: 48px 0 0; padding: 0; list-style: none; }
+.l-canais li { border-top: 2px solid rgba(11, 35, 65, 0.18); }
+.l-canal {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 2px 18px;
+  width: 100%;
+  padding: 20px 0;
+  text-align: left;
+  transition: background-color 160ms ease, padding 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.l-canal > span { grid-column: 2; }
+.l-canal > .l-canal-icone { grid-column: 1; grid-row: 1 / span 2; }
+.l-canal-rotulo, .l-canal-nota { font-size: 15px; color: var(--l-ardosia); }
+.l-canal-valor { font-size: clamp(1.2rem, 2.2vw, 2rem); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.l-horizonte { width: min(88vw, 860px); aspect-ratio: 2 / 1; margin: 72px auto 0; overflow: hidden; }
+@media (min-width: 900px) {
+  .l-contato-topo { grid-template-columns: 1fr minmax(0, 28rem); align-items: end; }
+  .l-canais { margin-top: 88px; }
+  .l-canal { grid-template-columns: 24px 14rem minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 22px 0; }
+  .l-canal > span, .l-canal > .l-canal-icone { grid-column: auto; grid-row: auto; }
+  .l-canal:hover { background: var(--l-sol); padding-inline: 24px; }
+  .l-canal:hover .l-canal-rotulo, .l-canal:hover .l-canal-nota { color: var(--l-marinho); }
+}
+
+/* ---------- alto contraste ---------- */
+body.contraste-negativo .l-horizonte { display: none; }
+body.contraste-negativo .l-faixa { background: #000; }
+body.contraste-negativo #conteudo-site .l-gomo--aberto .l-gomo-legenda { background: #000 !important; }
+body.contraste-negativo #conteudo-site :is(.l-dicionario, .l-sobre-destaque) { background: #000 !important; border: 2px solid #ffea00; }
+body.contraste-negativo #conteudo-site .l-canal:hover { background: #222 !important; }
+body.contraste-negativo .l-gestao-topo img { filter: brightness(0) invert(1); }
+
+/* O Chromium descarta a parte do canvas WebGL escondida por uma camada opaca,
+   mas na ponta trocada: sem isto a sombrinha aparece cortada embaixo. */
+.landing header { opacity: 0.999; }

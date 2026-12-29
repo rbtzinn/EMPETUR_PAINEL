@@ -21,7 +21,7 @@ export default function TopbarMenuDropdown({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className="hc-topbar-dropdown absolute right-4 top-full w-[300px] border-x-[3px] border-b-[3px] border-[#00AEEF] bg-[#0B2341] px-5 pb-5 pt-2 sm:right-6 lg:right-10"
+          className="hc-topbar-dropdown absolute right-4 top-full w-[300px] rounded-b-[3px] bg-[#0B2341] px-5 pb-5 pt-2 sm:right-6 lg:right-10"
         >
           <div className="flex flex-col gap-1">
             <TopbarMenuLinks
@@ -36,7 +36,7 @@ export default function TopbarMenuDropdown({
 
             <Link
               to={lookerShareUrl}
-              className="hc-topbar-btn letreiro mt-3 flex items-center justify-center gap-2 rounded-[3px] bg-[#00AEEF] px-5 py-3.5 text-xl text-[#0B2341] transition-colors hover:bg-white sm:hidden"
+              className="hc-topbar-btn letreiro mt-3 flex items-center justify-center gap-2 rounded-[3px] bg-[#FFC20E] px-5 py-3.5 text-xl text-[#0B2341] transition-colors hover:bg-white sm:hidden"
             >
               {accessPanelLabel}
               <ExternalLink size={14} strokeWidth={2.5} />

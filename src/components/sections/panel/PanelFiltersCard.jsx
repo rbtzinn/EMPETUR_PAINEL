@@ -14,7 +14,7 @@ export default function PanelFiltersCard({
   advancedPanelLabel,
 }) {
   return (
-    <div className="hc-tabela-card border-2 border-[#0B2341] bg-[#F1F9FD] p-5 md:p-7">
+    <div className="hc-tabela-card l-filtros bg-[#EDF6FB] p-5 md:p-8">
       <PainelFilterFields
         fields={fields}
         filtros={filtros}
@@ -35,7 +35,7 @@ export default function PanelFiltersCard({
 
         <Link
           to={lookerShareUrl}
-          className="hc-botao-destaque letreiro inline-flex min-h-11 items-center justify-center gap-3 rounded-[3px] bg-[#0B2341] px-6 text-xl text-white transition-colors hover:bg-[#00AEEF] hover:text-[#0B2341]"
+          className="hc-botao-destaque letreiro inline-flex min-h-11 items-center justify-center gap-3 rounded-[3px] bg-[#0B2341] px-6 text-xl text-white transition-colors hover:bg-[#FFC20E] hover:text-[#0B2341]"
         >
           {advancedPanelLabel}
           <ExternalLink strokeWidth={2.5} size={18} />

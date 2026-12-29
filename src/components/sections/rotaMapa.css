@@ -4,8 +4,8 @@
 ========================================================================== */
 .rota {
   position: relative;
-  background: #071a30;
-  color: #fff;
+  background: var(--l-sol);
+  color: var(--l-marinho);
 }
 
 .rota-palco {
@@ -20,26 +20,18 @@
   .rota-palco { padding: 96px 40px; }
 }
 
-.rota-kicker {
-  margin: 0 0 10px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #00aeef;
-}
-
 .rota-titulo {
   margin: 0;
-  font-size: clamp(2.4rem, 6vw, 5rem);
+  font-size: clamp(3rem, 8.4vw, 8.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
 }
 
 .rota-nota {
   margin: 12px 0 0;
   max-width: 52ch;
-  font-size: 15px;
-  line-height: 1.55;
-  color: #d6e8f4;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 /* ---------- mapa ---------- */
@@ -60,9 +52,9 @@
 }
 
 .rota-municipios path {
-  fill: #0f2c4f;
-  stroke: #2f5b88;
-  stroke-width: 0.8;
+  fill: var(--l-marinho);
+  stroke: #35537a;
+  stroke-width: 0.7;
   vector-effect: non-scaling-stroke;
 }
 
@@ -75,25 +67,22 @@
 
 .rota-trechos path {
   fill: none;
-  stroke: #fff;
-  stroke-width: 3;
+  stroke: var(--l-sol);
+  stroke-width: 2.6;
   stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
   stroke-dasharray: 0;
 }
 
 .rota-ponto {
-  fill: #fff;
+  fill: var(--l-sol);
   stroke: #0b2341;
   stroke-width: 2;
 }
 
 .rota-ponto { vector-effect: non-scaling-stroke; }
 
-.rota-mapa-area { overflow: hidden; }
-
 .rota-ponto-halo {
-  fill: rgba(0, 174, 239, 0.35);
+  fill: rgba(255, 255, 255, 0.9);
 }
 
 /* ---------- cartões (lista sem movimento) ---------- */
@@ -103,15 +92,14 @@
   padding: 0;
   display: grid;
   gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
 }
 
 .rota-cartao {
   display: flex;
   flex-direction: column;
+  color: #fff;
   background: #0b2341;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-top: 3px solid #00aeef;
   border-radius: 3px;
   overflow: hidden;
 }
@@ -146,11 +134,9 @@
 
 .rota-parada {
   margin: 0 0 6px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #b9d8ec;
+  font-size: 14px;
+  font-weight: 500;
+  color: #d6e8f4;
 }
 
 .rota-municipio {
@@ -185,7 +171,7 @@
   min-height: 44px;
   padding: 0 16px;
   border-radius: 3px;
-  background: #00aeef;
+  background: var(--l-sol);
   color: #0b2341;
   font-weight: 700;
   font-size: 14px;
@@ -210,6 +196,7 @@
 }
 
 .rota--cena .rota-nota { display: none; }
+.rota--cena .rota-cartoes { position: relative; z-index: 2; }
 
 .rota--cena .rota-cartoes {
   display: grid;

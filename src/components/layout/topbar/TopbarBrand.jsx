@@ -23,7 +23,7 @@ export default function TopbarBrand({ scrolled, onOpenModal, transparency, offic
         <span className="letreiro text-base leading-none text-white hc-topbar-text sm:text-lg">
           {transparency}
         </span>
-        <span className="mt-0.5 text-xs font-medium leading-tight text-[#00AEEF] hc-topbar-text">
+        <span className="mt-0.5 text-xs font-medium leading-tight text-[#FFC20E] hc-topbar-text">
           {officialPanel}
         </span>
       </div>
