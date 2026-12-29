@@ -31,7 +31,7 @@ export default function AboutSection({ id }) {
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="l-botao l-botao--marinho hc-botao-destaque letreiro"
+            className="l-botao hc-botao-destaque letreiro"
           >
             {t.about.cta}
           </button>

@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { fotoLeve, fotoSrcSet } from "../../utils/fotos";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const QUADROS = [
   { src: "/images/Carnaval Olinda - Arquimedes Santos.jpg", lugar: "Olinda", alt: "Carnaval de Olinda", credito: "Arquimedes Santos", foco: "62% 45%" },
@@ -12,19 +16,35 @@ const QUADROS = [
 ];
 
 /*
- * Seis festas lado a lado, como os gomos da sombrinha: a escolhida abre e as
- * outras fecham. No celular viram uma fila que corre para o lado, todas abertas.
+ * Seis festas lado a lado, como os gomos da sombrinha: a rolagem
+ * abre uma por vez, e o ponteiro escolhe outra. No celular viram uma fila que corre para o lado, todas abertas.
  */
 export default function FilmeFestas() {
   const { t } = useLanguage();
   const [aberta, setAberta] = useState(0);
+
+  const lista = useRef(null);
+
+  useLayoutEffect(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
+      ScrollTrigger.create({
+        trigger: lista.current,
+        start: "top 55%",
+        end: "bottom 45%",
+        onUpdate: ({ progress }) =>
+          setAberta(Math.min(QUADROS.length - 1, Math.floor(progress * QUADROS.length))),
+      });
+    });
+    return () => mm.revert();
+  }, []);
 
   return (
     <section aria-labelledby="festas-titulo" className="l-festas">
       <h2 id="festas-titulo" className="letreiro l-titulo l-caixa">
         {t.filme.title}
       </h2>
-      <ul className="l-gomos">
+      <ul ref={lista} className="l-gomos">
         {QUADROS.map(({ src, lugar, alt, credito, foco }, i) => (
           <li key={src} className={`l-gomo ${i === aberta ? "l-gomo--aberto" : ""}`}>
             <button

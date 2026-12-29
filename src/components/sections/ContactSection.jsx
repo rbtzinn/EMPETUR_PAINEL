@@ -9,7 +9,6 @@ import {
   MessageSquareWarning,
   Phone,
 } from "lucide-react";
-import SombrinhaPlana from "./sombrinha/SombrinhaPlana";
 import { useLanguage } from "../../contexts/LanguageContext";
 
 const CONTACT_META = {
@@ -126,9 +125,7 @@ export default function ContactSection({ id }) {
 
       {/* Fecho: a sombrinha volta, no horizonte do rodapé. */}
       <div className="l-horizonte" aria-hidden="true">
-        <div data-girar="120">
-          <SombrinhaPlana cores={["#FFC20E", "#00AEEF", "#FFC20E", "#00AEEF", "#FFC20E", "#00AEEF", "#FFC20E", "#00AEEF"]} />
-        </div>
+        <img data-girar="100" src="/images/sombrinha-frente.webp" alt="" width="1200" height="1200" loading="lazy" />
       </div>
     </section>
   );

@@ -76,6 +76,7 @@ export const pt = {
     },
   },
   abertura: {
+    hint: "Role para entrar na festa",
     aria: "Abertura do painel",
     skip: "Pular abertura e ir para a busca",
   },

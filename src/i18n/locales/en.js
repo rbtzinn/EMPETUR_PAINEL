@@ -76,6 +76,7 @@ export const en = {
     },
   },
   abertura: {
+    hint: "Scroll to join the party",
     aria: "Panel opening",
     skip: "Skip the opening and go to search",
   },

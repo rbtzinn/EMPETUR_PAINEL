@@ -79,7 +79,7 @@ export default function Topbar({ lookerShareUrl }) {
       <div className="fixed left-0 right-0 top-0 z-[120]">
         <div className="relative w-full">
           <header
-            className={`hc-topbar w-full bg-[#0B2341] transition-[padding] duration-300 ${
+            className={`hc-topbar w-full bg-[#071A30] transition-[padding] duration-300 ${
               scrolled ? "py-2" : "py-3 sm:py-4"
             }`}
           >

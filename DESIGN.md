@@ -132,7 +132,7 @@ components:
 
 **Creative North Star: "Sombrinha de Frevo"**
 
-The public home (`/`) opens with one object: a frevo umbrella drawn in code (WebGL), its gores alternating festival photographs, sun yellow and white. Scrolling spins it to reveal the three real totals, then a yellow gore floods the screen and becomes the ground of the next scene, the route across the Pernambuco map. The umbrella returns once, flat, on the horizon above the footer. Everything between is quiet: hard-edged navy, white and yellow grounds, very large condensed capitals, square plates and real data.
+The public home (`/`) is cinematic: dark stage, one realistic object, full-screen festival photographs and few words per screen. A frevo umbrella (three.js, satin in royal blue, cyan and white, golden ruffle) opens and spins beside the title. On scroll it turns to face the camera and opens from the inside: a window with its own outline reveals a Recife street party, which fills the screen and receives the three real totals. The route follows, one full-screen photograph per stop, with the map drawing the way.
 
 The lookup table still carries the working weight of the page and keeps its board look: 2px navy frame, dotted rules, tabular values.
 
@@ -146,7 +146,7 @@ A two-ink signage palette: navy wall and cyan paint, white plates, with a few na
 
 ### Primary
 - **Enamel Wall Navy** (`wall-navy`): the ground of the opening, festivals, about section, footer, nav strip and board header; on white it is the ink for headings, body emphasis, table text, borders and rules. The EMPETUR brand navy.
-- **Sun Yellow** (`sun-yellow`): the accent, from the sun on the Pernambuco flag. Primary buttons, the umbrella, the route ground, the open festival's name plate, the data-sanity block, the active nav underline. Always a fill under navy text, or a mark on navy.
+- **Sun Yellow** (`sun-yellow`): the accent, only in details: buttons, the umbrella's ruffle, the route line, small marks. Never a full screen or a large block, never text on white.
 - **Fair Paint Cyan** (`paint-cyan`): the supporting blue. The current municipality on the map, the closing umbrella, the language switch, active filter and column highlights, focus outline. The EMPETUR brand cyan.
 - **Cyan Ink** (`cyan-ink`): cyan darkened for use as a line or text on white, where paint cyan is too light: contact icons, glossary hover text, focus rings on white contact and glossary controls, field hover border.
 
@@ -164,7 +164,7 @@ A two-ink signage palette: navy wall and cyan paint, white plates, with a few na
 - **Contrast Ground** (`contrast-ground`) and **Contrast Ink** (`contrast-ink`): `body.contraste-negativo` repaints every surface black with yellow text and borders, hides decorative photographs, and turns cyan buttons into black with a yellow border (yellow fill on hover). Every new component must carry the `hc-*` hooks or a scoped `body.contraste-negativo` override.
 
 ### Named Rules
-**The Sun Rule.** Navy and white carry the page, cyan supports, and sun yellow is the single accent. Yellow is never text or a thin line on white. No fourth hue, no neutral grey fills, no gradients.
+**The Sun Rule.** Navy and white carry the page, cyan supports, and sun yellow is the single accent. Yellow is never text or a thin line on white. No fourth hue and no neutral grey fills. Gradients only as a scrim under text on photographs and as the stage light behind the umbrella.
 
 **The Paint On Wall Rule.** Paint cyan carries navy text, never white. On white grounds, cyan as a line or text steps down to cyan ink.
 
@@ -238,10 +238,10 @@ Painted, flat, uppercase in the condensed face.
 - **Breadcrumb:** 14px on-wall secondary with yellow slashes, current item white semibold.
 
 ### Umbrella (signature)
-`sombrinha/motor.js` draws it in raw WebGL2, on demand only. State is a plain object (`aberta, giro, incX, incY, x, y, raio, chapado`) that GSAP animates. Four gores hold photographs, always upright; four are solid. `SombrinhaPlana.jsx` is the flat SVG version, used as the no-WebGL fallback and as the closing drawing. Poses for wide, tall and short screens are in `Abertura.jsx`; the title must never sit on a white gore.
+`sombrinha/motor.js` builds it in three.js and draws only on demand. It is imported after the title is on screen. State is a plain object (`aberta, giro, incX, incY, x, y, raio`) that GSAP animates in `Abertura.jsx`; moving the pointer spins it. The reveal window is a `clip-path: path()` with the same outline and rotation. `public/images/sombrinha.webp` (no-WebGL fallback) and `sombrinha-frente.webp` (closing horizon above the footer) are renders of the same model.
 
 ### Route
-A pinned scene on yellow: the state in navy, five real stops, and a card with the paid value and the number of presentations. The map eases from 1.7x to the whole state. Without motion, all cards show in a grid.
+A pinned scene with one full-screen photograph per stop, the municipality in huge capitals, its paid value and number of presentations, and the state map with the route drawn in yellow. Without motion, the map and all cards show in normal flow.
 
 ### Payment Board (signature)
 A 2px navy frame with a navy header (painted title, subtitle, and a live `shown/total` counter in the numeral face). On desktop, a real table with sticky white header, a 2px navy rule under the heads, dotted row rules, row-wash hover, and the value right-aligned in the numeral face; every name, municipality and cycle is a button that toggles its filter, underlined in cyan on hover or focus. An active filter paints its column head cyan. On mobile, each row becomes a plate: name, dotted leader, value, then the trail.
@@ -250,10 +250,10 @@ A 2px navy frame with a navy header (painted title, subtitle, and a live `shown/
 Two lines of real municipality names on navy, one solid and one outlined, sliding in opposite directions only while the page scrolls.
 
 ### Festivals
-Six tall photographs side by side. Hover, focus or click opens one and narrows the rest; its name and credit sit on a yellow plate. On phones it is a horizontal snap row with every name and credit visible.
+Six tall photographs side by side. Scrolling opens one at a time; hover, focus or click picks another. Name and credit sit on a navy plate. On phones it is a horizontal snap row with every name and credit visible.
 
 ### Motion grammar
-Scenes use GSAP ScrollTrigger inside `gsap.matchMedia` with `prefers-reduced-motion: no-preference`. `useLandingMotion` holds the one shared helper, `data-girar` (degrees turned while crossing the viewport). There are no entrance fades on sections.
+Scenes use GSAP ScrollTrigger inside `gsap.matchMedia` with `prefers-reduced-motion: no-preference`. `useLandingMotion` holds the one shared helper, `data-girar` (degrees turned while crossing the viewport). Section titles (`.l-titulo`) rise from behind a line once.
 
 ## Do's and Don'ts
 

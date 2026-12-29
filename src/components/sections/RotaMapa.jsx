@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { canonizarMunicipio, normalizarMunicipio } from "../../utils/pernambucoUtils";
-import { fotoLeve } from "../../utils/fotos";
+import { fotoLeve, fotoSrcSet } from "../../utils/fotos";
 import { irParaPainel } from "../../utils/irParaPainel";
 import "./rotaMapa.css";
 
@@ -12,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 /*
  * Cena "Rota das festas": a tela trava sobre o mapa de Pernambuco e a
  * rolagem desenha uma rota do litoral ao Sertão. Em cada parada o município
- * acende e o cartão mostra a foto, quantas apresentações houve e quanto foi
+ * acende e a foto da festa toma a tela, com quantas apresentações houve e quanto foi
  * liquidado ali, somando todos os anos da base.
  *
  * Sem movimento (reduzido, sem JS ou alto contraste) a rota aparece inteira
@@ -123,44 +123,50 @@ export default function RotaMapa({ porMunicipio }) {
         });
         gsap.set(pontos, { scale: 0, transformOrigin: "50% 50%" });
         gsap.set(acesos, { opacity: 0 });
-        gsap.set(cartoes, { autoAlpha: 0, y: 40 });
-        // Câmera: começa perto do litoral e abre até o estado inteiro no Sertão.
-        const ZOOMS = [1.7, 1.7, 1.5, 1.25, 1];
-        const camera = mapa.paradas.map((p, i) => {
-          const k = ZOOMS[i] ?? 1;
-          if (k === 1) return { scale: 1, x: 0, y: 0 };
-          const x = gsap.utils.clamp(LARGURA * (1 - k), 0, LARGURA / 2 - k * p.x);
-          // Cresce para baixo e para a esquerda, sem subir sobre o título.
-          return { scale: k, x, y: 0 };
-        });
-        gsap.set(q("[data-mapa]"), { svgOrigin: "0 0", ...camera[0] });
+        const corpos = q("[data-corpo]");
+        const fotos = q("[data-foto]");
+        gsap.set(cartoes.slice(1), { autoAlpha: 0 });
+        gsap.set(corpos.slice(1), { autoAlpha: 0, y: 70 });
+        gsap.set(pontos[0], { scale: 1 });
+        gsap.set(acesos[0], { opacity: 1 });
+        gsap.fromTo(
+          fotos[0],
+          { scale: 1.35 },
+          { scale: 1.12, ease: "none", scrollTrigger: { trigger: raiz, start: "top bottom", end: "top top", scrub: true } }
+        );
 
         const linha = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
             trigger: raiz,
             start: "top top",
-            end: `+=${PARADAS.length * (celular ? 70 : 90)}%`,
+            end: `+=${PARADAS.length * (celular ? 80 : 100)}%`,
             pin: palco.current,
             scrub: 0.8,
             anticipatePin: 1,
           },
         });
 
-
+        // Cada parada dura 1.6: a rota avança, a foto seguinte entra por cima.
         PARADAS.forEach((_, i) => {
-          const inicio = i * 1.4;
-          if (i > 0) {
-            linha.to(q("[data-mapa]"), { ...camera[i], duration: 0.9, ease: "power2.inOut" }, inicio - 0.8);
-            linha.to(trechos[i - 1], { strokeDashoffset: 0, duration: 0.5, ease: "power1.inOut" }, inicio - 0.5);
-            linha.to(cartoes[i - 1], { autoAlpha: 0, y: -30, duration: 0.25 }, inicio - 0.5);
-            linha.to(acesos[i - 1], { opacity: 0.35, duration: 0.25 }, inicio - 0.3);
-            linha.set(marcadores[i - 1], { attr: { "aria-current": null } }, inicio - 0.3);
-          }
+          const inicio = i * 1.6;
+          linha.fromTo(
+            fotos[i],
+            { scale: i ? 1.3 : 1.12 },
+            { scale: 1, duration: i ? 2 : 1.4, ease: "power1.out", immediateRender: false },
+            i ? inicio - 0.7 : 0
+          );
+          if (i === 0) return;
           linha
-            .to(pontos[i], { scale: 1, duration: 0.2, ease: "back.out(3)" }, inicio)
-            .to(acesos[i], { opacity: 1, duration: 0.2 }, inicio)
-            .to(cartoes[i], { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out" }, inicio + 0.05)
+            .to(corpos[i - 1], { autoAlpha: 0, y: -60, duration: 0.3, ease: "power1.in" }, inicio - 0.9)
+            .to(trechos[i - 1], { strokeDashoffset: 0, duration: 0.7, ease: "power1.inOut" }, inicio - 0.8)
+            .to(acesos[i - 1], { opacity: 0, duration: 0.3 }, inicio - 0.5)
+            .to(cartoes[i], { autoAlpha: 1, duration: 0.6 }, inicio - 0.7)
+            .to(pontos[i], { scale: 1, duration: 0.2, ease: "back.out(3)" }, inicio - 0.1)
+            .to(acesos[i], { opacity: 1, duration: 0.2 }, inicio - 0.1)
+            .to(corpos[i], { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" }, inicio - 0.1)
+            .set(cartoes[i - 1], { autoAlpha: 0 }, inicio + 0.1)
+            .set(marcadores[i - 1], { attr: { "aria-current": null } }, inicio)
             .set(marcadores[i], { attr: { "aria-current": "step" } }, inicio);
         });
 
@@ -238,7 +244,10 @@ export default function RotaMapa({ porMunicipio }) {
               <li key={parada.municipio} data-cartao data-marcador className="rota-cartao">
                 <figure className="rota-foto">
                   <img
-                    src={fotoLeve(parada.src, 800)}
+                    data-foto
+                    src={fotoLeve(parada.src, 1600)}
+                    srcSet={fotoSrcSet(parada.src)}
+                    sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
                     alt={parada.festa}
                     width="800"
                     height="533"
@@ -250,7 +259,7 @@ export default function RotaMapa({ porMunicipio }) {
                     {t.hero.photos.credit}: {parada.credito}
                   </figcaption>
                 </figure>
-                <div className="rota-cartao-corpo">
+                <div data-corpo className="rota-cartao-corpo">
                   <p className="rota-parada">
                     {t.rota.stop} {String(i + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}
                     <span aria-hidden="true"> · </span>

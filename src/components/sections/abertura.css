@@ -11,7 +11,8 @@
 .ab-palco {
   position: relative;
   overflow: hidden;
-  background: var(--l-marinho);
+  /* luz de palco atrás da sombrinha */
+  background: radial-gradient(max(60vw, 460px) max(60vw, 460px) at 74% var(--luz, 20%), #14457f 0%, rgba(20, 69, 127, 0) 70%) var(--l-fundo);
 }
 
 .ab-tela {
@@ -22,7 +23,7 @@
   pointer-events: none;
 }
 .ab-tela canvas { display: block; width: 100%; height: 100%; }
-.ab-reserva { position: absolute; right: -12%; top: 6%; width: 62%; opacity: 0.95; }
+.ab-reserva { position: absolute; right: 0; top: 10%; width: 52%; }
 
 .ab-copia {
   position: relative;
@@ -114,9 +115,26 @@
   text-underline-offset: 6px;
 }
 
-/* ---------- números ---------- */
+/* ---------- a rua e os números ---------- */
+.ab-rua {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: max(100svh, 600px);
+  overflow: hidden;
+  background: var(--l-fundo);
+}
+.ab-rua img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.ab-rua::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(7, 26, 48, 0.96) 0%, rgba(7, 26, 48, 0.72) 34%, rgba(7, 26, 48, 0.12) 72%);
+}
 .ab-numeros {
   position: relative;
+  z-index: 1;
+  width: 100%;
   max-width: 1480px;
   margin: 0 auto;
   padding: 40px 20px 72px;
@@ -124,23 +142,37 @@
   gap: 24px;
 }
 .ab-numero { display: flex; flex-direction: column; }
-.ab-numero dd {
-  margin: 0;
-  font-size: clamp(4.6rem, 24vw, 8rem);
-  line-height: 0.82;
-  letter-spacing: -0.03em;
-}
+.ab-numero dd { margin: 0; font-size: clamp(4rem, 21vw, 7rem); line-height: 0.82; letter-spacing: -0.03em; }
 .ab-numero dt { margin-top: 10px; font-size: 17px; font-weight: 600; color: var(--l-gelo); }
 
-.ab-credito {
+.ab-credito { position: absolute; z-index: 1; right: 20px; bottom: 14px; margin: 0; font-size: 12px; color: var(--l-gelo); }
+
+/* Convite à rolagem: só existe quando há cena. */
+.ab-dica { display: none; }
+.ab--cena .ab-dica {
   position: absolute;
   right: 20px;
-  bottom: 14px;
-  left: 84px;
+  bottom: 26px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin: 0;
-  font-size: 11px;
-  line-height: 1.35;
-  color: var(--l-gelo);
+  font-size: 15px;
+  font-weight: 600;
+}
+.ab-dica::after {
+  content: "";
+  width: 2px;
+  height: 44px;
+  background: var(--l-sol);
+  transform-origin: 50% 0;
+  animation: ab-dica 1.5s cubic-bezier(0.65, 0, 0.35, 1) 3;
+}
+@keyframes ab-dica {
+  0% { transform: scaleY(0); transform-origin: 50% 0; }
+  50% { transform: scaleY(1); transform-origin: 50% 0; }
+  51% { transform: scaleY(1); transform-origin: 50% 100%; }
+  100% { transform: scaleY(0); transform-origin: 50% 100%; }
 }
 
 @media (min-width: 560px) {
@@ -149,16 +181,18 @@
 }
 
 @media (min-width: 900px) {
+  .ab { --luz: 46%; }
   .ab-copia { justify-content: center; padding: 96px 48px 56px; }
   .ab-titulo { max-width: 5.9em; font-size: clamp(4.4rem, min(10.4vw, 16.8vh), 11.5rem); }
   .ab-subtitulo { font-size: 0.29em; }
   .ab-texto { margin-top: 24px; font-size: 18px; }
   .ab-busca { margin-top: 30px; }
   .ab-busca input, .ab-busca button { height: 66px; }
-  .ab-numeros { padding: 40px 48px 88px; justify-content: end; }
-  .ab-numero dd { font-size: clamp(6rem, min(14vw, 24vh), 15rem); }
+  .ab-numeros { grid-template-columns: repeat(3, auto); justify-content: space-between; padding: 40px 48px 112px; }
+  .ab-numero dd { font-size: clamp(6rem, min(13vw, 28vh), 14rem); }
   .ab-numero dt { font-size: 20px; }
-  .ab-credito { left: auto; right: 0; bottom: 0; padding: 7px 14px; background: var(--l-marinho); }
+  .ab-credito { right: 48px; bottom: 24px; }
+  .ab--cena .ab-dica { right: 48px; bottom: 32px; }
 }
 
 @media (min-width: 900px) and (max-height: 720px) {
@@ -167,27 +201,19 @@
   .ab-busca { margin-top: 18px; }
   .ab-busca input, .ab-busca button { height: 56px; }
   .ab-rodape { margin-top: 12px; padding-left: 0; }
-  .ab-numero dd { font-size: min(14vw, 21vh); }
 }
 
 /* ---------- cena (tela travada) ---------- */
-/* A rota sobe sobre o amarelo que acabou de tomar a tela. */
-.ab--cena + .rota { margin-top: -32svh; z-index: 1; }
 .ab--cena .ab-palco { height: 100svh; min-height: 600px; }
 .ab--cena .ab-copia { height: 100%; min-height: 0; }
-.ab--cena .ab-numeros {
-  position: absolute;
-  inset: 0;
-  align-content: end;
-  padding-bottom: 64px;
-}
-@media (min-width: 900px) {
-  .ab--cena .ab-numeros { align-content: center; padding: 72px 6vw 24px 52vw; max-width: none; justify-content: start; }
-}
+.ab--cena .ab-rua { position: absolute; inset: 0; min-height: 0; visibility: hidden; }
 
 /* ---------- alto contraste ---------- */
 body.contraste-negativo .ab-tela,
+body.contraste-negativo .ab-rua img,
+body.contraste-negativo .ab-rua::after,
 body.contraste-negativo .ab-credito { display: none !important; }
+body.contraste-negativo .ab-rua { min-height: 0; background: #000; }
 body.contraste-negativo .ab-palco { background: #000; }
 body.contraste-negativo .ab-copia { min-height: 0; padding-top: 140px; }
 body.contraste-negativo .ab-busca { border: 2px solid #ffea00; }

@@ -7,6 +7,7 @@ gsap.registerPlugin(ScrollTrigger);
 /*
  * Movimento comum da home. As cenas grandes (abertura e rota) cuidam de si;
  * aqui fica só o que elas dividem:
+ *   .l-titulo    os títulos sobem de trás de uma linha quando a seção chega
  *   data-girar   gira o desenho (em graus) enquanto ele atravessa a tela
  */
 export function useLandingMotion(pronto) {
@@ -15,6 +16,19 @@ export function useLandingMotion(pronto) {
 
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.utils.toArray(".l-titulo").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { clipPath: "inset(-10% -5% 110% -5%)", yPercent: 55 },
+          {
+            clipPath: "inset(-10% -5% -10% -5%)",
+            yPercent: 0,
+            duration: 1.1,
+            ease: "power4.out",
+            scrollTrigger: { trigger: el.parentElement, start: "top 82%", once: true },
+          }
+        );
+      });
       gsap.utils.toArray("[data-girar]").forEach((el) => {
         gsap.fromTo(
           el,

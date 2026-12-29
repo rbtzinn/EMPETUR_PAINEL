@@ -4,8 +4,8 @@
 ========================================================================== */
 .rota {
   position: relative;
-  background: var(--l-sol);
-  color: var(--l-marinho);
+  background: var(--l-fundo);
+  color: #fff;
 }
 
 .rota-palco {
@@ -52,15 +52,15 @@
 }
 
 .rota-municipios path {
-  fill: var(--l-marinho);
-  stroke: #35537a;
+  fill: rgba(7, 26, 48, 0.82);
+  stroke: rgba(214, 232, 244, 0.42);
   stroke-width: 0.7;
   vector-effect: non-scaling-stroke;
 }
 
 .rota-acesos path {
-  fill: #00aeef;
-  stroke: #00aeef;
+  fill: #fff;
+  stroke: #fff;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
@@ -147,8 +147,8 @@
 .rota-numeros {
   margin: 16px 0 0;
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 16px;
+  grid-template-columns: 1fr;
+  gap: 14px;
   border-top: 2px dotted rgba(214, 232, 244, 0.35);
   padding-top: 14px;
 }
@@ -183,80 +183,63 @@
   background: #fff;
 }
 
-/* ---------- modo cena (tela travada) ---------- */
+/* ---------- modo cena: uma foto em tela cheia por parada ---------- */
 .rota--cena .rota-palco {
-  height: 100vh;
+  position: relative;
+  display: block;
   height: 100svh;
+  min-height: 600px;
   max-width: none;
-  padding: 88px 16px 20px;
-  grid-template-columns: 1fr;
-  grid-template-rows: auto minmax(0, 0.8fr) minmax(0, 1fr);
-  gap: 12px;
+  padding: 0;
   overflow: hidden;
 }
-
-.rota--cena .rota-nota { display: none; }
-.rota--cena .rota-cartoes { position: relative; z-index: 2; }
-
-.rota--cena .rota-cartoes {
-  display: grid;
-  grid-template-columns: 1fr;
-  min-height: 0;
+.rota--cena .rota-cabecalho { position: absolute; z-index: 3; top: 92px; left: 20px; right: 20px; }
+.rota--cena .rota-titulo { font-size: 2.2rem; }
+.rota--cena .rota-nota { margin-top: 8px; font-size: 14px; max-width: 40ch; }
+.rota--cena .rota-mapa-area {
+  position: absolute;
+  z-index: 3;
+  top: 24%;
+  left: 20px;
+  right: 20px;
+  pointer-events: none;
 }
+.rota--cena .rota-svg { height: auto; }
 
-.rota--cena .rota-cartao {
-  grid-area: 1 / 1;
-  min-height: 0;
-  flex-direction: row;
+.rota--cena .rota-cartoes { position: absolute; inset: 0; display: block; }
+.rota--cena .rota-cartao { position: absolute; inset: 0; display: block; border-radius: 0; background: var(--l-fundo); }
+.rota--cena .rota-foto { position: absolute; inset: 0; aspect-ratio: auto; overflow: hidden; }
+.rota--cena .rota-foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(7, 26, 48, 0.97) 4%, rgba(7, 26, 48, 0.62) 46%, rgba(7, 26, 48, 0.42) 70%, rgba(7, 26, 48, 0.82) 100%);
 }
-
-.rota--cena .rota-foto {
-  aspect-ratio: auto;
-  flex: 0 0 42%;
-}
-
-.rota--cena .rota-cartao-corpo {
-  padding: 14px 16px;
-  overflow: hidden;
-}
-
-.rota--cena .rota-numeros {
-  grid-template-columns: 1fr;
-  gap: 8px;
-  margin-top: 10px;
-  padding-top: 10px;
-}
+.rota--cena .rota-foto figcaption { z-index: 1; right: 20px; bottom: 14px; padding: 0; background: none; font-size: 12px; }
+.rota--cena .rota-cartao-corpo { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 68px; padding: 0; }
+.rota--cena .rota-parada { font-size: 15px; }
+.rota--cena .rota-municipio { font-size: clamp(3.2rem, 17vw, 6rem); line-height: 0.86; letter-spacing: -0.02em; }
+.rota--cena .rota-numeros { display: flex; gap: 32px; border: 0; padding: 0; margin-top: 20px; }
+.rota--cena .rota-numeros dt { font-size: 14px; }
 
 @media (min-width: 900px) {
-  .rota--cena .rota-palco {
-    padding: 104px 40px 40px;
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
-    grid-template-rows: auto minmax(0, 1fr);
-    column-gap: 48px;
+  .rota--cena .rota-foto::after {
+    background: linear-gradient(75deg, rgba(7, 26, 48, 0.96) 6%, rgba(7, 26, 48, 0.62) 40%, rgba(7, 26, 48, 0.28) 100%);
   }
-
-  .rota--cena .rota-nota { display: block; }
-
-  .rota--cena .rota-cabecalho { grid-column: 1; grid-row: 1; }
-  .rota--cena .rota-mapa-area { grid-column: 1; grid-row: 2; }
-  .rota--cena .rota-cartoes { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
-
-  .rota--cena .rota-cartao { flex-direction: column; }
-  .rota--cena .rota-foto { flex: none; aspect-ratio: 4 / 3; }
-  .rota--cena .rota-cartao-corpo { padding: 18px 20px 20px; }
-  .rota--cena .rota-numeros {
-    grid-template-columns: 1fr auto;
-    gap: 16px;
-    margin-top: 16px;
-    padding-top: 14px;
-  }
+  .rota--cena .rota-cabecalho { top: 112px; left: 48px; right: auto; }
+  .rota--cena .rota-titulo { font-size: 3rem; }
+  .rota--cena .rota-nota { font-size: 16px; }
+  .rota--cena .rota-mapa-area { top: 112px; left: auto; right: 48px; width: min(46vw, 62vh, 760px); }
+  .rota--cena .rota-cartao-corpo { left: 48px; right: 48px; bottom: 108px; }
+  .rota--cena .rota-parada { font-size: 18px; }
+  .rota--cena .rota-municipio { font-size: clamp(6rem, min(13.4vw, 23vh), 14rem); }
+  .rota--cena .rota-numeros { gap: 56px; }
+  .rota--cena .rota-numeros dd { font-size: clamp(2.2rem, 3.4vw, 3.4rem); }
+  .rota--cena .rota-foto figcaption { right: 48px; bottom: 24px; }
 }
-
-@media (min-width: 1440px) {
-  .rota--cena .rota-palco {
-    padding-left: calc((100vw - 1400px) / 2 + 40px);
-    padding-right: calc((100vw - 1400px) / 2 + 40px);
-  }
+@media (min-width: 1480px) {
+  .rota--cena :is(.rota-cabecalho, .rota-cartao-corpo) { left: calc((100vw - 1384px) / 2); }
+  .rota--cena .rota-mapa-area { right: calc((100vw - 1384px) / 2); }
 }
 
 /* ---------- alto contraste ---------- */

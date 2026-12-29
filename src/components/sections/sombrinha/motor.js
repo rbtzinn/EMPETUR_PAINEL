@@ -1,367 +1,411 @@
+import {
+  BufferAttribute,
+  BufferGeometry,
+  CanvasTexture,
+  CapsuleGeometry,
+  Color,
+  CylinderGeometry,
+  DirectionalLight,
+  DoubleSide,
+  Group,
+  HemisphereLight,
+  Mesh,
+  MeshBasicMaterial,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  NeutralToneMapping,
+  PCFSoftShadowMap,
+  PerspectiveCamera,
+  PlaneGeometry,
+  PMREMGenerator,
+  RepeatWrapping,
+  Scene,
+  SphereGeometry,
+  Vector3,
+  WebGLRenderer,
+} from "three";
+
 /*
- * Sombrinha de frevo em WebGL2 puro (sem biblioteca).
+ * Sombrinha de frevo em 3D (three.js), desenhada só quando algo muda.
  *
- * A malha é recalculada a cada quadro a partir de um estado simples:
- *   aberta   0 = fechada, 1 = aberta
- *   giro     rotação em torno do cabo (radianos)
- *   incX/Y   inclinação em relação a quem olha (radianos)
- *   x, y     centro na tela (0 a 1)
- *   raio     raio da sombrinha aberta, em pixels CSS
- *   chapado  0 = com luz, 1 = cor pura (usado quando o gomo vira o fundo)
- *
- * Quatro dos oito gomos são janelas para fotos. A foto fica sempre de pé,
- * mesmo com a sombrinha girando. Só desenha quando o estado muda.
+ * O tecido fica esticado entre oito varetas, com a barra em curva, babado
+ * dourado e varetas por baixo. `estado` é um objeto simples que o GSAP anima:
+ *   aberta 0–1 · giro/incX/incY em radianos · x/y fração do palco · raio em px
  */
-
 const GOMOS = 8;
-const COLUNAS = 12;
-const LINHAS = 18;
-const MEIO = Math.PI / GOMOS;
-const DISTANCIA = 4.6; // câmera, em raios
-const CENTRO_GOMO = 0.62; // onde fica o centro da foto dentro do gomo
-const CAMPOS = 11; // pos3 normal3 cor3 uv2
+const PASSO = (Math.PI * 2) / GOMOS;
+const MEIO = PASSO / 2;
+const AZUL = "#0a4fb0";
+const CIANO = "#00a3e6";
+const BRANCO = "#f4f8fc";
+const OURO = "#ffc20e";
+const TECIDO = [AZUL, BRANCO, CIANO, BRANCO, AZUL, BRANCO, CIANO, BRANCO];
 
-const cor = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-const SOL = cor("#FFC20E");
-const BRANCO = cor("#FFFFFF");
-const CIANO = cor("#00AEEF");
-const MARINHO = cor("#0B2341");
+const CURVA = 1.02; // ângulo do domo, em radianos
+const ALTURA = 0.46;
+const misturar = (a, b, t) => a + (b - a) * t;
 
-// Índice par = foto; ímpar = tecido liso.
-const TECIDO = [CIANO, SOL, CIANO, BRANCO, CIANO, SOL, CIANO, BRANCO];
-
-const VERTICE = `#version 300 es
-in vec3 aPos; in vec3 aNormal; in vec3 aCor; in vec2 aUv;
-uniform vec2 uCentro; uniform vec2 uEscala;
-out vec3 vNormal; out vec3 vCor; out vec2 vUv;
-void main() {
-  float w = (${DISTANCIA.toFixed(1)} - aPos.z) / ${DISTANCIA.toFixed(1)};
-  gl_Position = vec4(aPos.xy * uEscala + uCentro * w, (-aPos.z / 3.0) * w, w);
-  vNormal = aNormal; vCor = aCor; vUv = aUv;
-}`;
-
-// vUv.x < 0 = sem foto.
-const FRAGMENTO = `#version 300 es
-precision highp float;
-in vec3 vNormal; in vec3 vCor; in vec2 vUv;
-uniform sampler2D uFotos; uniform float uChapado; uniform float uFotosProntas;
-out vec4 cor;
-void main() {
-  vec3 base = vCor;
-  if (vUv.x >= 0.0) base = mix(base, texture(uFotos, vUv).rgb, uFotosProntas);
-  vec3 n = normalize(vNormal);
-  float frente = n.z;
-  if (frente < 0.0) n = -n;
-  float luz = 0.7 + 0.36 * max(dot(n, normalize(vec3(-0.35, 0.65, 0.75))), 0.0);
-  if (frente < 0.0) luz *= 0.6;
-  luz = min(luz, 1.03);
-  cor = vec4(base * mix(luz, 1.0, uChapado), 1.0);
-}`;
-
-function programa(gl) {
-  const p = gl.createProgram();
-  [[gl.VERTEX_SHADER, VERTICE], [gl.FRAGMENT_SHADER, FRAGMENTO]].forEach(([tipo, fonte]) => {
-    const s = gl.createShader(tipo);
-    gl.shaderSource(s, fonte);
-    gl.compileShader(s);
-    gl.attachShader(p, s);
-  });
-  gl.linkProgram(p);
-  return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
+// Ponto da vareta: s vai do topo (0) à ponta (1).
+function vareta(s, aberta) {
+  const rAberto = Math.sin(CURVA * s) / Math.sin(CURVA);
+  const zAberto = (ALTURA * (Math.cos(CURVA * s) - 1)) / (1 - Math.cos(CURVA));
+  const a = Math.min(Math.max(aberta, 0), 1.15);
+  return [misturar(0.035 + 0.05 * s, rAberto, a), misturar(-1.12 * s, zAberto, a)];
 }
 
-// Índices: gomos, costuras, cabo.
-function montarIndices(grades) {
+// Ponto do tecido: t vai de -1 a 1 entre duas varetas.
+function tecido(s, t, aberta, saida) {
+  const [r, z] = vareta(s, aberta);
+  const ang = t * MEIO;
+  const vao = 1 - t * t; // 0 na vareta, 1 no meio do gomo
+  const corda = Math.cos(MEIO) / Math.cos(ang);
+  const barra = 1 - 0.07 * vao * s * s * s; // barra em curva
+  const prega = misturar(1 - 0.62 * vao, 1, Math.min(aberta, 1)); // fechada, dobra para dentro
+  const rr = r * misturar(1, corda, Math.min(aberta, 1)) * barra * prega;
+  // o pano cede um pouco e franze perto da ponta das varetas
+  const cede = 0.045 * vao * Math.sin(Math.PI * Math.min(s * 0.92, 1)) * aberta;
+  const franze = 0.0035 * Math.sin(t * 34) * s * s * (0.3 + t * t) * aberta;
+  saida[0] = rr * Math.cos(ang);
+  saida[1] = rr * Math.sin(ang);
+  saida[2] = z - cede + franze;
+}
+
+function malha(colunas, linhas) {
+  const g = new BufferGeometry();
+  const n = (colunas + 1) * (linhas + 1);
+  g.setAttribute("position", new BufferAttribute(new Float32Array(n * 3), 3));
+  const uv = new Float32Array(n * 2);
   const indices = [];
-  let base = 0;
-  grades.forEach(([colunas, linhas]) => {
-    for (let j = 0; j < linhas; j += 1) {
-      for (let i = 0; i < colunas; i += 1) {
-        const a = base + j * (colunas + 1) + i;
-        const b = a + colunas + 1;
-        indices.push(a, a + 1, b, b, a + 1, b + 1);
+  for (let j = 0; j <= linhas; j++) {
+    for (let i = 0; i <= colunas; i++) {
+      const k = j * (colunas + 1) + i;
+      uv[k * 2] = i / colunas;
+      uv[k * 2 + 1] = j / linhas;
+      if (i < colunas && j < linhas) {
+        const b = k + colunas + 1;
+        indices.push(k, b, k + 1, k + 1, b, b + 1);
       }
     }
-    base += (colunas + 1) * (linhas + 1);
-  });
-  return { indices: new Uint16Array(indices), vertices: base };
+  }
+  g.setAttribute("uv", new BufferAttribute(uv, 2));
+  g.setIndex(indices);
+  return g;
 }
 
-// Desenha as quatro fotos num atlas 2x2 já recortado em quadrado.
-async function montarAtlas(fotos, lado) {
-  const tela = document.createElement("canvas");
-  tela.width = lado * 2;
-  tela.height = lado * 2;
-  const ctx = tela.getContext("2d");
-  await Promise.all(
-    fotos.map(async ({ url, cx, cy, tamanho }, i) => {
-      const img = new Image();
-      img.decoding = "async";
-      img.src = url;
-      await img.decode();
-      const corte = img.naturalHeight * tamanho;
-      const sx = Math.min(Math.max(img.naturalWidth * cx - corte / 2, 0), img.naturalWidth - corte);
-      const sy = Math.min(Math.max(img.naturalHeight * cy - corte / 2, 0), img.naturalHeight - corte);
-      ctx.drawImage(img, sx, sy, corte, corte, (i % 2) * lado, (i >> 1) * lado, lado, lado);
-    })
-  );
-  return tela;
+// Relevo do pano: vincos compridos do topo à barra e a trama por cima.
+function relevo() {
+  const T = 512;
+  const c = document.createElement("canvas");
+  c.width = T;
+  c.height = T;
+  const x = c.getContext("2d");
+  const img = x.createImageData(T, T);
+  const ondas = Array.from({ length: 9 }, (_, i) => ({
+    f: 2 + i * 1.7,
+    p: i * 2.399,
+    d: (i % 3) - 1,
+    a: 1 / (1 + i * 0.55),
+  }));
+  for (let j = 0; j < T; j++) {
+    for (let i = 0; i < T; i++) {
+      const u = i / T;
+      const v = j / T;
+      let h = 0;
+      for (const o of ondas) h += o.a * Math.sin(o.f * 6.283 * u + o.p + o.d * v * 3.4 + Math.sin(v * 5 + o.p) * 0.7);
+      const trama = ((i & 2) ^ (j & 2) ? 1 : -1) * 1.5;
+      const k = (j * T + i) * 4;
+      const valor = 128 + h * 17 + trama;
+      img.data[k] = valor;
+      img.data[k + 1] = valor;
+      img.data[k + 2] = valor;
+      img.data[k + 3] = 255;
+    }
+  }
+  x.putImageData(img, 0, 0);
+  const t = new CanvasTexture(c);
+  t.wrapS = RepeatWrapping;
+  t.wrapT = RepeatWrapping;
+  t.anisotropy = 8;
+  return t;
 }
 
-export function criarSombrinha(canvas, fotos, estado) {
-  const gl = canvas.getContext("webgl2", {
-    alpha: true,
-    antialias: true,
-    premultipliedAlpha: true,
-    powerPreference: "low-power",
+// Estúdio escuro com três painéis de luz: é o que o cetim e o metal refletem.
+function estudio(renderer) {
+  const cena = new Scene();
+  cena.background = new Color("#071526");
+  const painel = (cor, forca, w, h, pos) => {
+    const m = new Mesh(
+      new PlaneGeometry(w, h),
+      new MeshBasicMaterial({ color: new Color(cor).multiplyScalar(forca), side: DoubleSide })
+    );
+    m.position.set(...pos);
+    m.lookAt(0, 0, 0);
+    cena.add(m);
+  };
+  painel("#ffffff", 7, 5, 2.2, [-3, 5, 5]);
+  painel("#8fd8ff", 6, 1.4, 7, [6, 1, 1]);
+  painel("#ffe3a8", 3, 3, 1.4, [2, -5, 3]);
+  painel("#4a7fc0", 2, 8, 8, [0, 0, -7]);
+  const pmrem = new PMREMGenerator(renderer);
+  const alvo = pmrem.fromScene(cena, 0.03);
+  pmrem.dispose();
+  cena.traverse((o) => {
+    o.geometry?.dispose();
+    o.material?.dispose();
   });
-  if (!gl) return null;
-  const prog = programa(gl);
-  if (!prog) return null;
+  return alvo;
+}
 
-  // 8 gomos + 8 costuras + cabo + empunhadura + ponteira
-  const grades = [
-    ...Array.from({ length: GOMOS }, () => [COLUNAS, LINHAS]),
-    ...Array.from({ length: GOMOS }, () => [1, LINHAS]),
-    [10, 1],
-    [10, 1],
-    [10, 1],
-  ];
-  const { indices, vertices } = montarIndices(grades);
-  const dados = new Float32Array(vertices * CAMPOS);
+export function criarSombrinha(canvas, estado) {
+  let renderer;
+  try {
+    renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+  } catch {
+    return null;
+  }
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMappingExposure = 1.02;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFSoftShadowMap;
 
-  const vao = gl.createVertexArray();
-  gl.bindVertexArray(vao);
-  const vbo = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-  gl.bufferData(gl.ARRAY_BUFFER, dados.byteLength, gl.DYNAMIC_DRAW);
-  [["aPos", 3, 0], ["aNormal", 3, 3], ["aCor", 3, 6], ["aUv", 2, 9]].forEach(([nome, n, inicio]) => {
-    const local = gl.getAttribLocation(prog, nome);
-    gl.enableVertexAttribArray(local);
-    gl.vertexAttribPointer(local, n, gl.FLOAT, false, CAMPOS * 4, inicio * 4);
-  });
-  const ibo = gl.createBuffer();
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+  const cena = new Scene();
+  const ambiente = estudio(renderer);
+  cena.environment = ambiente.texture;
+  cena.environmentIntensity = 0.5;
 
-  const u = Object.fromEntries(
-    ["uCentro", "uEscala", "uChapado", "uFotosProntas"].map((n) => [n, gl.getUniformLocation(prog, n)])
-  );
-  const textura = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, textura);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 174, 239, 255]));
-  gl.enable(gl.DEPTH_TEST);
-  gl.useProgram(prog);
+  const DIST = 9;
+  const camera = new PerspectiveCamera(26, 1, 0.1, 60);
+  camera.position.z = DIST;
+  const alturaMundo = 2 * DIST * Math.tan((13 * Math.PI) / 180);
 
-  let largura = 0;
-  let altura = 0;
-  let agendado = 0;
-  let morto = false;
-  let fotosProntas = 0;
+  const principal = new DirectionalLight("#fff3df", 3.3);
+  principal.castShadow = true;
+  principal.shadow.mapSize.set(1024, 1024);
+  principal.shadow.radius = 5;
+  principal.shadow.bias = -0.0008;
+  principal.shadow.normalBias = 0.02;
+  const contra = new DirectionalLight("#9fdcff", 1.9);
+  cena.add(principal, principal.target, contra, contra.target, new HemisphereLight("#bfe2ff", "#0b2341", 0.45));
 
-  // Perfil da vareta: raio e profundidade ao longo do gomo, integrando a
-  // inclinação do tecido. Fechada, a vareta desce junto do cabo.
-  const PASSOS = 48;
-  const perfilR = new Float32Array(PASSOS + 1);
-  const perfilZ = new Float32Array(PASSOS + 1);
-  let normaR = 1;
-  const calcularPerfil = (aberta) => {
-    let r = 0;
-    let z = 0;
-    for (let i = 1; i <= PASSOS; i += 1) {
-      const v = (i - 0.5) / PASSOS;
-      const ang = 1.5 + (v * 0.92 - 1.5) * aberta;
-      r += Math.cos(ang) / PASSOS;
-      z -= Math.sin(ang) / PASSOS;
-      perfilR[i] = r;
-      perfilZ[i] = z;
-    }
-    normaR = 1 / 0.865; // raio aberto = 1
-  };
-  const amostra = (tabela, v) => {
-    const f = Math.min(Math.max(v, 0), 1) * PASSOS;
-    const i = Math.min(Math.floor(f), PASSOS - 1);
-    return (tabela[i] + (tabela[i + 1] - tabela[i]) * (f - i)) * normaR;
-  };
+  // inclina > gira > peças. O eixo do cabo é o z.
+  const inclina = new Group();
+  const gira = new Group();
+  gira.position.z = 0.24; // gira em torno do meio do domo, não da ponta
+  inclina.add(gira);
+  cena.add(inclina);
 
-  const pos = new Float32Array(3);
-  const girar = (x, y, z, m) => {
-    pos[0] = m[0] * x + m[1] * y + m[2] * z;
-    pos[1] = m[3] * x + m[4] * y + m[5] * z;
-    pos[2] = m[6] * x + m[7] * y + m[8] * z;
-  };
-
-  const atualizarMalha = () => {
-    const { aberta, giro, incX, incY } = estado;
-    calcularPerfil(aberta);
-    const cx = Math.cos(incX);
-    const sx = Math.sin(incX);
-    const cy = Math.cos(incY);
-    const sy = Math.sin(incY);
-    // Ry * Rx
-    const m = [cy, sy * sx, sy * cx, 0, cx, -sx, -sy, cy * sx, cy * cx];
-    let p = 0;
-
-    const escrever = (corV, uvx, uvy) => {
-      dados[p] = pos[0];
-      dados[p + 1] = pos[1];
-      dados[p + 2] = pos[2];
-      dados[p + 6] = corV[0];
-      dados[p + 7] = corV[1];
-      dados[p + 8] = corV[2];
-      dados[p + 9] = uvx;
-      dados[p + 10] = uvy;
-      p += CAMPOS;
+  const luzPano = { value: new Vector3(0, 0, 1) };
+  const bump = relevo();
+  const pano = (cor) => {
+    const m = new MeshPhysicalMaterial({
+      color: cor,
+      side: DoubleSide,
+      roughness: 0.46,
+      metalness: 0,
+      sheen: 0.7,
+      sheenRoughness: 0.35,
+      sheenColor: new Color(cor).lerp(new Color("#ffffff"), 0.55),
+      bumpMap: bump,
+      bumpScale: 1.6,
+    });
+    // Luz que atravessa o tecido quando ela vem do outro lado.
+    m.onBeforeCompile = (s) => {
+      s.uniforms.uLuzPano = luzPano;
+      s.fragmentShader = s.fragmentShader
+        .replace("#include <common>", "#include <common>\nuniform vec3 uLuzPano;")
+        .replace(
+          "#include <emissivemap_fragment>",
+          "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * pow(max(dot(-normal, uLuzPano), 0.0), 1.3) * 0.42;"
+        );
     };
+    return m;
+  };
+  const metal = new MeshStandardMaterial({ color: "#dfe7ee", metalness: 1, roughness: 0.24 });
+  const ouro = new MeshStandardMaterial({ color: "#e9ac15", metalness: 0.85, roughness: 0.3 });
+  const laca = new MeshPhysicalMaterial({ color: "#0b2f66", roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 });
+  const materiais = Object.fromEntries([AZUL, CIANO, BRANCO].map((c) => [c, pano(c)]));
+  const babadoMat = pano(OURO);
 
-    const normais = (inicio, colunas, linhas) => {
-      const passo = colunas + 1;
-      const le = (i, j, k) => dados[inicio + (j * passo + i) * CAMPOS + k];
-      for (let j = 0; j <= linhas; j += 1) {
-        for (let i = 0; i <= colunas; i += 1) {
-          const i0 = Math.max(i - 1, 0);
-          const i1 = Math.min(i + 1, colunas);
-          // no centro todas as colunas coincidem: usa a linha seguinte
-          const jj = Math.max(j, 1);
-          const j0 = Math.max(jj - 1, 0);
-          const j1 = Math.min(jj + 1, linhas);
-          const ax = le(i1, jj, 0) - le(i0, jj, 0);
-          const ay = le(i1, jj, 1) - le(i0, jj, 1);
-          const az = le(i1, jj, 2) - le(i0, jj, 2);
-          const bx = le(i, j1, 0) - le(i, j0, 0);
-          const by = le(i, j1, 1) - le(i, j0, 1);
-          const bz = le(i, j1, 2) - le(i, j0, 2);
-          const o = inicio + (j * passo + i) * CAMPOS + 3;
-          dados[o] = by * az - bz * ay;
-          dados[o + 1] = bz * ax - bx * az;
-          dados[o + 2] = bx * ay - by * ax;
-        }
-      }
-    };
+  const COL = 28;
+  const LIN = 26;
+  const geoGomo = malha(COL, LIN);
+  const BCOL = 96;
+  const BLIN = 5;
+  const geoBabado = malha(BCOL, BLIN);
+  const LADOS = 6;
+  const geoVareta = malha(LADOS, LIN);
+  const pontas = [];
+  const hastes = [];
 
-    // Tecido
-    for (let g = 0; g < GOMOS; g += 1) {
-      const eixo = g * 2 * MEIO + giro;
-      const foto = g % 2 === 0;
-      const celX = ((g / 2) % 2) * 0.5;
-      const celY = (g >> 2) * 0.5;
-      const cX = CENTRO_GOMO * Math.cos(eixo);
-      const cY = CENTRO_GOMO * Math.sin(eixo);
-      const inicio = p;
-      for (let j = 0; j <= LINHAS; j += 1) {
-        const v0 = j / LINHAS;
-        for (let i = 0; i <= COLUNAS; i += 1) {
-          const uu = (i / COLUNAS) * 2 - 1;
-          const a = eixo + uu * MEIO;
-          const meio = 1 - uu * uu; // 1 no meio do gomo, 0 na vareta
-          const v = v0 * (1 - 0.075 * meio * v0 * v0); // barra recortada
-          // entre as varetas o pano fica esticado (corda) e, fechada, forma prega
-          const corda = Math.cos(MEIO) / Math.cos(uu * MEIO);
-          const r = amostra(perfilR, v) * (corda + (1 - corda) * 0.35) + 0.07 * meio * v * (1 - aberta);
-          girar(r * Math.cos(a), r * Math.sin(a), amostra(perfilZ, v), m);
-          if (foto) {
-            const px = v * Math.cos(a) - cX;
-            const py = v * Math.sin(a) - cY;
-            const s = Math.min(Math.max(0.5 + px / 1.26, 0.004), 0.996);
-            const t = Math.min(Math.max(0.5 - py / 1.26, 0.004), 0.996);
-            escrever(TECIDO[g], celX + s * 0.5, celY + t * 0.5);
-          } else {
-            escrever(TECIDO[g], -1, -1);
-          }
-        }
+  const sombra = (m, projeta = true) => {
+    m.castShadow = projeta;
+    m.receiveShadow = true;
+    return m;
+  };
+  for (let i = 0; i < GOMOS; i++) {
+    const g = new Group();
+    g.rotation.z = i * PASSO + MEIO;
+    g.add(sombra(new Mesh(geoGomo, materiais[TECIDO[i]])));
+    g.add(sombra(new Mesh(geoBabado, babadoMat)));
+    gira.add(g);
+
+    const v = new Group();
+    v.rotation.z = i * PASSO;
+    v.add(sombra(new Mesh(geoVareta, metal)));
+    const ponta = sombra(new Mesh(new SphereGeometry(0.017, 16, 12), ouro));
+    const haste = sombra(new Mesh(new CylinderGeometry(0.0065, 0.0065, 1, 8), metal));
+    pontas.push(ponta);
+    hastes.push(haste);
+    v.add(ponta, haste);
+    gira.add(v);
+  }
+
+  const cilindro = (r1, r2, alt, z, mat) => {
+    const m = sombra(new Mesh(new CylinderGeometry(r1, r2, alt, 28), mat));
+    m.rotation.x = Math.PI / 2;
+    m.position.z = z;
+    gira.add(m);
+    return m;
+  };
+  cilindro(0.016, 0.016, 1.42, -0.68, metal);
+  cilindro(0.052, 0.07, 0.026, 0.008, ouro);
+  cilindro(0.01, 0.026, 0.13, 0.08, ouro);
+  const bola = sombra(new Mesh(new SphereGeometry(0.017, 20, 14), ouro));
+  bola.position.z = 0.15;
+  gira.add(bola);
+  const cabo = sombra(new Mesh(new CapsuleGeometry(0.042, 0.26, 8, 24), laca));
+  cabo.rotation.x = Math.PI / 2;
+  cabo.position.z = -1.5;
+  gira.add(cabo);
+  cilindro(0.045, 0.045, 0.02, -1.36, ouro);
+  const corredica = cilindro(0.032, 0.032, 0.07, -0.6, metal);
+
+  const p = [0, 0, 0];
+  const q = [0, 0, 0];
+  let abertaFeita = null;
+  const moldar = (aberta) => {
+    const pos = geoGomo.attributes.position.array;
+    let k = 0;
+    for (let j = 0; j <= LIN; j++) {
+      for (let i = 0; i <= COL; i++) {
+        tecido(0.02 + (0.98 * j) / LIN, (i / COL) * 2 - 1, aberta, p);
+        pos[k++] = p[0];
+        pos[k++] = p[1];
+        pos[k++] = p[2];
       }
-      normais(inicio, COLUNAS, LINHAS);
+    }
+    // Babado: fita franzida costurada na barra.
+    const bab = geoBabado.attributes.position.array;
+    k = 0;
+    for (let j = 0; j <= BLIN; j++) {
+      const v = j / BLIN;
+      for (let i = 0; i <= BCOL; i++) {
+        const t = (i / BCOL) * 2 - 1;
+        tecido(1, t, aberta, p);
+        tecido(0.95, t, aberta, q);
+        const onda = Math.sin(t * Math.PI * 11) * 0.7 + Math.sin(t * Math.PI * 17 + 1.3) * 0.3;
+        const r = Math.hypot(p[0], p[1]) || 1;
+        const largura = 0.062 * v;
+        const dr = Math.min(aberta, 1) * largura * 0.62 + onda * 0.02 * v;
+        bab[k++] = p[0] + (p[0] / r) * dr;
+        bab[k++] = p[1] + (p[1] / r) * dr;
+        bab[k++] = p[2] + 0.004 - largura * 0.78 + onda * 0.014 * v;
+      }
+    }
+    // Varetas: tubos finos logo abaixo do pano.
+    const vr = geoVareta.attributes.position.array;
+    k = 0;
+    for (let j = 0; j <= LIN; j++) {
+      const [r, z] = vareta(j / LIN, aberta);
+      for (let i = 0; i <= LADOS; i++) {
+        const a = (i / LADOS) * Math.PI * 2;
+        vr[k++] = r;
+        vr[k++] = Math.cos(a) * 0.0075;
+        vr[k++] = z - 0.009 + Math.sin(a) * 0.0075;
+      }
+    }
+    for (const g of [geoGomo, geoBabado, geoVareta]) {
+      g.attributes.position.needsUpdate = true;
+      g.computeVertexNormals();
+      g.computeBoundingSphere();
     }
 
-    // Costuras sobre as varetas
-    for (let g = 0; g < GOMOS; g += 1) {
-      const a = (g * 2 + 1) * MEIO + giro;
-      const inicio = p;
-      for (let j = 0; j <= LINHAS; j += 1) {
-        const v = j / LINHAS;
-        const r = amostra(perfilR, v);
-        const z = amostra(perfilZ, v) + 0.006;
-        for (let i = 0; i <= 1; i += 1) {
-          const lado = (i * 2 - 1) * 0.0055;
-          girar(r * Math.cos(a) - lado * Math.sin(a), r * Math.sin(a) + lado * Math.cos(a), z, m);
-          escrever(MARINHO, -1, -1);
-        }
-      }
-      normais(inicio, 1, LINHAS);
-    }
+    const [rp, zp] = vareta(1, aberta);
+    const [rm, zm] = vareta(0.52, aberta);
+    const zc = misturar(-1.0, -0.56, Math.min(aberta, 1));
+    corredica.position.z = zc;
+    const comprimento = Math.hypot(rm - 0.03, zm - zc);
+    pontas.forEach((m) => m.position.set(rp + 0.006, 0, zp - 0.006));
+    hastes.forEach((m) => {
+      m.position.set((rm + 0.03) / 2, 0, (zm + zc) / 2 - 0.01);
+      m.scale.y = comprimento;
+      m.rotation.set(0, 0, 0);
+      m.quaternion.setFromUnitVectors(
+        new Vector3(0, 1, 0),
+        new Vector3(rm - 0.03, 0, zm - zc).normalize()
+      );
+    });
+    abertaFeita = aberta;
+  };
 
-    // Cabo, empunhadura e ponteira
-    [
-      [0, -1.62, 0.017, 0.017, BRANCO],
-      [-1.3, -1.72, 0.036, 0.03, SOL],
-      [0.13, -0.02, 0.004, 0.034, SOL],
-    ].forEach(([z0, z1, r0, r1, corT]) => {
-      const inicio = p;
-      for (let j = 0; j <= 1; j += 1) {
-        for (let i = 0; i <= 10; i += 1) {
-          const a = (i / 10) * Math.PI * 2;
-          const r = j ? r1 : r0;
-          girar(r * Math.cos(a), r * Math.sin(a), j ? z1 : z0, m);
-          escrever(corT, -1, -1);
-        }
-      }
-      normais(inicio, 10, 1);
+  let largura = 1;
+  let altura = 1;
+  const desenhar = () => {
+    if (abertaFeita !== estado.aberta) moldar(estado.aberta);
+    const escala = (estado.raio / altura) * alturaMundo;
+    const cx = (estado.x - 0.5) * alturaMundo * (largura / altura);
+    const cy = (0.5 - estado.y) * alturaMundo;
+    inclina.position.set(cx, cy, 0);
+    inclina.scale.setScalar(escala);
+    inclina.rotation.set(estado.incX, estado.incY, 0);
+    gira.rotation.z = estado.giro;
+
+    // As luzes acompanham a sombrinha: a leitura é igual em qualquer pose.
+    principal.target.position.set(cx, cy, 0);
+    principal.position.set(cx - 2.6 * escala, cy + 3.4 * escala, 4.2 * escala);
+    contra.target.position.set(cx, cy, 0);
+    contra.position.set(cx + 3.6 * escala, cy + 0.6 * escala, -1.8 * escala);
+    const s = principal.shadow.camera;
+    s.left = s.bottom = -1.7 * escala;
+    s.right = s.top = 1.7 * escala;
+    s.near = 0.5 * escala;
+    s.far = 9 * escala;
+    s.updateProjectionMatrix();
+    luzPano.value.set(-2.6, 3.4, 4.2).normalize();
+
+    renderer.render(cena, camera);
+  };
+
+  let quadro = 0;
+  const pedir = () => {
+    if (quadro) return;
+    quadro = requestAnimationFrame(() => {
+      quadro = 0;
+      desenhar();
     });
   };
 
-  const desenhar = () => {
-    agendado = 0;
-    if (morto || !largura || gl.isContextLost()) return;
-    atualizarMalha();
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, dados);
-    gl.uniform2f(u.uCentro, estado.x * 2 - 1, 1 - estado.y * 2);
-    gl.uniform2f(u.uEscala, (2 * estado.raio) / largura, (2 * estado.raio) / altura);
-    gl.uniform1f(u.uChapado, estado.chapado);
-    gl.uniform1f(u.uFotosProntas, fotosProntas);
-    gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
-  };
-
-  const pedir = () => {
-    if (!agendado && !morto) agendado = requestAnimationFrame(desenhar);
-  };
-
-  const redimensionar = (w, h) => {
-    largura = w;
-    altura = h;
-    const dpr = Math.min(window.devicePixelRatio || 1, w < 768 ? 1.75 : 2);
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    pedir();
-  };
-
-  montarAtlas(fotos, 1024)
-    .then((atlas) => {
-      if (morto) return;
-      gl.bindTexture(gl.TEXTURE_2D, textura);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      fotosProntas = 1;
-      pedir();
-    })
-    .catch(() => {}); // sem foto, os gomos ficam em ciano
-
   return {
     pedir,
-    redimensionar,
+    desenhar,
+    redimensionar(w, h) {
+      largura = w;
+      altura = h;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 900 ? 2 : 1.75));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      pedir();
+    },
     destruir() {
-      morto = true;
-      cancelAnimationFrame(agendado);
-      gl.deleteBuffer(vbo);
-      gl.deleteBuffer(ibo);
-      gl.deleteTexture(textura);
-      gl.deleteVertexArray(vao);
-      gl.deleteProgram(prog);
+      cancelAnimationFrame(quadro);
+      cena.traverse((o) => {
+        o.geometry?.dispose();
+        o.material?.dispose();
+      });
+      bump.dispose();
+      ambiente.dispose();
+      renderer.dispose();
     },
   };
 }

@@ -4,62 +4,44 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Search } from "lucide-react";
 import { useLanguage } from "../../contexts/LanguageContext";
-import { fotoLeve } from "../../utils/fotos";
+import { fotoLeve, fotoSrcSet } from "../../utils/fotos";
 import { irParaPainel } from "../../utils/irParaPainel";
-import { criarSombrinha } from "./sombrinha/motor";
-import SombrinhaPlana from "./sombrinha/SombrinhaPlana";
 import "./abertura.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /*
- * Abertura da home: a sombrinha de frevo.
- *   1. Ao carregar, ela abre ao lado do título e da busca.
- *   2. Na rolagem, gira para o outro lado e dá lugar aos três números.
- *   3. O gomo amarelo cresce até tomar a tela e vira o fundo da rota.
+ * Abertura da home, em três tempos:
+ *   1. Ao carregar, a sombrinha de frevo se abre e gira ao lado do título.
+ *      Passar o mouse faz girar mais.
+ *   2. Na rolagem, ela vem de frente para a câmera e se abre por dentro:
+ *      uma janela no formato dela mostra a rua em festa.
+ *   3. A foto toma a tela e recebe os três números.
  *
- * Sem JS, com movimento reduzido ou em alto contraste, título, busca e números
- * ficam em fluxo normal, todos visíveis.
+ * Sem JS, com movimento reduzido ou em alto contraste, título, busca, foto e
+ * números ficam em fluxo normal, todos visíveis.
  */
-
-// cx/cy = centro do recorte na foto; tamanho = fração da altura usada.
-const FOTOS = [
-  { src: "/images/Passista Olinda - Arquimedes Santos.jpg", cx: 0.63, cy: 0.42, tamanho: 0.84 },
-  { src: "/images/Papangus BEZERROS - Alyne Pinheiro - SecultPE.jpg", cx: 0.48, cy: 0.5, tamanho: 1 },
-  { src: "/images/Maracatus NAZARÉ DA MATA - Ray Evllyn - SecultPE.jpg", cx: 0.34, cy: 0.5, tamanho: 0.96 },
-  { src: "/images/Carnaval Olinda - Arquimedes Santos.jpg", cx: 0.66, cy: 0.42, tamanho: 0.62 },
-];
-const CREDITOS = "Arquimedes Santos, Alyne Pinheiro / SecultPE, Ray Evllyn / SecultPE";
-
+const RUA = {
+  src: "/images/Cortejo Afoxé - Dani Pedrosa - SecultPE.jpg",
+  credito: "Dani Pedrosa / SecultPE",
+};
 const OITAVO = Math.PI / 4;
 
-// Poses da sombrinha, em função do tamanho do palco.
-function poses(w, h) {
-  const deitado = w >= 900;
-  if (deitado) {
-    const r = Math.min(h * 0.56, w * 0.36);
-    return {
-      titulo: { x: 0.8, y: 0.53, raio: r, incX: -0.5, incY: -0.42, giro: OITAVO * -0.3 },
-      numeros: { x: 0.2, y: 0.56, raio: Math.min(h * 0.72, w * 0.42), incX: -0.12, incY: 0.34, giro: OITAVO * 4.4 },
-    };
-  }
-  if (h < 700) {
-    // Telefone baixo: a sombrinha cede espaço ao título e aos números.
-    return {
-      titulo: { x: 0.88, y: 0.135, raio: h * 0.105, incX: -0.45, incY: -0.4, giro: OITAVO * -0.3 },
-      numeros: { x: 0.5, y: 0.05, raio: h * 0.27, incX: 0.2, incY: 0, giro: OITAVO * 4.4 },
-    };
-  }
-  return {
-    titulo: { x: 0.7, y: 0.175, raio: Math.min(w * 0.42, h * 0.165), incX: -0.45, incY: -0.4, giro: OITAVO * -0.3 },
-    numeros: { x: 0.5, y: 0.14, raio: Math.min(w * 0.72, h * 0.38), incX: 0.2, incY: 0, giro: OITAVO * 4.4 },
-  };
+// Posição da sombrinha ao lado do título, em função do tamanho do palco.
+function poseTitulo(w, h) {
+  if (w >= 900) return { x: 0.765, y: 0.45, raio: Math.min(h * 0.39, w * 0.215), incX: -0.92, incY: -0.42 };
+  if (h < 700) return { x: 0.86, y: 0.16, raio: h * 0.1, incX: -0.92, incY: -0.42 };
+  return { x: 0.62, y: 0.205, raio: Math.min(w * 0.4, h * 0.145), incX: -0.92, incY: -0.42 };
 }
 
-// O gomo amarelo (índice 5) aponta para baixo e cobre a tela inteira.
-function poseCheia(w, h) {
-  const raio = Math.max((h / 2 + (w / 2 + 40) / 0.34) / 0.5, (h / 2 + 60) / 0.22);
-  return { x: 0.5, y: 0.5 - (0.5 * raio) / h, raio, incX: 0, incY: 0, giro: OITAVO * 9 };
+// Janela com o contorno da sombrinha vista de frente (barra em curva).
+function janela(cx, cy, raio, giro) {
+  const ponto = (r, a) => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy - r * Math.sin(a)).toFixed(1)}`;
+  let d = `M${ponto(raio, giro)}`;
+  for (let i = 1; i <= 8; i++) {
+    d += `Q${ponto(raio * 0.82, giro + (i - 0.5) * OITAVO)} ${ponto(raio, giro + i * OITAVO)}`;
+  }
+  return `path("${d}Z")`;
 }
 
 function Numero({ rotulo, valor, sufixo = "", locale }) {
@@ -90,101 +72,143 @@ export default function Abertura({ apresentacoes, municipios, artistas }) {
     const area = tela.current?.parentElement;
     if (!raiz || !area) return undefined;
 
-    const estado = { aberta: 1, chapado: 0, ...poses(area.clientWidth, area.clientHeight).titulo };
-    const larguraFoto = window.innerWidth > 900 ? 1600 : 800;
-    const sombrinha = criarSombrinha(
-      tela.current,
-      FOTOS.map((f) => ({ ...f, url: fotoLeve(f.src, larguraFoto) })),
-      estado
-    );
-    if (!sombrinha) setSemWebgl(true);
-    const pedir = () => sombrinha?.pedir();
+    let largura = area.clientWidth;
+    let altura = area.clientHeight;
+    const estado = {
+      aberta: 1,
+      livre: 0.3, // giro da entrada e do ponteiro
+      rolagem: 0, // giro da rolagem
+      iris: 0, // abertura da janela, em fração do raio
+      ...poseTitulo(largura, altura),
+      get giro() {
+        return this.livre + this.rolagem;
+      },
+    };
 
-    let jaAbriu = false;
-    let largura = 0;
-    let altura = 0;
+    let vivo = true;
+    let sombrinha = null;
+    let entrada = null;
     let mm = null;
+    const pedir = () => sombrinha?.pedir();
+    const parado = () =>
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.body.classList.contains("contraste-negativo");
+
+    // O 3D vem num arquivo à parte: título e busca aparecem sem esperar por ele.
+    import("./sombrinha/motor")
+      .then(({ criarSombrinha }) => {
+        if (!vivo) return;
+        sombrinha = criarSombrinha(tela.current, estado);
+        if (!sombrinha) {
+          setSemWebgl(true);
+          return;
+        }
+        if (!parado() && window.scrollY < altura * 0.5) {
+          estado.aberta = 0;
+          entrada = gsap
+            .timeline({ onUpdate: pedir })
+            .to(estado, { aberta: 1, duration: 1.6, ease: "elastic.out(0.8, 0.6)" }, 0.25)
+            .fromTo(estado, { livre: -5.2 }, { livre: 0.3, duration: 4.6, ease: "power3.out" }, 0);
+        }
+        sombrinha.redimensionar(largura, altura);
+        raiz.classList.add("ab--pronta");
+      })
+      .catch(() => vivo && setSemWebgl(true));
 
     const montar = () => {
       mm?.revert();
-      const p = poses(largura, altura);
-      Object.assign(estado, p.titulo, { chapado: 0, aberta: 1 });
+      const pose = poseTitulo(largura, altura);
+      Object.assign(estado, pose, { rolagem: 0, iris: 0 });
       mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         if (document.body.classList.contains("contraste-negativo")) return undefined;
         const q = gsap.utils.selector(raiz);
+        const [rua] = q("[data-rua]");
         raiz.classList.add("ab--cena");
 
-        // Entrada: a sombrinha abre uma única vez.
-        if (!jaAbriu && window.scrollY < altura * 0.5) {
-          jaAbriu = true;
-          gsap.fromTo(
-            estado,
-            { aberta: 0 },
-            { aberta: 1, duration: 1.5, delay: 0.15, ease: "elastic.out(0.7, 0.55)", onUpdate: pedir }
-          );
-          gsap.fromTo(
-            estado,
-            { giro: p.titulo.giro - 2.2 },
-            { giro: p.titulo.giro, duration: 1.7, delay: 0.1, ease: "power3.out", onUpdate: pedir, overwrite: false }
-          );
-        }
-
-        const contadores = q("[data-valor], [aria-hidden][data-sufixo]").map((el) => ({ el, p: 0 }));
+        const contadores = q("[data-valor]").map((el) => ({ el, p: 0 }));
         const pintar = (c) => {
           const alvo = Number(c.el.dataset.valor);
-          if (!c.el.dataset.valor || !Number.isFinite(alvo)) return;
+          if (!Number.isFinite(alvo)) return;
           c.el.textContent = `${Math.round(alvo * c.p).toLocaleString(t.locale)}${c.p >= 1 ? c.el.dataset.sufixo : ""}`;
         };
 
-        const cheia = poseCheia(largura, altura);
+        const diagonal = Math.hypot(largura, altura) / 2;
+        const quadro = () => {
+          // A barra fica atrás do centro: quanto maior a sombrinha, mais a
+          // perspectiva a encolhe. A janela precisa encolher junto.
+          const perspectiva = 9 / (9 + 0.92 * (estado.raio / altura));
+          const r = estado.raio * estado.iris * perspectiva;
+          rua.style.visibility = r > 1 ? "visible" : "hidden";
+          rua.style.clipPath =
+            r * 0.8 > diagonal ? "none" : janela(estado.x * largura, estado.y * altura, r, estado.giro);
+          pedir();
+        };
+        quadro();
+
         const numeros = q("[data-numero]");
-        gsap.set(numeros, { autoAlpha: 0, y: 60 });
+        gsap.set(numeros, { autoAlpha: 0, y: 50 });
 
         const linha = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
             trigger: raiz,
             start: "top top",
-            end: "+=300%",
+            end: "+=320%",
             pin: palco.current,
-            scrub: 0.7,
+            scrub: 0.8,
             anticipatePin: 1,
-            onUpdate: pedir,
           },
-          onUpdate: pedir,
+          onUpdate: quadro,
         });
 
-        // 1 → 2: o título sai e a sombrinha gira para o outro lado.
         linha
-          .to(q("[data-copia]"), { autoAlpha: 0, y: -80, duration: 0.16, ease: "power1.in" }, 0.02)
-          .fromTo(estado, { ...p.titulo }, { ...p.numeros, duration: 0.36, ease: "power2.inOut", immediateRender: false }, 0)
-          .to(numeros, { autoAlpha: 1, y: 0, duration: 0.1, stagger: 0.05, ease: "power2.out" }, 0.24);
+          // a sombrinha vem para o centro e fica de frente
+          .to(q("[data-copia]"), { autoAlpha: 0, y: -90, duration: 0.14, ease: "power1.in" }, 0)
+          .to(q("[data-dica]"), { autoAlpha: 0, duration: 0.06 }, 0.26)
+          .fromTo(
+            estado,
+            { ...pose },
+            {
+              x: 0.5,
+              y: 0.52,
+              raio: Math.min(largura * 0.46, altura * 0.44),
+              incX: 0,
+              incY: 0,
+              duration: 0.34,
+              ease: "power2.inOut",
+              immediateRender: false,
+            },
+            0
+          )
+          .to(estado, { rolagem: OITAVO * 9, duration: 0.72, ease: "power1.inOut" }, 0)
+          // a janela se abre e a câmera entra na festa
+          .to(estado, { iris: 0.94, duration: 0.3, ease: "power1.inOut" }, 0.3)
+          .to(estado, { raio: diagonal * 1.75, duration: 0.34, ease: "power2.in" }, 0.36)
+          .fromTo(q("[data-foto]"), { scale: 1.5 }, { scale: 1, duration: 0.7, ease: "power1.out" }, 0.3)
+          .to(numeros, { autoAlpha: 1, y: 0, duration: 0.08, stagger: 0.05, ease: "power2.out" }, 0.7);
         contadores.forEach((c, i) => {
-          linha.to(c, { p: 1, duration: 0.18, ease: "power1.out", onUpdate: () => pintar(c) }, 0.24 + i * 0.05);
+          linha.to(c, { p: 1, duration: 0.12, ease: "power1.out", onUpdate: () => pintar(c) }, 0.7 + i * 0.05);
         });
+        linha.to({}, { duration: 0.08 });
 
-        // 2 → 3: o gomo amarelo toma a tela.
-        linha
-          .to(q("[data-numeros]"), { autoAlpha: 0, y: -60, duration: 0.1, ease: "power1.in" }, 0.56)
-          .to(q("[data-credito]"), { autoAlpha: 0, duration: 0.05 }, 0.56)
-          .to(estado, { giro: cheia.giro, incX: 0, incY: 0, duration: 0.2, ease: "power2.inOut" }, 0.56)
-          .to(estado, { x: cheia.x, y: cheia.y, raio: cheia.raio, duration: 0.3, ease: "power3.in" }, 0.56)
-          .to(estado, { chapado: 1, duration: 0.12 }, 0.74)
-          // a rota já começa a subir por cima daqui em diante
-          .to({}, { duration: 0.12 });
-
-        // Leve resposta ao ponteiro, só na parada do título.
+        // O ponteiro empurra a sombrinha: ela gira e se inclina.
+        let ultimoX = null;
+        const girar = gsap.quickTo(estado, "livre", { duration: 1.4, ease: "power3.out", onUpdate: pedir });
         const mover = (e) => {
-          if (linha.progress() > 0.01 || e.pointerType === "touch") return;
-          gsap.to(estado, {
-            incY: p.titulo.incY + (e.clientX / window.innerWidth - 0.5) * 0.3,
-            incX: p.titulo.incX + (e.clientY / window.innerHeight - 0.5) * 0.24,
-            duration: 0.9,
-            ease: "power3.out",
-            overwrite: "auto",
-            onUpdate: pedir,
-          });
+          if (e.pointerType === "touch" || linha.progress() > 0.3) return;
+          if (ultimoX !== null && !entrada?.isActive()) girar(estado.livre + (e.clientX - ultimoX) * 0.02);
+          ultimoX = e.clientX;
+          if (linha.progress() < 0.004) {
+            gsap.to(estado, {
+              incY: pose.incY + (e.clientX / window.innerWidth - 0.5) * 0.35,
+              incX: pose.incX + (e.clientY / window.innerHeight - 0.5) * 0.3,
+              duration: 1,
+              ease: "power3.out",
+              overwrite: "auto",
+              onUpdate: pedir,
+            });
+          }
         };
         window.addEventListener("pointermove", mover, { passive: true });
 
@@ -194,7 +218,8 @@ export default function Abertura({ apresentacoes, municipios, artistas }) {
         return () => {
           window.removeEventListener("pointermove", mover);
           raiz.classList.remove("ab--cena");
-          gsap.killTweensOf(estado);
+          rua.style.clipPath = "";
+          rua.style.visibility = "";
           contadores.forEach((c) => {
             c.p = 1;
             pintar(c);
@@ -209,16 +234,19 @@ export default function Abertura({ apresentacoes, municipios, artistas }) {
       const h = Math.round(contentRect.height);
       if (!w || !h) return;
       // No celular, a barra do navegador muda só um pouco a altura: não refaz a cena.
-      const refazer = w !== largura || Math.abs(h - altura) > 120;
-      sombrinha?.redimensionar(w, h);
+      const refazer = !mm || w !== largura || Math.abs(h - altura) > 120;
       largura = w;
       altura = h;
+      sombrinha?.redimensionar(w, h);
       if (refazer) montar();
     });
     observador.observe(area);
 
     return () => {
+      vivo = false;
       observador.disconnect();
+      entrada?.kill();
+      gsap.killTweensOf(estado);
       mm?.revert();
       sombrinha?.destruir();
     };
@@ -229,7 +257,7 @@ export default function Abertura({ apresentacoes, municipios, artistas }) {
       <div ref={palco} className="ab-palco">
         <div className="ab-tela" aria-hidden="true">
           <canvas ref={tela} />
-          {semWebgl && <SombrinhaPlana className="ab-reserva" />}
+          {semWebgl && <img src="/images/sombrinha.webp" alt="" className="ab-reserva" />}
         </div>
 
         <div data-copia className="ab-copia">
@@ -280,15 +308,28 @@ export default function Abertura({ apresentacoes, municipios, artistas }) {
           </p>
         </div>
 
-        <dl data-numeros className="ab-numeros">
-          <Numero rotulo={t.hero.stats.presentations} valor={apresentacoes} locale={t.locale} />
-          <Numero rotulo={t.hero.stats.municipalities} valor={municipios} locale={t.locale} />
-          <Numero rotulo={t.hero.stats.artists} valor={artistas} sufixo="+" locale={t.locale} />
-        </dl>
-
-        <p data-credito className="ab-credito">
-          {t.hero.photos.credit}: {CREDITOS}
+        <p data-dica className="ab-dica" aria-hidden="true">
+          {t.abertura.hint}
         </p>
+
+        <div data-rua className="ab-rua">
+          <img
+            data-foto
+            src={fotoLeve(RUA.src, 1600)}
+            srcSet={fotoSrcSet(RUA.src)}
+            sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
+            alt=""
+            decoding="async"
+          />
+          <dl className="ab-numeros">
+            <Numero rotulo={t.hero.stats.presentations} valor={apresentacoes} locale={t.locale} />
+            <Numero rotulo={t.hero.stats.municipalities} valor={municipios} locale={t.locale} />
+            <Numero rotulo={t.hero.stats.artists} valor={artistas} sufixo="+" locale={t.locale} />
+          </dl>
+          <p className="ab-credito">
+            {t.hero.photos.credit}: {RUA.credito}
+          </p>
+        </div>
       </div>
     </section>
   );
