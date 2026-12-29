@@ -2,11 +2,26 @@
   --access-toolbar-size: 44px;
   --access-toolbar-right: max(12px, env(safe-area-inset-right));
   --access-toolbar-step: calc(var(--access-toolbar-size) + 12px);
+  --access-toolbar-inicio: calc(50dvh - var(--access-toolbar-size) / 2);
   --access-toolbar-top: clamp(
     12px,
-    var(--access-toolbar-y, calc(50dvh - var(--access-toolbar-size) / 2)),
+    var(--access-toolbar-y, var(--access-toolbar-inicio)),
     calc(100dvh - var(--access-toolbar-size) - 12px)
   );
+}
+
+/* Na home pelo celular, o meio da lateral cai sobre os textos: o botão e o
+   VLibras ficam no canto de baixo, na linha do botão de sugestões. Com o aviso
+   de cookies aberto, sobem para baixo do menu e não cobrem os botões dele. */
+@media (max-width: 767px) {
+  :root:has(.landing) {
+    --access-toolbar-inicio: calc(
+      100dvh - var(--access-toolbar-size) - 14px - env(safe-area-inset-bottom)
+    );
+  }
+  :root:has(.landing):has(.aviso-cookies) {
+    --access-toolbar-inicio: 88px;
+  }
 }
 
 .access-launcher {

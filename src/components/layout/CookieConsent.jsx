@@ -47,7 +47,7 @@ export default function CookieConsent() {
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: 100, opacity: 0, scale: 0.95 }}
           transition={{ type: "spring", stiffness: 300, damping: 25 }}
-          className="fixed bottom-6 left-6 right-6 z-[200] md:left-auto md:right-6 md:max-w-sm"
+          className="aviso-cookies fixed bottom-6 left-6 right-6 z-[200] md:left-auto md:right-6 md:max-w-sm"
         >
           <div className="relative flex flex-col gap-4 overflow-hidden rounded-[2rem] border border-white/20 bg-white/90 p-6 shadow-2xl backdrop-blur-xl md:p-8">
             <div className="absolute left-0 top-0 h-1.5 w-full bg-gradient-to-r from-[#00AEEF] to-[#0B2341]" />
